@@ -1,0 +1,81 @@
+---
+name: qa-functional-testing
+description: Functional testing of web app features - CRUD, forms and field validation, search, filter, sort, pagination, positive/negative/boundary/edge cases, data persistence after refresh, and success/error messages. Use when asked to test a feature, form, module, or CRUD flow.
+---
+
+# Skill: Functional Testing
+
+## 1. Skill Name
+`qa-functional-testing` — Functional Testing
+
+## 2. Description
+Verifies that each feature does what its requirement or acceptance criteria say. Covers CRUD, form validation, search/filter/sort/pagination, export/import where present, messages, and persistence. Uses positive, negative, boundary and edge-case data.
+
+## 3. Objective
+Detect functional defects: wrong behaviour, missing validation, data not saved/updated/deleted, incorrect search/filter/sort results, misleading messages, and data lost after refresh.
+
+## 4. Instructions
+**Common rules (apply to every execution of this skill):**
+- Never report **Pass** without actually executing the check in this run; statuses are never copied from earlier runs or assumed.
+- Never skip a test silently: anything not executed is **Not Executed** or **Blocked** with a written reason.
+- Every **Fail** states the actual result (observed values) next to the expected result.
+- Every issue has evidence: original + annotated screenshot via **qa-screenshot-annotation**. If that skill is unavailable, save the untouched screenshot to `artifacts/screenshots/original/` and an annotated copy (red rectangle, arrow, short description, page/component) to `artifacts/screenshots/annotated/`, both named `TC_ID_Module_IssueType_Viewport_YYYYMMDD.png` (suffix `_02`, `_03`… instead of overwriting), and write the exact filename(s) into Excel.
+- Excel: preserve all existing information; update only Actual Result, Execution Status, Bug ID and Screenshot Reference of the rows you executed.
+- Do not create, modify or delete production data without explicit written authorisation; without it, write-dependent cases are **Blocked** (reason: no write authorisation).
+- Allowed statuses: Pass / Fail / Blocked / Not Executed.
+
+- Derive test conditions from the Excel test cases, requirements or acceptance criteria. If none exist, derive them from UI labels and field constraints (required markers, `min`/`max`/`maxlength`/`pattern`, types) and say that you did so.
+- For each input, apply the data design techniques:
+  - **Equivalence classes** (valid / invalid)
+  - **Boundary values** (min−1, min, min+1, max−1, max, max+1)
+  - **Edge cases** (empty, whitespace only, very long strings, unicode/Arabic/emoji, leading zeros, decimals where integers are expected, negative numbers, `<script>`/SQL meta-characters as plain text, duplicate values, past/future dates, leap day)
+- CRUD: Create → verify it appears in the list/detail → **refresh** → verify it is still there → Update → refresh → verify → Delete → refresh → verify it is gone (and gone from dependent views).
+- Search/filter/sort/pagination: verify the result set is correct against known data, filters combine correctly, sort is correct on ties and nulls, page counts/totals match, and state survives page change and back-navigation where expected.
+- Messages: the exact success/error text appears, it is attached to the right field, it is accessible (role=alert/status), and it clears once the input is corrected.
+- Use only test data you created. Never modify production data without explicit written authorisation; if unauthorised, mark write cases Blocked with the reason.
+- Every Fail needs the actual result plus evidence via **qa-screenshot-annotation** (original + annotated, `TC_ID_Module_IssueType_Viewport_YYYYMMDD.png`).
+- Excel: update only Actual Result, Execution Status, Bug ID and Screenshot Reference. Preserve everything else.
+
+## 5. Execution Steps
+1. Select the feature/test cases in scope; list the fields, rules and expected messages.
+2. Build a data table: case ID, input values, technique (positive/negative/boundary/edge), expected result.
+3. Execute each row in the browser. Capture the visible result, the network status of the save call, and the console.
+4. For write operations: refresh and re-open to verify persistence; check dependent pages.
+5. Execute search/filter/sort/pagination cases against known data.
+6. Compare actual vs expected; record Pass/Fail/Blocked/Not Executed.
+7. Evidence for every failure; update Excel; write the report.
+
+## 6. Testing Checklist
+- [ ] Create / Read / Update / Delete each verified, including after refresh
+- [ ] Required-field validation
+- [ ] Format/type validation (email, phone, number, date, file type/size)
+- [ ] Boundary values on every ranged field
+- [ ] Negative and edge-case inputs
+- [ ] Duplicate-entry handling
+- [ ] Search (exact, partial, no-result, special characters)
+- [ ] Filters (single, combined, reset)
+- [ ] Sorting (asc/desc, ties, nulls, numeric vs text)
+- [ ] Pagination (first/last/next/prev, page size, totals)
+- [ ] Success and error messages: text, placement, clearing
+- [ ] Double-submit / repeated click protection
+- [ ] Cancel/back mid-flow leaves no partial data
+
+## 7. Expected Results
+- Valid input is accepted and saved with a success message; invalid input is rejected with a specific, correctly placed error and nothing is saved.
+- Boundaries behave exactly as specified (inclusive/exclusive).
+- Data persists after refresh and re-login; deleted data disappears everywhere.
+- Search/filter/sort/pagination results are complete and correctly ordered.
+
+## 8. Pass/Fail Criteria
+- **Pass**: the observed behaviour equals the expected result for every data row of the case.
+- **Fail**: any row deviates (wrong acceptance/rejection, missing/incorrect message, data not persisted, wrong result set). Actual result + evidence required.
+- **Blocked**: missing data, permission, environment, or write authorisation (reason required).
+- **Not Executed**: out of scope for this run (reason required).
+
+## 9. Required Inputs and Outputs
+**Inputs**: base URL; role/credentials; feature or test-case IDs in scope; requirements/acceptance criteria (optional); Excel path; write authorisation flag.
+
+**Outputs**:
+- `artifacts/reports/functional-<module>-<YYYYMMDD>.md`: | TC ID | Data row | Technique | Input | Expected | Actual | Status | Bug ID | Screenshot |
+- Excel rows updated (status, actual result, Bug ID, exact screenshot filenames)
+- Evidence files per **qa-screenshot-annotation**
