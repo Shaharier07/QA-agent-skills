@@ -1,0 +1,85 @@
+---
+name: qa-rtl-language-testing
+description: Test every supported language and language switching across the whole app, with deep RTL (Arabic, Hebrew, Persian, Urdu) layout checks - direction, alignment, mirrored icons, tables, forms, dropdowns, navigation, mixed RTL/LTR text, overflow - and confirm switching language never breaks functionality. Use for i18n, localization, Arabic/RTL testing.
+---
+
+# Skill: RTL & Language Switching Testing
+
+## 1. Skill Name
+`qa-rtl-language-testing` — RTL & Language Switching Testing
+
+## 2. Description
+Switches the application through every supported language, verifies translation completeness and correct document direction, inspects RTL layouts component by component, and re-runs key actions in each language to confirm functionality is unaffected.
+
+## 3. Objective
+Detect untranslated or wrongly translated strings, a wrong `dir`/`lang`, broken RTL alignment, non-mirrored directional icons, mis-ordered table columns, broken mixed-direction text (bidi), overflow/truncation caused by longer translations, and functions that break after switching language.
+
+## 4. Instructions
+**Common rules (apply to every execution of this skill):**
+- Never report **Pass** without actually executing the check in this run; statuses are never copied from earlier runs or assumed.
+- Never skip a test silently: anything not executed is **Not Executed** or **Blocked** with a written reason.
+- Every **Fail** states the actual result (observed values) next to the expected result.
+- Every issue has evidence: original + annotated screenshot via **qa-screenshot-annotation**. If that skill is unavailable, save the untouched screenshot to `artifacts/screenshots/original/` and an annotated copy (red rectangle, arrow, short description, page/component) to `artifacts/screenshots/annotated/`, both named `TC_ID_Module_IssueType_Viewport_YYYYMMDD.png` (suffix `_02`, `_03`… instead of overwriting), and write the exact filename(s) into Excel.
+- Excel: preserve all existing information; update only Actual Result, Execution Status, Bug ID and Screenshot Reference of the rows you executed.
+- Do not create, modify or delete production data without explicit written authorisation; without it, write-dependent cases are **Blocked** (reason: no write authorisation).
+- Allowed statuses: Pass / Fail / Blocked / Not Executed.
+
+- Discover the supported languages from the language switcher, settings, or the URL/locale parameter. Test **every** language, plus RTL in depth for each RTL language.
+- Use the app's own switching mechanism (UI switcher) at least once per language. Verify persistence across navigation, refresh and re-login.
+- Per page and language, check:
+  - `<html dir>` and `lang` (or the container's `dir`) are correct.
+  - Untranslated text: visible strings still in the source language, raw keys (`checkout.title`, `{{name}}`), placeholders, tooltips, `alt`/`aria-label`, validation messages, toasts, empty states, emails/PDFs if in scope.
+  - RTL layout:
+    - Navigation/sidebar on the right; reading order right-to-left.
+    - Text aligned to the start (right).
+    - Logical spacing (no left-only margins).
+    - Table columns ordered from the right.
+    - Form labels and fields aligned; checkboxes/radios on the correct side.
+    - Dropdown menus open toward the correct side.
+    - Breadcrumb and pagination direction reversed.
+    - Progress bars and sliders filling from the right.
+  - Icons: **directional** icons (back/forward arrows, chevrons, send, undo/redo, list bullets) must be mirrored. **Non-directional** icons (search, checkmark, logos, media play, clocks) must NOT be mirrored. Verify by visual inspection plus the computed `transform` (`matrix(-1, …)` or `scaleX(-1)`).
+  - Mixed content: LTR fragments (emails, URLs, codes, phone numbers, product SKUs, numbers with units) inside RTL text keep correct order. Punctuation is not displaced. Numbers and currency follow the locale format.
+  - Overflow: longer translations do not overflow buttons, truncate without a tooltip, overlap, or wrap badly. Test at desktop and mobile widths.
+- Functional sanity per language: log in, submit a form with a validation error, search/filter, and one create/update flow. All must still work.
+- Evidence via **qa-screenshot-annotation** for every issue. Issue types: `Untranslated`, `WrongDirection`, `RTLAlignment`, `IconNotMirrored`, `BidiError`, `TextOverflow`, `LangSwitchBreaks`. Viewport token as tested.
+- Excel: update only Actual Result, Execution Status, Bug ID and Screenshot Reference.
+
+## 5. Execution Steps
+1. Detect the languages and the switching mechanism; record the default language.
+2. For each language: switch through the UI → verify `dir`/`lang` → crawl the in-scope pages.
+3. On each page, run the translation scan (find strings matching the source-language script, raw keys and empty labels).
+4. For RTL languages, run the layout/icon/bidi/overflow checks (desktop + one mobile width).
+5. Execute the functional sanity flows in each language.
+6. Verify persistence (navigate, refresh, re-login); switch back to the default and verify a clean revert.
+7. Evidence → Excel → report.
+
+## 6. Testing Checklist
+- [ ] All languages discovered and tested
+- [ ] Switching via the UI works on every page and persists
+- [ ] `dir`/`lang` correct
+- [ ] No untranslated strings or raw keys (incl. messages, placeholders, aria, alt)
+- [ ] Navigation and sidebar mirrored in RTL
+- [ ] Alignment, padding, margins mirrored
+- [ ] Tables, forms, dropdowns, modals, pagination, breadcrumbs mirrored
+- [ ] Directional icons mirrored; non-directional icons not
+- [ ] Mixed RTL/LTR content renders in the correct order
+- [ ] Number/date/currency formats correct for the locale
+- [ ] No overflow/overlap/truncation from longer text
+- [ ] Core functions work in every language
+
+## 7. Expected Results
+Every page is fully translated in every language. RTL languages render a correctly mirrored, aligned layout with proper bidi handling. The language choice persists. All functionality works identically in each language.
+
+## 8. Pass/Fail Criteria
+- **Pass**: no translation, direction, layout, icon, bidi or functional issue on the page/language combination.
+- **Fail**: any issue found. The actual result names the element, the language and the observed behaviour, plus evidence.
+- **Blocked**: the language is listed but not selectable, or the locale data is missing (reason required).
+
+## 9. Required Inputs and Outputs
+**Inputs**: environment (local/staging/production) + write authorisation; base URL; credentials; list of languages (or auto-detect); pages in scope; reference glossary/translations (optional); Excel path.
+
+**Outputs**:
+- `artifacts/reports/i18n-rtl-<YYYYMMDD>.md`: | TC ID | Language | Dir | Page | Component | Check | Expected | Actual | Status | Bug ID | Screenshot |
+- Untranslated-string list per language
+- Excel rows updated; evidence per **qa-screenshot-annotation**
