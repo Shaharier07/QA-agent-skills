@@ -4,7 +4,7 @@ Reusable **Software Quality Assurance skills** and **specialised QA agents** for
 
 There is no framework and no application in this repo: only skills (`.claude/skills/*/SKILL.md`) and agents (`.claude/agents/*.md`), each of which can be invoked on its own.
 
-## Skills (11)
+## Skills (12)
 
 | Skill | Purpose |
 |---|---|
@@ -18,7 +18,8 @@ There is no framework and no application in this repo: only skills (`.claude/ski
 | `qa-ui-ux-testing` | Consistency, overlap, broken images and icons, loading/empty/error states, keyboard use, focus indicators |
 | `qa-api-integration-testing` | Status codes, schema, UI = API, authentication/authorisation, error handling, duplicate and slow calls |
 | `qa-regression-testing` | Impact-based selection, fix verification, comparison with a baseline, side effects |
-| `qa-screenshot-annotation` | **Required for every issue**: original plus annotated PNG (red box, arrow, description), exact filename written to Excel |
+| `qa-screenshot-annotation` | **Required for every issue**: original plus annotated PNG (red box, arrow, description), combined PNG for multi-screen bugs, exact filename written to Excel |
+| `qa-cpu-resource-guard` | Multi-agent runs: CPU check before each dispatch, agents started one at a time, total CPU kept **below 95%** (hold queue / reduce parallelism), resource log |
 
 Every skill enforces the same rules:
 - never report Pass without executing the test;
@@ -35,7 +36,7 @@ Every skill enforces the same rules:
 | `qa-test-analyst` | Requirements, test case design, traceability, gaps | functional, calculation, page-action-coverage |
 | `sdet-automation-engineer` | Playwright (JavaScript) automation, API checks, CI results | functional, api, regression, screenshot |
 | `test-architect` | Strategy, standards, techniques, risk, quality gates | all (as a technique catalogue) |
-| `qa-lead` | Assignment, progress, coverage review, release readiness | page-action-coverage, regression, screenshot |
+| `qa-lead` | Assignment, progress, coverage review, release readiness | page-action-coverage, regression, screenshot, cpu-resource-guard |
 | `qa-manager` | Quality objectives, metrics, stakeholder reporting | regression |
 | `calculation-logic-agent` | Every calculation and business rule | calculation, api, screenshot |
 | `react-integration-agent` | Admin ↔ Vendor sync, React state, UI = API, roles | react-admin-vendor-sync, api, screenshot |
@@ -51,8 +52,10 @@ Each agent declares its skills in its frontmatter and lists what it does **not**
 ```
 artifacts/screenshots/original/TC_001_Order_AmountMismatch_Desktop_20261208.png
 artifacts/screenshots/annotated/TC_001_Order_AmountMismatch_Desktop_20261208.png
+artifacts/screenshots/combined/TC_014_Vendor_StaleData_Combined_20261208.png   # only when needed
 ```
 - Viewport tokens: `Mobile375`, `Mobile390`, `Tablet`, `Laptop`, `Desktop`.
+- A **combined screenshot** (annotated panels side by side / in sequence, each captioned) is added when a bug spans several screens or states: multi-step flows, before/after, Admin vs Vendor, UI vs API, viewport/theme/language comparisons.
 - Files are never overwritten; a repeat gets a `_02`, `_03` suffix.
 - The Excel **Screenshot Reference** column holds the exact filename(s), separated by `; `.
 
