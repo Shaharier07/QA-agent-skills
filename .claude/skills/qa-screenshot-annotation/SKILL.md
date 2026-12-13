@@ -1,6 +1,6 @@
 ---
 name: qa-screenshot-annotation
-description: MANDATORY for every detected issue - capture the original screenshot, create an annotated copy (red rectangle around the exact issue, arrow, short description, page/component), save both locally with a unique TC_ID_Module_IssueType_Viewport_YYYYMMDD.png filename, verify the files exist, and write the exact filename(s) into the Excel Screenshot Reference column. Use whenever a bug, failure or defect needs evidence.
+description: MANDATORY for every detected issue - capture the original screenshot, create an annotated copy (red rectangle around the exact issue, arrow, short description, page/component), save both locally with a unique TC_ID_Module_IssueType_Viewport_YYYYMMDD.png filename, add a combined screenshot (captioned panels side by side / in sequence) when the bug spans several screens or states, verify the files exist, and write the exact filename(s) into the Excel Screenshot Reference column. Use whenever a bug, failure or defect needs evidence.
 ---
 
 # Skill: Screenshot & Annotation (Bug Evidence)
@@ -28,6 +28,7 @@ Every reported issue is backed by verifiable evidence that any reader can trace 
 ```
 artifacts/screenshots/original/
 artifacts/screenshots/annotated/
+artifacts/screenshots/combined/      # only when a combined screenshot is needed (see below)
 ```
 **Filename**: `TC_ID_Module_IssueType_Viewport_YYYYMMDD.png`
 - `TC_ID` exactly as in Excel (e.g. `TC_001`). Module and IssueType are each ONE PascalCase segment with no spaces, underscores or special characters (e.g. `Order`, `AmountMismatch`). Viewport token: `Mobile375`, `Mobile390`, `Tablet`, `Laptop`, `Desktop`. Date of capture.
@@ -81,6 +82,26 @@ artifacts/screenshots/annotated/
    If the browser tool cannot inject an overlay, annotate the saved original with an image tool (e.g. Pillow `ImageDraw.rectangle/line/text`). Never annotate the original file itself.
 3. For non-visual defects (API, calculation from an API, console error), render the relevant request/response or log (with secrets masked) into a page or the app's state, and annotate that.
 4. **Verify** that both files exist, are larger than 0 bytes and open as PNG. Visually check that the annotated image shows the box on the right element. If not, recapture.
+
+**Combined screenshot** (in addition to the individual pair, when one screenshot cannot show the whole bug):
+- **When it is required** — create one whenever the bug can only be understood by looking at more than one screen or state, for example:
+  - a multi-step flow (the bug appears only after step A → B → C);
+  - before vs after an action (save, refresh, re-login, language/theme switch);
+  - Admin vs Vendor (or two roles) showing different data for the same record;
+  - UI vs API / UI vs export / list vs detail page showing different values;
+  - the same page at different viewports, themes or languages (works on one, broken on another);
+  - an expected (reference/design) state vs the actual state.
+  If a single annotated screenshot already shows the whole bug, do **not** make a combined one.
+- **Folder**: `artifacts/screenshots/combined/` (create it if missing).
+- **Filename**: `TC_ID_Module_IssueType_Combined_YYYYMMDD.png` — same rules as above, with `Combined` in place of the viewport token (e.g. `TC_014_Vendor_StaleData_Combined_20261208.png`). Regex: `^TC_\d{3,}_[A-Za-z0-9]+_[A-Za-z0-9]+_Combined_\d{8}(_\d{2})?\.png$`. Never overwrite; use `_02`, `_03`….
+- **Content**:
+  - Build it from the **annotated** screenshots of each panel (each panel still has its own original + annotated pair saved as usual — the combined image never replaces them).
+  - Arrange the panels side by side (2 panels) or in a grid / top-to-bottom sequence (3+ panels), in the order of the steps or the comparison.
+  - Every panel gets a caption: step number or label + role/viewport/theme/language + page (e.g. `1. Admin › /products/12 — price 120.00`, `2. Vendor › /products/12 — price 100.00 (after refresh)`).
+  - Add one title line on top: TC ID, Bug ID and a one-line summary of the bug (actual vs expected).
+  - Keep the panels at readable size (scale them equally; do not shrink text until it is unreadable). Use any available image tool; the panel images themselves must not be edited.
+- **Verify**: the file exists, is > 0 bytes, opens as PNG, and every panel, caption and red annotation is readable. If not, rebuild it.
+- **Excel**: add the combined filename to **Screenshot Reference** after the individual filenames, separated by `; ` (e.g. `TC_014_Vendor_StaleData_Desktop_20261208.png; TC_014_Vendor_StaleData_Desktop_20261208_02.png; TC_014_Vendor_StaleData_Combined_20261208.png`). The combined file is checked in `combined/` only, not in `original/` / `annotated/` — the example `write_refs` below validates individual pairs only, so check combined names separately against the regex above and the `combined/` folder.
 
 **Excel update** (preserve everything else):
 - Find the columns **by header name** (`Test Case ID`, `Actual Result`, `Execution Status`, `Bug ID`, `Screenshot Reference`). Don't assume column letters. If `Screenshot Reference` or `Bug ID` is missing, append it after the last column; never reorder or delete columns.
@@ -136,6 +157,7 @@ artifacts/screenshots/annotated/
 3. Reproduce/hold the defective state → original screenshot.
 4. Overlay → annotated screenshot → remove the overlay.
 5. Verify the files (exist, non-empty, PNG, visually correct).
+5a. Decide whether the bug needs a **combined screenshot** (multi-step, before/after, role vs role, UI vs API, viewport/theme/language comparison). If yes, capture every panel as its own pair, then build and verify the combined image in `combined/`.
 6. Assign or reuse the Bug ID; append it to the bug register.
 7. Update the Excel row; reopen and verify the stored values.
 
@@ -148,6 +170,7 @@ artifacts/screenshots/annotated/
 - [ ] Page and component stated
 - [ ] Filename follows the convention and is unique; nothing overwritten
 - [ ] Both files verified on disk
+- [ ] Combined screenshot created when the bug spans more than one screen/state (panels captioned, title with TC ID + Bug ID, saved in `combined/`, `_Combined_` filename) — and not created when one screenshot is enough
 - [ ] Bug ID assigned or reused (duplicates linked)
 - [ ] Excel Screenshot Reference contains the exact filename(s) with `.png`
 - [ ] No generic references; other Excel data untouched
@@ -161,6 +184,7 @@ For every defect, two PNG files exist with an identical, convention-compliant, u
   - a missing original or annotated file
   - a missing rectangle, arrow, description or page/component on the annotation
   - an overwritten file
+  - a multi-screen bug (see *Combined screenshot*) without a combined image, or a combined image with unreadable/uncaptioned panels
   - a filename not matching the convention
   - Excel holding a generic or wrong reference, or a filename that doesn't exist on disk
   - other Excel data altered
@@ -171,6 +195,7 @@ For every defect, two PNG files exist with an identical, convention-compliant, u
 
 **Outputs**:
 - `artifacts/screenshots/original/<name>.png` and `artifacts/screenshots/annotated/<name>.png`
-- `artifacts/reports/bug-register.md` row (shared schema, also used by bug-reporting-agent): | Bug ID | TC ID(s) | Module | Issue type | Severity | Viewport/Lang/Theme | Description (actual vs expected) | Steps | Original file | Annotated file | Duplicate of | Reported by agent | Status |
+- `artifacts/screenshots/combined/<TC_ID>_<Module>_<IssueType>_Combined_<YYYYMMDD>.png` when a combined screenshot is needed
+- `artifacts/reports/bug-register.md` row (shared schema, also used by bug-reporting-agent): | Bug ID | TC ID(s) | Module | Issue type | Severity | Viewport/Lang/Theme | Description (actual vs expected) | Steps | Original file | Annotated file | Combined file | Duplicate of | Reported by agent | Status |
 - Excel row updated (Execution Status, Actual Result, Bug ID, Screenshot Reference)
-- Returned to the caller: `{ tcId, bugId, files: [...], excelUpdated: true }`
+- Returned to the caller: `{ tcId, bugId, files: [...], combinedFile: <name or null>, excelUpdated: true }`

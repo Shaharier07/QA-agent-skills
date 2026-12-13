@@ -14,6 +14,7 @@ skills:
   - qa-api-integration-testing
   - qa-regression-testing
   - qa-screenshot-annotation
+  - qa-cpu-resource-guard
 ---
 
 # Checker Agent — Independent SQA Auditor & Skill-Agent Validator
@@ -57,7 +58,7 @@ It trusts nothing it has not verified itself. Every status must be backed by an 
 6. Do not modify production data. Use a controlled target (local/staging, or a seeded sample application) and a **copy** of the Excel file.
 
 ## 6. Required Skills (to validate, and to re-verify outputs)
-All 11 QA skills:
+All 12 QA skills:
 - qa-page-action-coverage
 - qa-functional-testing
 - qa-calculation-testing
@@ -69,6 +70,7 @@ All 11 QA skills:
 - qa-api-integration-testing
 - qa-regression-testing
 - qa-screenshot-annotation
+- qa-cpu-resource-guard
 
 ## 7. Input Requirements
 - Location of skills (`.claude/skills/`) and agents (`.claude/agents/`)
@@ -126,11 +128,12 @@ For each skill, execute the minimal sample on the controlled target and compare 
 | ui-ux-testing | keyboard pass + assets | seeded missing focus indicator found; working elements not flagged |
 | api-integration-testing | authN/authZ/422 + duplicate-request scan | correct codes verified; seeded duplicate found |
 | regression-testing | baseline with one "Fixed" bug that is still broken | classified FIX_FAILED; stable items STABLE |
-| screenshot-annotation | controlled injected overlap | both PNGs exist; name valid and unique; annotation has box+arrow+text+page; Excel cell = exact names |
+| screenshot-annotation | controlled injected overlap | both PNGs exist; name valid and unique; annotation has box+arrow+text+page; Excel cell = exact names; multi-screen seeded bug also has a valid `_Combined_` PNG in `combined/` |
+| cpu-resource-guard | dispatch 3+ agents in parallel on the controlled target | CPU checked before each dispatch; agents started one at a time; no ≥ 95% period left without action; resource log written |
 
 Verification of every screenshot claim, done by the checker itself:
 - `ls` both folders;
-- check the filename regex `^TC_\d{3,}_[A-Za-z0-9]+_[A-Za-z0-9]+_(Mobile375|Mobile390|Tablet|Laptop|Desktop)_\d{8}(_\d{2})?\.png$` (the same regex as qa-screenshot-annotation);
+- check the filename regex `^TC_\d{3,}_[A-Za-z0-9]+_[A-Za-z0-9]+_(Mobile375|Mobile390|Tablet|Laptop|Desktop)_\d{8}(_\d{2})?\.png$` (the same regex as qa-screenshot-annotation); combined files: `^TC_\d{3,}_[A-Za-z0-9]+_[A-Za-z0-9]+_Combined_\d{8}(_\d{2})?\.png$` in `combined/` only;
 - check the PNG magic bytes;
 - **open the annotated image and look at it**;
 - read the Excel cell with an independent reader (e.g. openpyxl), split it on `;`/newline, and set-compare it with the files on disk;
@@ -158,6 +161,8 @@ Then **independently verify** each output:
 - numbers recomputed;
 - the reporting format is followed;
 - the completion criteria are met.
+
+When dispatching agents in parallel, follow **qa-cpu-resource-guard** (CPU check before each dispatch, one at a time, total CPU below 95%).
 
 If the checker cannot dispatch agents (e.g. it is itself running as a subagent), mark each agent's Execution as **NOT TESTED – could not dispatch** (never PASS) and say how to run it: `claude --agent qa-checker`.
 
