@@ -4,10 +4,13 @@ Reusable **Software Quality Assurance skills** and **specialised QA agents** for
 
 There is no framework and no application in this repo: only skills (`.claude/skills/*/SKILL.md`) and agents (`.claude/agents/*.md`), each of which can be invoked on its own.
 
-## Skills (11)
+## Skills (15)
+
+Start any SQA task with **`qa-hero-orchestrator`**: it inspects the available skills, picks the right ones, enforces the global rules, and verifies the outputs before reporting.
 
 | Skill | Purpose |
 |---|---|
+| `qa-hero-orchestrator` | **Central controller**: skill inventory and routing, global SQA rules, CPU limit (hard ceiling 95%), conflict resolution, final verification and report |
 | `qa-page-action-coverage` | Discover every page/role and every interactive element, execute every action, and track **page** and **action** coverage separately |
 | `qa-functional-testing` | CRUD; validation; search/filter/sort/pagination; positive, negative, boundary and edge cases; persistence |
 | `qa-calculation-testing` | Independent expected-value check of subtotal, discount, VAT/tax, commission, grand total, rounding, dates and currency |
@@ -17,8 +20,11 @@ There is no framework and no application in this repo: only skills (`.claude/ski
 | `qa-responsive-testing` | 375×812, 390×844, 768×1024, 1366×768 and 1920×1080: overflow, navigation, tables, modals, touch |
 | `qa-ui-ux-testing` | Consistency, overlap, broken images and icons, loading/empty/error states, keyboard use, focus indicators |
 | `qa-api-integration-testing` | Status codes, schema, UI = API, authentication/authorisation, error handling, duplicate and slow calls |
-| `qa-regression-testing` | Impact-based selection, fix verification, comparison with a baseline, side effects |
-| `qa-screenshot-annotation` | **Required for every issue**: original plus annotated PNG (red box, arrow, description), exact filename written to Excel |
+| `qa-regression-testing` | **Retesting** existing issues (Fixed / Still Reproducible / Partially Fixed / Cannot Verify), impact-based regression, baseline comparison, side effects |
+| `qa-screenshot-annotation` | **Required for every issue**: actual plus annotated PNG (red box or circle, arrow, label), combined images, exact filename written to Excel |
+| `qa-evidence-naming` | Single source of truth for evidence filenames and the `SQA-Evidence/` folders |
+| `qa-issue-management` | Issue-list workbook: right worksheet, duplicate detection, add new issues, update existing ones after retest |
+| `qa-drive-evidence` | Upload annotated images to the given Google Drive folder, verify them, return normal URLs (never invented) |
 
 Every skill enforces the same rules:
 - never report Pass without executing the test;
@@ -35,28 +41,32 @@ Every skill enforces the same rules:
 | `qa-test-analyst` | Requirements, test case design, traceability, gaps | functional, calculation, page-action-coverage |
 | `sdet-automation-engineer` | Playwright (JavaScript) automation, API checks, CI results | functional, api, regression, screenshot |
 | `test-architect` | Strategy, standards, techniques, risk, quality gates | all (as a technique catalogue) |
-| `qa-lead` | Assignment, progress, coverage review, release readiness | page-action-coverage, regression, screenshot |
+| `qa-lead` | Assignment, progress, coverage review, release readiness | hero-orchestrator, page-action-coverage, regression, screenshot |
 | `qa-manager` | Quality objectives, metrics, stakeholder reporting | regression |
 | `calculation-logic-agent` | Every calculation and business rule | calculation, api, screenshot |
 | `react-integration-agent` | Admin ↔ Vendor sync, React state, UI = API, roles | react-admin-vendor-sync, api, screenshot |
 | `rtl-localization-agent` | Languages, RTL/LTR, translations | rtl-language, page-action-coverage, screenshot |
 | `responsive-theme-agent` | 5 viewports × light/dark themes | responsive, theme, ui-ux, screenshot |
-| `bug-reporting-agent` | Evidence audit, bug register, deduplication, Excel references | screenshot, regression |
+| `bug-reporting-agent` | Evidence audit, bug register, deduplication, Excel references, Drive uploads | screenshot, evidence-naming, issue-management, drive-evidence, regression |
 | `qa-checker` | **Independent auditor**: validates every skill and agent against seeded defects and trusts no report it has not verified | all |
 
 Each agent declares its skills in its frontmatter and lists what it does **not** do, so responsibilities don't overlap.
 
 ## Evidence and Excel conventions
 
+`[IssueID]_[Module]_[Feature]_[EvidenceType]_[Sequence].png` (details in `qa-evidence-naming`):
 ```
-artifacts/screenshots/original/TC_001_Order_AmountMismatch_Desktop_20261208.png
-artifacts/screenshots/annotated/TC_001_Order_AmountMismatch_Desktop_20261208.png
+SQA-Evidence/Issues/BUG-001/BUG-001_Admin_Login_Actual_01.png
+SQA-Evidence/Issues/BUG-001/BUG-001_Admin_Login_Annotated_01.png
+SQA-Evidence/Issues/BUG-002/BUG-002_Vendor_Order_Combined_01.png
+SQA-Evidence/Retesting/BUG-001/BUG-001_Admin_Login_Retest_01.png
 ```
-- Viewport tokens: `Mobile375`, `Mobile390`, `Tablet`, `Laptop`, `Desktop`.
-- Files are never overwritten; a repeat gets a `_02`, `_03` suffix.
-- The Excel **Screenshot Reference** column holds the exact filename(s), separated by `; `.
+- EvidenceType: `Actual`, `Annotated`, `Combined`, `Retest`, `RetestAnnotated`. Originals are never edited; annotations are separate files.
+- Viewport, language or theme go at the end of Feature (`CheckoutMobile375`, `InvoiceArabicDark`).
+- Files are never overwritten; a repeat takes the next Sequence.
+- The Excel reference column holds the exact filename(s), separated by `; `. The issue list also gets the verified Google Drive URL as a normal link, never a link chip.
 
-Excel columns: Test Case ID, Module, Feature Name, Test Case Description, Test Data, Test Steps, Expected Result, Actual Result, Execution Status (Pass/Fail/Blocked/Not Executed), Priority, Bug ID, Screenshot Reference.
+Test-case Excel columns: Test Case ID, Module, Feature Name, Test Case Description, Test Data, Test Steps, Expected Result, Actual Result, Execution Status (Pass/Fail/Blocked/Not Executed), Priority, Bug ID, Screenshot Reference.
 
 ## Usage
 
@@ -68,7 +78,7 @@ claude --agent qa-checker     # validate the skills and agents (needs a target a
 ```
 Or ask in a session, e.g. *"Use the calculation-logic-agent to verify order totals on https://staging.example.com"*.
 
-The agents expect a browser tool (Playwright or a browser MCP), and Python with `openpyxl` (or Node with `exceljs`) for the Excel updates.
+The agents expect a browser tool (Playwright or a browser MCP), and Python with `openpyxl` (or Node with `exceljs`) for the Excel updates. Drive uploads need a connected and authorised Google Drive (connector or a configured `rclone`); without it, uploads are reported as failed and no URL is written.
 
 ## Validation status
 

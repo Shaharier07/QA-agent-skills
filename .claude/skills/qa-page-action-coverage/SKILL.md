@@ -1,6 +1,6 @@
 ---
 name: qa-page-action-coverage
-description: Discover every page, module and interactive element of a web app (per role), execute every available action, verify navigation/page behaviour, and track page coverage and action coverage separately. Use when asked to test "every page", "every button", to map an app, or to prove nothing was skipped.
+description: Use when asked for complete or full application testing, to test "every page" or "every button", to map an app, or to prove nothing was skipped - discovers every page, module and interactive element per role, executes every available action, verifies navigation and redirects, and tracks page and action coverage separately.
 ---
 
 # Skill: Complete Page & Action Testing
@@ -19,7 +19,7 @@ Guarantee that no available page or action is skipped silently; detect broken ro
 - Never report **Pass** without actually executing the check in this run; statuses are never copied from earlier runs or assumed.
 - Never skip a test silently: anything not executed is **Not Executed** or **Blocked** with a written reason.
 - Every **Fail** states the actual result (observed values) next to the expected result.
-- Every issue has evidence: original + annotated screenshot via **qa-screenshot-annotation**. If that skill is unavailable, save the untouched screenshot to `artifacts/screenshots/original/` and an annotated copy (red rectangle, arrow, short description, page/component) to `artifacts/screenshots/annotated/`, both named `TC_ID_Module_IssueType_Viewport_YYYYMMDD.png` (suffix `_02`, `_03`… instead of overwriting), and write the exact filename(s) into Excel.
+- Every issue has evidence: actual + annotated screenshot via **qa-screenshot-annotation**, named per **qa-evidence-naming**, after a duplicate check in **qa-issue-management**. If those skills are unavailable, save the untouched screenshot as `SQA-Evidence/Issues/<IssueID>/<IssueID>_<Module>_<Feature>_Actual_NN.png` and an annotated copy (red rectangle, arrow, short description, page/component) beside it as `..._Annotated_NN.png` (next free `NN`, never overwrite), and write the exact filename(s) into Excel. Global rules and skill routing: **qa-hero-orchestrator**.
 - Excel: preserve all existing information; update only Actual Result, Execution Status, Bug ID and Screenshot Reference of the rows you executed.
 - Do not create, modify or delete production data without explicit written authorisation; without it, write-dependent cases are **Blocked** (reason: no write authorisation).
 - Allowed statuses: Pass / Fail / Blocked / Not Executed.
@@ -31,7 +31,10 @@ Guarantee that no available page or action is skipped silently; detect broken ro
 - **Execute** every action. For destructive actions (Delete, Cancel order, Payout, Send email, etc.), run them only on test data that you created yourself. On production, or when the environment is not explicitly authorised for writes, open the confirm dialog, verify it, then cancel, and record the action as `Executed (confirm-only)` with the reason.
 - After each action, verify the result: navigation target, modal opened, toast/message, state change, network call status, and console errors.
 - Never mark an action `Executed` unless it was actually triggered. Anything not executed is `Skipped` with a written reason (e.g. "requires payment gateway", "production – no write authorisation").
-- Every defect needs evidence: invoke **qa-screenshot-annotation**. If that skill isn't available, save `artifacts/screenshots/original/<name>.png` and an annotated copy in `artifacts/screenshots/annotated/<name>.png`, named `TC_ID_Module_IssueType_Viewport_YYYYMMDD.png`.
+- A page that loads is not a pass. Where an action submits, calculates or saves, verify the outcome: data persisted after refresh, frontend matches backend, totals correct, validation messages right, with positive, negative and boundary inputs. Hand deeper checks to **qa-functional-testing** and **qa-calculation-testing**, and record that hand-off in the ledger.
+- Before recording any defect, run the duplicate check in **qa-issue-management**: a known issue is updated, not re-reported.
+- Every defect needs evidence: invoke **qa-screenshot-annotation** (names per **qa-evidence-naming**, upload via **qa-drive-evidence**).
+- **CPU**: 95% is a hard ceiling; stay below 80–85%. Check it before crawling and every few minutes (macOS `top -l 2 -n 0 | grep "CPU usage" | tail -1`; Linux `top -bn2 -d1 | grep "Cpu(s)" | tail -1`). At ≥ 85% drop to one browser and one worker; at ≥ 95% pause until it stays below 80% for 30 s. Never skip checks to save CPU; record throttles in the summary.
 - When updating Excel, preserve all existing content. Write only Actual Result, Execution Status, Bug ID and Screenshot Reference for the rows you executed.
 
 ## 5. Execution Steps
@@ -54,6 +57,9 @@ Guarantee that no available page or action is skipped silently; detect broken ro
 - [ ] Every action executed or marked Skipped with a reason
 - [ ] Destructive actions only on self-created test data or confirm-only
 - [ ] Broken routes / 404 / 500 / redirect loops flagged with evidence
+- [ ] Submissions/calculations/saves verified (persistence, UI = backend, validation), not just "page loaded"
+- [ ] Every defect duplicate-checked against the issue list before reporting
+- [ ] CPU kept under the limit (throttles recorded)
 - [ ] Page and action coverage percentages computed separately
 
 ## 7. Expected Results
@@ -73,5 +79,5 @@ Guarantee that no available page or action is skipped silently; detect broken ro
 **Outputs** (under `artifacts/`):
 - `reports/page-coverage-<YYYYMMDD>.md` — | Role | Page/Route | Source | HTTP | Final URL | Console errors | Actions found | Actions executed | Status |
 - `reports/action-coverage-<YYYYMMDD>.md` — | Action ID | Role | Page | Element (label/selector) | Type | Executed? | Result | Status | Reason if skipped | Bug ID | Screenshot |
-- Summary: pages discovered/visited, actions found/executed/skipped, coverage % for each, defects with Bug IDs
+- Summary: pages discovered/visited, actions found/executed/passed/failed/blocked/skipped, coverage % for each, defects with Bug IDs, duplicates skipped, untested areas with reasons, CPU throttles
 - Evidence files and Excel updates per **qa-screenshot-annotation**

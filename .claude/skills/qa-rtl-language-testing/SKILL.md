@@ -19,7 +19,7 @@ Detect untranslated or wrongly translated strings, a wrong `dir`/`lang`, broken 
 - Never report **Pass** without actually executing the check in this run; statuses are never copied from earlier runs or assumed.
 - Never skip a test silently: anything not executed is **Not Executed** or **Blocked** with a written reason.
 - Every **Fail** states the actual result (observed values) next to the expected result.
-- Every issue has evidence: original + annotated screenshot via **qa-screenshot-annotation**. If that skill is unavailable, save the untouched screenshot to `artifacts/screenshots/original/` and an annotated copy (red rectangle, arrow, short description, page/component) to `artifacts/screenshots/annotated/`, both named `TC_ID_Module_IssueType_Viewport_YYYYMMDD.png` (suffix `_02`, `_03`… instead of overwriting), and write the exact filename(s) into Excel.
+- Every issue has evidence: actual + annotated screenshot via **qa-screenshot-annotation**, named per **qa-evidence-naming**, after a duplicate check in **qa-issue-management**. If those skills are unavailable, save the untouched screenshot as `SQA-Evidence/Issues/<IssueID>/<IssueID>_<Module>_<Feature>_Actual_NN.png` and an annotated copy (red rectangle, arrow, short description, page/component) beside it as `..._Annotated_NN.png` (next free `NN`, never overwrite), and write the exact filename(s) into Excel. Global rules and skill routing: **qa-hero-orchestrator**.
 - Excel: preserve all existing information; update only Actual Result, Execution Status, Bug ID and Screenshot Reference of the rows you executed.
 - Do not create, modify or delete production data without explicit written authorisation; without it, write-dependent cases are **Blocked** (reason: no write authorisation).
 - Allowed statuses: Pass / Fail / Blocked / Not Executed.
@@ -42,7 +42,7 @@ Detect untranslated or wrongly translated strings, a wrong `dir`/`lang`, broken 
   - Mixed content: LTR fragments (emails, URLs, codes, phone numbers, product SKUs, numbers with units) inside RTL text keep correct order. Punctuation is not displaced. Numbers and currency follow the locale format.
   - Overflow: longer translations do not overflow buttons, truncate without a tooltip, overlap, or wrap badly. Test at desktop and mobile widths.
 - Functional sanity per language: log in, submit a form with a validation error, search/filter, and one create/update flow. All must still work.
-- Evidence via **qa-screenshot-annotation** for every issue. Issue types: `Untranslated`, `WrongDirection`, `RTLAlignment`, `IconNotMirrored`, `BidiError`, `TextOverflow`, `LangSwitchBreaks`. Viewport token as tested.
+- Evidence via **qa-screenshot-annotation** for every issue. Issue types: `Untranslated`, `WrongDirection`, `RTLAlignment`, `IconNotMirrored`, `BidiError`, `TextOverflow`, `LangSwitchBreaks`. Language (and viewport) go at the end of the filename's Feature part, e.g. `BUG-021_Checkout_AddressArabicMobile375_Annotated_01.png` (**qa-evidence-naming**).
 - Excel: update only Actual Result, Execution Status, Bug ID and Screenshot Reference.
 
 ## 5. Execution Steps

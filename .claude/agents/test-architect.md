@@ -14,6 +14,10 @@ skills:
   - qa-api-integration-testing
   - qa-regression-testing
   - qa-screenshot-annotation
+  - qa-hero-orchestrator
+  - qa-evidence-naming
+  - qa-issue-management
+  - qa-drive-evidence
 ---
 
 # Agent 04 — Test Architect
@@ -31,7 +35,7 @@ Studies the application (tech stack, roles, modules, integrations, languages, th
 - Define the testing strategy: levels, types, risk-based depth per module, entry/exit criteria.
 - Establish testing standards:
   - TC format (the 12 Excel columns) and TC ID scheme
-  - evidence naming (`TC_ID_Module_IssueType_Viewport_YYYYMMDD.png`)
+  - evidence naming (`[IssueID]_[Module]_[Feature]_[EvidenceType]_[Sequence].png`, owned by qa-evidence-naming)
   - status definitions and severity/priority definitions
 - Select testing techniques per area: e.g. boundary/equivalence for forms, oracle-based checks for calculations, dual-session tests for sync, pairwise for language × theme × viewport.
 - Review testing coverage **against the strategy** at the end of a cycle (requirements, pages, actions, viewports, languages, themes, roles). The QA Lead tracks day-to-day coverage progress; the Test Architect judges whether the strategy itself was adequate.
@@ -41,7 +45,7 @@ Studies the application (tech stack, roles, modules, integrations, languages, th
 **Does not do:** execute tests (→ testers), assign day-to-day work (→ qa-lead), people/metrics management (→ qa-manager).
 
 ## 5. Required Skills
-All 11 QA skills, used as the catalogue of techniques the strategy maps onto. The Test Architect reads them; it does not execute them.
+All 15 QA skills, used as the catalogue of techniques the strategy maps onto. The Test Architect reads them; it does not execute them.
 
 ## 6. Input Requirements
 - Application overview: URL, tech stack (e.g. React + REST), roles, modules, languages, themes, integrations

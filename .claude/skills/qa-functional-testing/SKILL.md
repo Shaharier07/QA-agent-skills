@@ -19,7 +19,7 @@ Detect functional defects: wrong behaviour, missing validation, data not saved/u
 - Never report **Pass** without actually executing the check in this run; statuses are never copied from earlier runs or assumed.
 - Never skip a test silently: anything not executed is **Not Executed** or **Blocked** with a written reason.
 - Every **Fail** states the actual result (observed values) next to the expected result.
-- Every issue has evidence: original + annotated screenshot via **qa-screenshot-annotation**. If that skill is unavailable, save the untouched screenshot to `artifacts/screenshots/original/` and an annotated copy (red rectangle, arrow, short description, page/component) to `artifacts/screenshots/annotated/`, both named `TC_ID_Module_IssueType_Viewport_YYYYMMDD.png` (suffix `_02`, `_03`… instead of overwriting), and write the exact filename(s) into Excel.
+- Every issue has evidence: actual + annotated screenshot via **qa-screenshot-annotation**, named per **qa-evidence-naming**, after a duplicate check in **qa-issue-management**. If those skills are unavailable, save the untouched screenshot as `SQA-Evidence/Issues/<IssueID>/<IssueID>_<Module>_<Feature>_Actual_NN.png` and an annotated copy (red rectangle, arrow, short description, page/component) beside it as `..._Annotated_NN.png` (next free `NN`, never overwrite), and write the exact filename(s) into Excel. Global rules and skill routing: **qa-hero-orchestrator**.
 - Excel: preserve all existing information; update only Actual Result, Execution Status, Bug ID and Screenshot Reference of the rows you executed.
 - Do not create, modify or delete production data without explicit written authorisation; without it, write-dependent cases are **Blocked** (reason: no write authorisation).
 - Allowed statuses: Pass / Fail / Blocked / Not Executed.
@@ -33,7 +33,7 @@ Detect functional defects: wrong behaviour, missing validation, data not saved/u
 - Search/filter/sort/pagination: verify the result set is correct against known data, filters combine correctly, sort is correct on ties and nulls, page counts/totals match, and state survives page change and back-navigation where expected.
 - Messages: the exact success/error text appears, it is attached to the right field, it is accessible (role=alert/status), and it clears once the input is corrected.
 - Use only test data you created. Never modify production data without explicit written authorisation; if unauthorised, mark write cases Blocked with the reason.
-- Every Fail needs the actual result plus evidence via **qa-screenshot-annotation** (original + annotated, `TC_ID_Module_IssueType_Viewport_YYYYMMDD.png`).
+- Every Fail needs the actual result plus evidence via **qa-screenshot-annotation** (actual + annotated, named per **qa-evidence-naming**).
 - Excel: update only Actual Result, Execution Status, Bug ID and Screenshot Reference. Preserve everything else.
 
 ## 5. Execution Steps

@@ -19,12 +19,12 @@ Detect horizontal page overflow, clipped/overlapping elements, unusable navigati
 - Never report **Pass** without actually executing the check in this run; statuses are never copied from earlier runs or assumed.
 - Never skip a test silently: anything not executed is **Not Executed** or **Blocked** with a written reason.
 - Every **Fail** states the actual result (observed values) next to the expected result.
-- Every issue has evidence: original + annotated screenshot via **qa-screenshot-annotation**. If that skill is unavailable, save the untouched screenshot to `artifacts/screenshots/original/` and an annotated copy (red rectangle, arrow, short description, page/component) to `artifacts/screenshots/annotated/`, both named `TC_ID_Module_IssueType_Viewport_YYYYMMDD.png` (suffix `_02`, `_03`… instead of overwriting), and write the exact filename(s) into Excel.
+- Every issue has evidence: actual + annotated screenshot via **qa-screenshot-annotation**, named per **qa-evidence-naming**, after a duplicate check in **qa-issue-management**. If those skills are unavailable, save the untouched screenshot as `SQA-Evidence/Issues/<IssueID>/<IssueID>_<Module>_<Feature>_Actual_NN.png` and an annotated copy (red rectangle, arrow, short description, page/component) beside it as `..._Annotated_NN.png` (next free `NN`, never overwrite), and write the exact filename(s) into Excel. Global rules and skill routing: **qa-hero-orchestrator**.
 - Excel: preserve all existing information; update only Actual Result, Execution Status, Bug ID and Screenshot Reference of the rows you executed.
 - Do not create, modify or delete production data without explicit written authorisation; without it, write-dependent cases are **Blocked** (reason: no write authorisation).
 - Allowed statuses: Pass / Fail / Blocked / Not Executed.
 
-- Viewports (name token used in evidence filenames):
+- Viewports (token appended to the Feature part of evidence filenames):
 
   | Token | Size | Touch |
   |---|---|---|
@@ -50,7 +50,7 @@ Detect horizontal page overflow, clipped/overlapping elements, unusable navigati
   - Tables scroll or reflow.
   - Carousels/tabs swipe or tap correctly.
   - Orientation change keeps state.
-- Evidence via **qa-screenshot-annotation** using a full-page screenshot at the failing viewport, with the token in the filename (e.g. `TC_013_Orders_HorizontalOverflow_Mobile375_20261208.png`). If the defect occurs at several viewports, capture each one and list all filenames in Excel.
+- Evidence via **qa-screenshot-annotation** using a full-page screenshot at the failing viewport, with the token at the end of the Feature part of the filename (e.g. `BUG-013_Orders_ListMobile375_Annotated_01.png`, per **qa-evidence-naming**). If the defect occurs at several viewports, capture each one and list all filenames in Excel.
 - Excel: update only Actual Result, Execution Status, Bug ID and Screenshot Reference.
 
 ## 5. Execution Steps

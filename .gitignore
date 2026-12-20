@@ -3,3 +3,4 @@ node_modules/
 artifacts/
 *.bak_*
 .claude/settings.local.json
+SQA-Evidence/

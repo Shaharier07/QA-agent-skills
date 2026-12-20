@@ -1,29 +1,45 @@
 ---
 name: qa-regression-testing
-description: Regression testing after code changes - select impacted and dependent modules, re-execute existing test cases, verify previously fixed bugs, compare against the previous run's results, detect unexpected side effects, and keep a regression execution record. Use after a deploy, merge, hotfix or "bug fixed, please verify".
+description: Use when retesting existing bugs from an issue list ("bug fixed, please verify", "retest the issues"), or for regression testing after a deploy, merge or hotfix - verifying reported issues with their original steps, recording Fixed / Still Reproducible / Partially Fixed / Cannot Verify, re-executing impacted test cases, comparing with the previous run, and catching side effects without duplicating existing issues.
 ---
 
-# Skill: Regression Testing
+# Skill: Retesting & Regression Testing
 
 ## 1. Skill Name
-`qa-regression-testing` — Regression Testing
+`qa-regression-testing` — Retesting & Regression Testing
 
 ## 2. Description
 Uses the change scope (release notes, PR/commit diff, fixed-bug list) to select test cases for impacted and dependent modules plus a smoke set. It re-executes them with the relevant testing skills and classifies each outcome against the previous baseline.
 
 ## 3. Objective
-Confirm that fixes really work, that previously passing functionality still passes, and that changes caused no side effects elsewhere.
+Confirm that reported issues are really fixed, that previously passing functionality still passes, and that changes caused no side effects elsewhere, while keeping one record per issue: never a duplicate.
 
 ## 4. Instructions
 **Common rules (apply to every execution of this skill):**
 - Never report **Pass** without actually executing the check in this run; statuses are never copied from earlier runs or assumed.
 - Never skip a test silently: anything not executed is **Not Executed** or **Blocked** with a written reason.
 - Every **Fail** states the actual result (observed values) next to the expected result.
-- Every issue has evidence: original + annotated screenshot via **qa-screenshot-annotation**. If that skill is unavailable, save the untouched screenshot to `artifacts/screenshots/original/` and an annotated copy (red rectangle, arrow, short description, page/component) to `artifacts/screenshots/annotated/`, both named `TC_ID_Module_IssueType_Viewport_YYYYMMDD.png` (suffix `_02`, `_03`… instead of overwriting), and write the exact filename(s) into Excel.
+- Every issue has evidence: actual + annotated screenshot via **qa-screenshot-annotation**, named per **qa-evidence-naming**, after a duplicate check in **qa-issue-management**. If those skills are unavailable, save the untouched screenshot as `SQA-Evidence/Issues/<IssueID>/<IssueID>_<Module>_<Feature>_Actual_NN.png` and an annotated copy (red rectangle, arrow, short description, page/component) beside it as `..._Annotated_NN.png` (next free `NN`, never overwrite), and write the exact filename(s) into Excel. Global rules and skill routing: **qa-hero-orchestrator**.
 - Excel: preserve all existing information; update only Actual Result, Execution Status, Bug ID and Screenshot Reference of the rows you executed.
 - Do not create, modify or delete production data without explicit written authorisation; without it, write-dependent cases are **Blocked** (reason: no write authorisation).
 - Allowed statuses: Pass / Fail / Blocked / Not Executed.
 
+- **Retesting existing issues** (do this first):
+  1. Read the issue list with **qa-issue-management** (`load_issues`, every worksheet). Scope = what the user asked for; by default every issue whose status means fixed / resolved / ready for QA.
+  2. For each issue, understand its steps, expected and actual result and its old screenshots, then execute the **original** steps in the current build.
+  3. Record one verdict:
+
+     | Verdict | Meaning | Issue list update |
+     |---|---|---|
+     | Fixed | Expected result now happens; no trace of the defect | status → the workbook's fixed/closed value |
+     | Still Reproducible | Same defect with the original steps | status → the workbook's reopen/open value |
+     | Partially Fixed | Some of the defect is gone, some remains (say which) | status → reopen/open value; note what remains |
+     | Cannot Verify | Steps cannot be executed (data, access, environment) | status unchanged; note the reason |
+
+  4. Evidence: Still Reproducible and Partially Fixed get `Retest` + `RetestAnnotated` screenshots (per **qa-evidence-naming**, in `SQA-Evidence/Retesting/<IssueID>/`); Fixed gets a `Retest` screenshot when it helps prove the fix. Old evidence is never replaced.
+  5. Update the existing record with `update_issue` (status + dated note with verdict and build + new evidence + Drive URL). Never create a new issue or a new ID for an existing issue; never rewrite its history.
+  6. Regression around each retested issue: the same page's other actions, the same flow for other roles, shared components and calculations it touches.
+  7. Anything else you find: run the duplicate check in qa-issue-management. A match updates that existing issue; only a genuinely new defect is added as a new issue. Existing test cases are re-used, not recreated.
 - **Baseline**: the previous run's results (Excel status column, or a prior regression record). If no baseline exists, this run becomes the baseline. Say so, and do not claim regressions.
 - **Selection**:
   1. Re-test every bug marked Fixed/Ready-for-QA, using its original TC and evidence.
@@ -46,20 +62,25 @@ Confirm that fixes really work, that previously passing functionality still pass
   | Pass | – | Pass | STABLE |
 
 - **Side effects**: during execution, note any unexpected behaviour outside the TC's assertions (new console errors, layout shift, changed totals, new network errors) and log it as a new defect.
-- Evidence via **qa-screenshot-annotation** for every FIX_FAILED / REGRESSION / side effect. New screenshots never overwrite old ones; the new filename gets a suffix (`_02`). Reference both the old and new filenames in the Actual Result for reopened bugs.
+- Evidence via **qa-screenshot-annotation** for every FIX_FAILED / REGRESSION / side effect. New screenshots never overwrite old ones; they take the next Sequence. Reference both the old and new filenames in the Actual Result for reopened bugs.
+- Verdict mapping: FIX_VERIFIED = Fixed, FIX_FAILED = Still Reproducible or Partially Fixed, a TC that cannot run = Cannot Verify.
 - Excel: update only Actual Result, Execution Status, Bug ID and Screenshot Reference of re-executed rows. Preserve the previous values by appending them to the regression record, not by deleting history.
 
 ## 5. Execution Steps
-1. Gather inputs: change description/diff, fixed-bug list, baseline.
-2. Build the impact map and the selected TC list with reasons.
-3. Execute the TCs (fix verifications first, then impacted, dependent, smoke).
-4. Classify each result; log side effects.
-5. Evidence → reopen/raise bugs → Excel.
-6. Append the run to the regression history and write the report.
+1. Gather inputs: issue list, change description/diff, fixed-bug list, baseline.
+2. Retest the existing issues (verdict, evidence, issue list update).
+3. Build the impact map and the selected TC list with reasons.
+4. Execute the TCs (impacted, dependent, smoke).
+5. Classify each result; log side effects; duplicate-check every new finding.
+6. Evidence → Drive → issue list / Excel.
+7. Append the run to the regression history and write the report.
 
 ## 6. Testing Checklist
+- [ ] Issue list read (all worksheets) before testing
+- [ ] Every in-scope issue retested with its original steps and given one of the 4 verdicts
+- [ ] Existing records updated (no new IDs for existing issues; history kept)
+- [ ] New findings duplicate-checked; only genuinely new ones added
 - [ ] Baseline identified (or declared as new baseline)
-- [ ] Every Fixed bug re-tested with its original steps
 - [ ] Impacted modules covered
 - [ ] Dependent modules covered (impact map)
 - [ ] Smoke set executed
@@ -77,9 +98,10 @@ All Fixed bugs verify as fixed, all previously passing TCs still pass, and there
 - Individual TCs use Pass/Fail/Blocked/Not Executed. Not Executed requires a reason and lowers the run's coverage figure.
 
 ## 9. Required Inputs and Outputs
-**Inputs**: environment (local/staging/production) + write authorisation; base URL; credentials; change scope (release notes/PR/diff); list of fixed bugs with their TC IDs; baseline results (Excel or previous record); Excel path.
+**Inputs**: environment (local/staging/production) + write authorisation; base URL; credentials; issue list workbook (project resource folder); change scope (release notes/PR/diff); list of fixed bugs with their TC IDs; baseline results (Excel or previous record); Excel path; Google Drive folder (for evidence).
 
 **Outputs**:
+- Retesting summary: | Original Issue ID | Verdict | Evidence (filenames) | Drive URL | Regression result | Note |, then new issues found (ID, title, sheet) and duplicates skipped (finding → existing ID)
 - `artifacts/regression/regression-<YYYYMMDD>.md`: selection table (TC, reason) + results | TC ID | Previous | Bug | Now | Verdict | Bug ID | Screenshot |
 - `artifacts/regression/history.md` (appended run summary: date, build, executed, passed, failed, regressions, fixes verified)
 - Excel rows updated; evidence per **qa-screenshot-annotation**
