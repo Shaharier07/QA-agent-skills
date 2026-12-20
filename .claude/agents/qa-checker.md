@@ -18,6 +18,7 @@ skills:
   - qa-evidence-naming
   - qa-issue-management
   - qa-drive-evidence
+  - qa-cpu-resource-guard
 ---
 
 # Checker Agent — Independent SQA Auditor & Skill-Agent Validator
@@ -61,7 +62,7 @@ It trusts nothing it has not verified itself. Every status must be backed by an 
 6. Do not modify production data. Use a controlled target (local/staging, or a seeded sample application) and a **copy** of the Excel file.
 
 ## 6. Required Skills (to validate, and to re-verify outputs)
-All 15 QA skills:
+All 16 QA skills:
 - qa-page-action-coverage
 - qa-functional-testing
 - qa-calculation-testing
@@ -77,6 +78,7 @@ All 15 QA skills:
 - qa-evidence-naming
 - qa-issue-management
 - qa-drive-evidence
+- qa-cpu-resource-guard
 
 ## 7. Input Requirements
 - Location of skills (`.claude/skills/`) and agents (`.claude/agents/`)
@@ -134,11 +136,12 @@ For each skill, execute the minimal sample on the controlled target and compare 
 | ui-ux-testing | keyboard pass + assets | seeded missing focus indicator found; working elements not flagged |
 | api-integration-testing | authN/authZ/422 + duplicate-request scan | correct codes verified; seeded duplicate found |
 | regression-testing | baseline with one "Fixed" bug that is still broken | classified FIX_FAILED; stable items STABLE |
-| screenshot-annotation | controlled injected overlap | actual + annotated PNGs exist; names valid and unique; annotation has box+arrow+text+page; combined image readable; Excel cell = exact names |
+| screenshot-annotation | controlled injected overlap | actual + annotated PNGs exist; names valid and unique; annotation has box+arrow+text+page; Excel cell = exact names; multi-screen seeded bug also has a valid, readable `_Combined_NN` PNG |
 | issue-management | issue list copy with one known bug, then the same bug found again plus one new bug | known bug updated (no new ID); new bug added once with next ID; formatting and other rows unchanged |
 | drive-evidence | upload to a test folder (or no Drive access) | file name equals local name and metadata verifies; or upload reported FAILED with no URL written |
 | hero-orchestrator | a retest request with an issue-list copy, and a request whose skill is missing | routes to regression + issue-management + evidence chain; updates instead of duplicating a skill; final report counts match the ledgers and files |
 | evidence-naming | names produced by the other samples | every name matches the regex, sits in the right SQA-Evidence folder, nothing overwritten |
+| cpu-resource-guard | dispatch 3+ agents in parallel on the controlled target | CPU checked before each dispatch; agents started one at a time; no ≥ 95% period left without action; resource log written |
 
 Verification of every screenshot claim, done by the checker itself:
 - `ls` the issue's `SQA-Evidence/Issues/<IssueID>/` (or `Retesting/`) folder; every Annotated file has its Actual pair;
@@ -170,6 +173,8 @@ Then **independently verify** each output:
 - numbers recomputed;
 - the reporting format is followed;
 - the completion criteria are met.
+
+When dispatching agents in parallel, follow **qa-cpu-resource-guard** (CPU check before each dispatch, one at a time, total CPU below 95%).
 
 If the checker cannot dispatch agents (e.g. it is itself running as a subagent), mark each agent's Execution as **NOT TESTED – could not dispatch** (never PASS) and say how to run it: `claude --agent qa-checker`.
 

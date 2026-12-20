@@ -45,6 +45,7 @@ Before creating or changing anything, and before testing:
 | `qa-evidence-naming` | **Screenshot naming** and the `SQA-Evidence/` folder structure (single source of truth) |
 | `qa-issue-management` | **Issue list Excel**: find the right worksheet, duplicate detection, add new issues, update existing issue status |
 | `qa-drive-evidence` | **Google Drive**: upload annotated images, verify, return normal URLs |
+| `qa-cpu-resource-guard` | **CPU limit**: the one place for CPU rules; checks before starting agents, browsers or workers; holds and throttles; resource log |
 
 Agents in `.claude/agents/` use these skills; `qa-lead` dispatches agents and follows this skill's global rules.
 
@@ -60,6 +61,7 @@ Select by what the task needs, not by skill names.
 | Screenshot naming or renaming | qa-evidence-naming |
 | Excel issue updates, duplicate issue detection | qa-issue-management |
 | Google Drive evidence upload | qa-drive-evidence |
+| Any run with parallel agents, several browsers/workers, or heavy matrices | qa-cpu-resource-guard (alongside the testing skills, from the start) |
 
 Skip skills the task does not need. A specialist skill is never replaced by a general one.
 
@@ -73,7 +75,7 @@ Details live in the owning skill; this section states the rule and the owner.
 5. **Naming** (owner: qa-evidence-naming). `[IssueID]_[Module]_[Feature]_[EvidenceType]_[Sequence].png`, e.g. `BUG-001_Admin_Login_Annotated_01.png`, stored under `SQA-Evidence/`. The exact filename goes in the Excel reference column.
 6. **Excel** (owners: qa-issue-management for the issue list, qa-screenshot-annotation for test-case rows). Find the right worksheet; preserve sheet names, columns, formatting and existing data; back up before the first write; never delete or overwrite records without authorisation; verify after saving.
 7. **Google Drive** (owner: qa-drive-evidence). Upload every annotated issue image with the same filename. Put the real, verified URL in Excel as a normal clickable URL, never a link chip. If upload is impossible, say so and give the local filename. Never invent a URL.
-8. **CPU limit**. 95% is a hard ceiling, not a target; aim to stay below 80–85%. See §8.
+8. **CPU limit** (owner: qa-cpu-resource-guard). 95% is a hard ceiling, not a target; aim to stay below 80–85%. Every heavy or parallel run follows that skill (§8).
 9. **Resources**. Use the provided test cases, issue lists, credentials and environment details. Never invent credentials, data or results. No production writes without written authorisation.
 
 ## 6. Execution workflow
@@ -100,12 +102,7 @@ When skills overlap or disagree, follow this order:
 Then fix the conflict in the skill files (when you can edit them) so it does not recur. Never silently drop a critical requirement; if two requirements truly cannot both be met, stop and ask.
 
 ## 8. CPU limit
-- Check before starting heavy work and every few minutes during it:
-  - macOS: `top -l 2 -n 0 | grep "CPU usage" | tail -1` (busy = 100 − idle)
-  - Linux: `top -bn2 -d1 | grep "Cpu(s)" | tail -1`
-- Busy ≥ 85%: drop to one browser instance / one worker (`--workers=1` in Playwright), no parallel agents.
-- Busy ≥ 95%: pause; wait until it stays below 80% for 30 s, then resume sequentially.
-- Never lower evidence quality or skip checks to save CPU; go slower instead. Record throttles and pauses in the report.
+All CPU rules live in **qa-cpu-resource-guard** (how to read CPU, thresholds, parallel limits, hold/throttle/pause, resource log). Invoke it before the first agent, browser or worker starts, and keep it active for the whole run. Its resource log feeds the report's *CPU Throttles or Pauses* line.
 
 ## 9. Verification before completion
 Answer each with evidence; any "no" means the task is not complete. Say what is missing.
@@ -119,7 +116,7 @@ Answer each with evidence; any "no" means the task is not complete. Say what is 
 - [ ] Annotated images uploaded to Drive, URLs verified
 - [ ] Normal Drive URLs in Excel
 - [ ] Local evidence files saved
-- [ ] CPU stayed within the limit
+- [ ] CPU stayed within the limit (qa-cpu-resource-guard resource log)
 - [ ] Blocked and untested areas listed
 
 ## 10. Final report

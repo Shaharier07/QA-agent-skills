@@ -34,7 +34,7 @@ Guarantee that no available page or action is skipped silently; detect broken ro
 - A page that loads is not a pass. Where an action submits, calculates or saves, verify the outcome: data persisted after refresh, frontend matches backend, totals correct, validation messages right, with positive, negative and boundary inputs. Hand deeper checks to **qa-functional-testing** and **qa-calculation-testing**, and record that hand-off in the ledger.
 - Before recording any defect, run the duplicate check in **qa-issue-management**: a known issue is updated, not re-reported.
 - Every defect needs evidence: invoke **qa-screenshot-annotation** (names per **qa-evidence-naming**, upload via **qa-drive-evidence**).
-- **CPU**: 95% is a hard ceiling; stay below 80–85%. Check it before crawling and every few minutes (macOS `top -l 2 -n 0 | grep "CPU usage" | tail -1`; Linux `top -bn2 -d1 | grep "Cpu(s)" | tail -1`). At ≥ 85% drop to one browser and one worker; at ≥ 95% pause until it stays below 80% for 30 s. Never skip checks to save CPU; record throttles in the summary.
+- **CPU**: follow **qa-cpu-resource-guard** for the whole crawl (95% hard ceiling, aim below 85%; browsers and workers started one at a time). Never skip checks to save CPU; record throttles in the summary.
 - When updating Excel, preserve all existing content. Write only Actual Result, Execution Status, Bug ID and Screenshot Reference for the rows you executed.
 
 ## 5. Execution Steps
@@ -59,7 +59,7 @@ Guarantee that no available page or action is skipped silently; detect broken ro
 - [ ] Broken routes / 404 / 500 / redirect loops flagged with evidence
 - [ ] Submissions/calculations/saves verified (persistence, UI = backend, validation), not just "page loaded"
 - [ ] Every defect duplicate-checked against the issue list before reporting
-- [ ] CPU kept under the limit (throttles recorded)
+- [ ] CPU kept under the limit per qa-cpu-resource-guard (throttles recorded)
 - [ ] Page and action coverage percentages computed separately
 
 ## 7. Expected Results

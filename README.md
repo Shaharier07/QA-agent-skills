@@ -4,7 +4,7 @@ Reusable **Software Quality Assurance skills** and **specialised QA agents** for
 
 There is no framework and no application in this repo: only skills (`.claude/skills/*/SKILL.md`) and agents (`.claude/agents/*.md`), each of which can be invoked on its own.
 
-## Skills (15)
+## Skills (16)
 
 Start any SQA task with **`qa-hero-orchestrator`**: it inspects the available skills, picks the right ones, enforces the global rules, and verifies the outputs before reporting.
 
@@ -21,10 +21,11 @@ Start any SQA task with **`qa-hero-orchestrator`**: it inspects the available sk
 | `qa-ui-ux-testing` | Consistency, overlap, broken images and icons, loading/empty/error states, keyboard use, focus indicators |
 | `qa-api-integration-testing` | Status codes, schema, UI = API, authentication/authorisation, error handling, duplicate and slow calls |
 | `qa-regression-testing` | **Retesting** existing issues (Fixed / Still Reproducible / Partially Fixed / Cannot Verify), impact-based regression, baseline comparison, side effects |
-| `qa-screenshot-annotation` | **Required for every issue**: actual plus annotated PNG (red box or circle, arrow, label), combined images, exact filename written to Excel |
+| `qa-screenshot-annotation` | **Required for every issue**: actual plus annotated PNG (red box or circle, arrow, label), combined PNG for multi-screen bugs, exact filename written to Excel |
 | `qa-evidence-naming` | Single source of truth for evidence filenames and the `SQA-Evidence/` folders |
 | `qa-issue-management` | Issue-list workbook: right worksheet, duplicate detection, add new issues, update existing ones after retest |
 | `qa-drive-evidence` | Upload annotated images to the given Google Drive folder, verify them, return normal URLs (never invented) |
+| `qa-cpu-resource-guard` | **The one place for CPU rules**: CPU check before each agent or browser worker starts, one at a time, total CPU kept **below 95%** (aim below 85%), hold queue / reduce parallelism, resource log |
 
 Every skill enforces the same rules:
 - never report Pass without executing the test;
@@ -41,7 +42,7 @@ Every skill enforces the same rules:
 | `qa-test-analyst` | Requirements, test case design, traceability, gaps | functional, calculation, page-action-coverage |
 | `sdet-automation-engineer` | Playwright (JavaScript) automation, API checks, CI results | functional, api, regression, screenshot |
 | `test-architect` | Strategy, standards, techniques, risk, quality gates | all (as a technique catalogue) |
-| `qa-lead` | Assignment, progress, coverage review, release readiness | hero-orchestrator, page-action-coverage, regression, screenshot |
+| `qa-lead` | Assignment, progress, coverage review, release readiness | hero-orchestrator, page-action-coverage, regression, screenshot, cpu-resource-guard |
 | `qa-manager` | Quality objectives, metrics, stakeholder reporting | regression |
 | `calculation-logic-agent` | Every calculation and business rule | calculation, api, screenshot |
 | `react-integration-agent` | Admin ↔ Vendor sync, React state, UI = API, roles | react-admin-vendor-sync, api, screenshot |
@@ -62,6 +63,7 @@ SQA-Evidence/Issues/BUG-002/BUG-002_Vendor_Order_Combined_01.png
 SQA-Evidence/Retesting/BUG-001/BUG-001_Admin_Login_Retest_01.png
 ```
 - EvidenceType: `Actual`, `Annotated`, `Combined`, `Retest`, `RetestAnnotated`. Originals are never edited; annotations are separate files.
+- A **combined screenshot** (annotated panels side by side / in sequence, each captioned, with a title line) is added when a bug spans several screens or states: multi-step flows, before/after, Admin vs Vendor, UI vs API, viewport/theme/language comparisons.
 - Viewport, language or theme go at the end of Feature (`CheckoutMobile375`, `InvoiceArabicDark`).
 - Files are never overwritten; a repeat takes the next Sequence.
 - The Excel reference column holds the exact filename(s), separated by `; `. The issue list also gets the verified Google Drive URL as a normal link, never a link chip.

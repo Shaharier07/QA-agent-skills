@@ -81,23 +81,47 @@ SQA-Evidence/Issues/BUG-012/BUG-012_Order_TotalDesktop_Annotated_01.png
    Always open the annotated image and confirm the box surrounds the right element and the full label is readable. If the label covers relevant content, move it (or crop a second annotated close-up named with the `_NN` suffix).
    If the browser tool cannot inject an overlay, annotate a copy of the saved actual file with an image tool (e.g. Pillow `ImageDraw.rectangle/ellipse/line/text`). Never annotate the actual file itself.
 3. For non-visual defects (API, calculation from an API, console error), render the relevant request/response or log (with secrets masked) into a page or the app's state, and annotate that.
-4. **Combine** when one image cannot show the issue (before/after, Admin change vs Vendor view, two viewports, a sequence of steps). Use the already-saved images (annotated where they exist), side by side or stacked, each with a short caption, at original size — never stretched or cropped so that evidence is lost. Save as `..._Combined_NN.png`; the source files stay as they are. Playwright, no extra libraries:
-   ```js
-   const fs = require('fs');
-   async function combine(page, files, out, captions = [], layout = 'row') {   // layout 'row' (side by side) | 'column' (stacked)
-     const img = (f, i) => `<figure style="margin:0"><figcaption style="font:bold 15px Arial;color:#E11D48;padding:6px 0">${(captions[i] || '').replace(/</g, '&lt;')}</figcaption>
-       <img src="data:image/png;base64,${fs.readFileSync(f).toString('base64')}" style="display:block;border:1px solid #999"></figure>`;
-     await page.setViewportSize({ width: 800, height: 600 });
-     await page.setContent(`<body style="margin:0;background:#fff"><div id="c" style="display:inline-flex;flex-direction:${layout};gap:24px;padding:16px;align-items:flex-start">${files.map(img).join('')}</div></body>`);
-     await page.evaluate(() => Promise.all([...document.images].map(i => i.decode())));
-     await page.locator('#c').screenshot({ path: out });                      // element shot = whole composite at 1:1 scale
-   }
-   // await combine(page, [`${dir}/BUG-020_Sync_Price_Annotated_01.png`, `${dir}/BUG-020_Sync_Price_Annotated_02.png`],
-   //   `${dir}/BUG-020_Sync_Price_Combined_01.png`, ['1. Admin sets price 120', '2. Vendor still shows 100 after refresh']);
-   ```
-   Use a separate page (`context.newPage()`), not the application tab. Open the combined image and check every caption and marking is readable.
+4. **Combine** when one image cannot show the whole bug: see *Combined screenshot* below.
 5. **Verify** that every file exists, is larger than 0 bytes and opens as PNG. Visually check that the annotated image shows the marking on the right element. If not, recapture.
 6. Hand the annotated and combined files to **qa-drive-evidence** for upload, and the filenames plus URLs to **qa-issue-management** for the issue list.
+
+**Combined screenshot** (in addition to the individual pairs, when one screenshot cannot show the whole bug):
+- **When it is required**: whenever the bug can only be understood by looking at more than one screen or state, for example:
+  - a multi-step flow (the bug appears only after step A → B → C);
+  - before vs after an action (save, refresh, re-login, language/theme switch);
+  - Admin vs Vendor (or two roles) showing different data for the same record;
+  - UI vs API / UI vs export / list vs detail page showing different values;
+  - the same page at different viewports, themes or languages (works on one, broken on another);
+  - an expected (reference/design) state vs the actual state.
+  If a single annotated screenshot already shows the whole bug, do **not** make a combined one.
+- **Name and folder**: per **qa-evidence-naming**, `<IssueID>_<Module>_<Feature>_Combined_NN.png` in the same `SQA-Evidence/Issues/<IssueID>/` folder (e.g. `BUG-014_Vendor_StaleData_Combined_01.png`). Never overwrite; take the next Sequence.
+- **Content**:
+  - Build it from the **annotated** screenshots of each panel. Each panel keeps its own actual + annotated pair; the combined image never replaces them, and the panel files are never edited.
+  - Panels side by side (2 panels, `layout = 'row'`) or top-to-bottom (3+ panels or wide pages, `layout = 'column'`), in the order of the steps or the comparison.
+  - Every panel gets a caption: step number or label + role/viewport/theme/language + page (e.g. `1. Admin › /products/12 — price 120.00`, `2. Vendor › /products/12 — price 100.00 (after refresh)`).
+  - One title line on top: TC ID, Issue ID and a one-line summary (actual vs expected).
+  - Panels stay at original size (1:1, no stretching or cropping), so text stays as readable as in the source.
+- **Build** with Playwright, no extra libraries, on a separate page (`context.newPage()`), not the application tab:
+  ```js
+  const fs = require('fs');
+  async function combine(page, files, out, captions = [], title = '', layout = 'row') {   // layout 'row' (side by side) | 'column' (stacked)
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const img = (f, i) => `<figure style="margin:0"><figcaption style="font:bold 15px Arial;color:#E11D48;padding:6px 0">${esc(captions[i] || '')}</figcaption>
+      <img src="data:image/png;base64,${fs.readFileSync(f).toString('base64')}" style="display:block;border:1px solid #999"></figure>`;
+    await page.setViewportSize({ width: 800, height: 600 });
+    await page.setContent(`<body style="margin:0;background:#fff"><div id="c" style="display:inline-block;padding:16px">
+      ${title ? `<div style="font:bold 17px Arial;color:#111;padding-bottom:10px">${esc(title)}</div>` : ''}
+      <div style="display:flex;flex-direction:${layout};gap:24px;align-items:flex-start">${files.map(img).join('')}</div></div></body>`);
+    await page.evaluate(() => Promise.all([...document.images].map(i => i.decode())));
+    await page.locator('#c').screenshot({ path: out });                       // element shot = whole composite at 1:1 scale
+  }
+  // await combine(page, [`${dir}/BUG-014_Vendor_StaleData_Annotated_01.png`, `${dir}/BUG-014_Vendor_StaleData_Annotated_02.png`],
+  //   `${dir}/BUG-014_Vendor_StaleData_Combined_01.png`,
+  //   ['1. Admin › /products/12 — price 120.00', '2. Vendor › /products/12 — price 100.00 (after refresh)'],
+  //   'TC_014 · BUG-014 · Vendor shows 100.00, expected 120.00 after Admin change');
+  ```
+- **Verify**: the file exists, is > 0 bytes, opens as PNG, and every panel, caption, title and red annotation is readable (open it). If not, rebuild it.
+- **Excel**: list the combined filename in **Screenshot Reference** after the annotated filenames, separated by `; ` (e.g. `BUG-014_Vendor_StaleData_Annotated_01.png; BUG-014_Vendor_StaleData_Annotated_02.png; BUG-014_Vendor_StaleData_Combined_01.png`). `write_refs` below validates combined names too.
 
 **Excel update** (preserve everything else):
 - Find the columns **by header name** (`Test Case ID`, `Actual Result`, `Execution Status`, `Bug ID`, `Screenshot Reference`). Don't assume column letters. If `Screenshot Reference` or `Bug ID` is missing, append it after the last column; never reorder or delete columns.
@@ -156,21 +180,22 @@ SQA-Evidence/Issues/BUG-012/BUG-012_Order_TotalDesktop_Annotated_01.png
 2. Get the issue ID from qa-issue-management (duplicate → existing ID).
 3. Generate the filenames per qa-evidence-naming and check for uniqueness.
 4. Reproduce/hold the defective state → actual screenshot.
-5. Overlay → annotated screenshot → remove the overlay. Combine when useful.
-6. Verify the files (exist, non-empty, PNG, visually correct).
-7. Upload annotated/combined files via qa-drive-evidence; update the issue list via qa-issue-management; append to the bug register.
-8. Update the test-case Excel row; reopen and verify the stored values.
+5. Overlay → annotated screenshot → remove the overlay.
+6. Decide whether the bug needs a **combined screenshot** (multi-step, before/after, role vs role, UI vs API, viewport/theme/language comparison). If yes, capture every panel as its own actual + annotated pair, then build and verify the combined image.
+7. Verify the files (exist, non-empty, PNG, visually correct).
+8. Upload annotated/combined files via qa-drive-evidence; update the issue list via qa-issue-management; append to the bug register.
+9. Update the test-case Excel row; reopen and verify the stored values.
 
 ## 6. Testing Checklist
 - [ ] Actual screenshot saved under `SQA-Evidence/` (`_Actual_NN`)
 - [ ] Annotated screenshot saved beside it with the same Sequence (`_Annotated_NN`); actual file untouched
 - [ ] Red rectangle (or circle for a small detail) on the exact element
-- [ ] Combined image created where several screenshots explain the issue better; readable, not distorted
 - [ ] Arrow pointing to the issue
 - [ ] Short description with actual vs expected
 - [ ] Page and component stated
 - [ ] Filename follows the convention and is unique; nothing overwritten
 - [ ] Both files verified on disk
+- [ ] Combined screenshot created when the bug spans more than one screen/state (panels captioned, title line with TC ID + Issue ID, `_Combined_NN` filename), and not created when one screenshot is enough
 - [ ] Issue ID from qa-issue-management (duplicates reuse the existing ID)
 - [ ] Annotated/combined files handed to qa-drive-evidence
 - [ ] Excel Screenshot Reference contains the exact filename(s) with `.png`
@@ -185,6 +210,7 @@ For every defect, an actual and an annotated PNG exist with convention-compliant
   - a missing actual or annotated file, or an edited actual file
   - a missing rectangle/circle, arrow, description or page/component on the annotation
   - an overwritten file
+  - a multi-screen bug (see *Combined screenshot*) without a combined image, or a combined image with unreadable/uncaptioned panels
   - a filename not matching the convention
   - Excel holding a generic or wrong reference, or a filename that doesn't exist on disk
   - other Excel data altered
@@ -194,7 +220,7 @@ For every defect, an actual and an annotated PNG exist with convention-compliant
 **Inputs**: environment (local/staging/production) + write authorisation; TC ID; issue ID (from qa-issue-management); module; feature; viewport; short description (actual vs expected); page and component; locator or region of the issue; browser page in the defective state; Excel path.
 
 **Outputs**:
-- `SQA-Evidence/Issues/<IssueID>/<IssueID>_<Module>_<Feature>_Actual_NN.png`, `..._Annotated_NN.png`, and `..._Combined_NN.png` when made
-- `artifacts/reports/bug-register.md` row (shared schema, also used by bug-reporting-agent): | Bug ID | TC ID(s) | Module | Issue type | Severity | Viewport/Lang/Theme | Description (actual vs expected) | Steps | Original file | Annotated file | Drive URL | Duplicate of | Reported by agent | Status |
+- `SQA-Evidence/Issues/<IssueID>/<IssueID>_<Module>_<Feature>_Actual_NN.png`, `..._Annotated_NN.png`, and `..._Combined_NN.png` when a combined screenshot is needed
+- `artifacts/reports/bug-register.md` row (shared schema, also used by bug-reporting-agent): | Bug ID | TC ID(s) | Module | Issue type | Severity | Viewport/Lang/Theme | Description (actual vs expected) | Steps | Original file | Annotated file | Combined file | Drive URL | Duplicate of | Reported by agent | Status |
 - Excel row updated (Execution Status, Actual Result, Bug ID, Screenshot Reference)
 - Returned to the caller: `{ tcId, issueId, actual: [...], annotated: [...], combined: [...], excelUpdated: true }`

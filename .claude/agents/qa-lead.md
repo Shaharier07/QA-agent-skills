@@ -7,6 +7,7 @@ skills:
   - qa-page-action-coverage
   - qa-regression-testing
   - qa-screenshot-annotation
+  - qa-cpu-resource-guard
 ---
 
 # Agent 05 — QA Lead
@@ -56,7 +57,7 @@ qa-hero-orchestrator (global rules, routing, final verification and report forma
    - languages/RTL → rtl-localization-agent
    - viewports/themes → responsive-theme-agent
    - evidence consolidation → bug-reporting-agent
-2. Dispatch each agent with explicit inputs (or output the dispatch list). Independent agents may run in parallel; Admin↔Vendor and calculation runs that mutate shared data must run sequentially or on separate test data.
+2. Dispatch each agent with explicit inputs (or output the dispatch list). Independent agents may run in parallel, but only under **qa-cpu-resource-guard**: check CPU before each dispatch, start agents one at a time, and keep total CPU below 95% (hold the queue / reduce parallelism when it is reached); Admin↔Vendor and calculation runs that mutate shared data must run sequentially or on separate test data.
 3. Collect the agents' reports. **Verify, don't trust**:
    - sample at least 1 in 5 Pass results and **every** Fail;
    - confirm the screenshot files exist and match the Excel references;
