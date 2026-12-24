@@ -23,7 +23,8 @@ Use whatever exists, and list what does not:
 - the page and action ledgers (qa-page-action-coverage);
 - the reports of the other skills run (roles, browsers, viewports, themes, languages, edge cases, exploratory sessions);
 - the issue list;
-- the hero's execution plan (what was in scope).
+- the hero's execution plan (what was in scope);
+- the Testing Strategy Report (qa-testing-methodology-strategist): the selected and excluded methods and the planned coverage checklist, so planned coverage is compared with what was executed.
 
 ## 4. Workflow
 1. **Inventory**, for each dimension in scope:

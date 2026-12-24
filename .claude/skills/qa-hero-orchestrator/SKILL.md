@@ -64,6 +64,7 @@ When updating a skill:
 | Group | Skill | Owns |
 |---|---|---|
 | **Control** | `qa-hero-orchestrator` | Task understanding, routing, planning, parallelism, global rules, consolidation, final report (this skill) |
+| | `qa-testing-methodology-strategist` | The testing decision layer: which methods and techniques, why, when and in what order; risk level per feature; method → skill mapping; exclusions and capability gaps. It decides; the other skills execute |
 | | `qa-cpu-resource-guard` | The one place for CPU and memory rules: concurrency of agents, browsers and workers |
 | **Discovery & coverage** | `qa-page-action-coverage` | Systematic inventory and execution of every page and action per role; page and action ledgers |
 | | `qa-autonomous-exploratory-testing` | Charter-based exploration: journeys, tours, unexpected behaviour, missing features |
@@ -92,6 +93,11 @@ When updating a skill:
 Agents in `.claude/agents/` use these skills (§15). `qa-orchestration-coordinator` selects, sequences and dispatches the agents and follows this skill; it owns the agent roster and agent routing.
 
 ## 6. Skill selection (routing)
+**Start every new testing task with `qa-testing-methodology-strategist`**, before any execution skill runs. It writes the Testing Strategy Report: the methods with the facts behind them, the execution sequence with the executing skill of each step, the exclusions with their reasons, and the capability gaps. Use the full report for a feature, module, build, release or new project, and the short form for a narrow task. Reuse a current report for the same build and scope.
+- The sequence follows each feature's risk and dependencies, so a payment flow and a profile page get different methods and orders. It is never a fixed list.
+- Its Execution Sequence is the input of the §8 plan. This skill keeps the safety rules (sequential vs parallel, one writer, CPU limits) and coordinates the execution.
+- The table below is the quick index you and the strategist use to cross-check the skills.
+
 Select by what the task needs, not by skill names. Do not run a skill just because it exists. When a request matches several rows, use the union of their skills, ordered by the dependencies in §8. The tables are an index: read the full SKILL.md of every selected skill before running it.
 
 | Task | Skills |
@@ -112,6 +118,7 @@ Select by what the task needs, not by skill names. Do not run a skill just becau
 | Complete regression | regression + functional + test-coverage-analysis |
 | Release go / no-go | regression (impact-based scope) + the skills of the changed and high-risk modules + test-coverage-analysis → the §13 assessment |
 | Coverage / "what's untested" | test-coverage-analysis |
+| Which testing methods or techniques, in what order; a test strategy for a feature, module, build or release | testing-methodology-strategist |
 | Languages, themes, viewports | rtl-language / theme / responsive |
 | Screenshot evidence, naming, Drive, Excel | screenshot-annotation, evidence-naming, drive-evidence, issue-management |
 | More than one agent, browser or worker, or a heavy run (full crawl, viewport/theme/language/browser matrix, performance measurement) | cpu-resource-guard, from the start |
@@ -171,7 +178,7 @@ Details live in the owning skill; this section states the rule and its owner.
     - Adapt to the project's own rules, roles, supported browsers and devices; skill defaults (viewports, thresholds) apply only when the project defines none, and the report says so.
 
 ## 8. Execution planning and parallel execution
-Before testing, write the plan (shared with every agent, see below):
+Before testing, turn the strategist's Execution Sequence (§6) into the plan, shared with every agent (see below). Its dependencies and parallel groups are kept unless a rule in this section forbids them:
 ```
 | Step | Skill | Scope (modules / pages / roles) | Depends on | Parallel group | Owner (agent or self) | Evidence expected | Risk |
 ```
@@ -218,6 +225,7 @@ After execution:
 Answer each with evidence; any "no" means the task is not complete. Say what is missing.
 - [ ] Project context inspected; missing information reported
 - [ ] Tools discovered; checks needing missing tools marked Blocked
+- [ ] Testing Strategy Report written before execution: methods with reasons, sequence, exclusions with reasons, capability gaps
 - [ ] Plan written; every planned step has a result or a reason
 - [ ] All accessible pages visited and all actions executed or skipped with a reason (ledgers)
 - [ ] Existing issues read before adding any; duplicates skipped
@@ -234,7 +242,7 @@ Answer each with evidence; any "no" means the task is not complete. Say what is 
 ## 1. Project & Environment
 - Project / application type & stack / environment & build / browsers & devices / date
 ## 2. Testing Scope
-- In scope / out of scope
+- In scope / out of scope / methods selected and excluded, with reasons (Testing Strategy Report) / capability gaps
 ## 3. Skills Executed
 | Skill | Scope | Status (completed / partial / blocked) |
 ## 4. Modules Covered

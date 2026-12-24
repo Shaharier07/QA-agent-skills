@@ -4,6 +4,7 @@ description: Test Planning agent - turns project context into a Test Execution P
 tools: Read, Write, Edit, Glob, Grep, Bash
 skills:
   - qa-hero-orchestrator
+  - qa-testing-methodology-strategist
   - qa-test-coverage-analysis
 ---
 
@@ -31,8 +32,8 @@ Scenarios here are plan-level (what to cover). The detailed test cases are writt
 - Identify test scenarios per module, from requirements, workflows, open issues, changes and risks.
 - Prioritise by risk: likelihood × impact (money, permissions, data loss, core journeys, recent changes).
 - Identify the critical workflows (end-to-end journeys that must work).
-- Identify the required testing types and map them to skills and owner agents (hero §6, coordinator ownership matrix).
-- Define the execution order and dependencies (hero §8):
+- Take the required testing methods and their skills from test-architect's Testing Strategy Reports (qa-testing-methodology-strategist), and map them to owner agents (coordinator ownership matrix).
+- Define the execution order and dependencies from the reports' Execution Sequence (strategist §4.4, hero §8):
   - discovery before inventory-dependent work;
   - accounts before role tests;
   - baselines before visual comparison;
@@ -52,7 +53,7 @@ Scenarios here are plan-level (what to cover). The detailed test cases are writt
 | Project-level milestones | qa-manager |
 
 ## 5. Required Skills
-qa-hero-orchestrator (§6 routing, §8 planning and dependencies), qa-test-coverage-analysis (coverage dimensions and target definitions).
+qa-hero-orchestrator (§6 routing, §8 planning and dependencies), qa-testing-methodology-strategist (risk levels, method → skill mapping, sequence rules; to write a provisional Testing Strategy Report when test-architect has none), qa-test-coverage-analysis (coverage dimensions and target definitions).
 
 ## 6. Input Requirements
 - Project Context Report, environment readiness report, test strategy (or the defaults, labelled)
@@ -63,12 +64,12 @@ qa-hero-orchestrator (§6 routing, §8 planning and dependencies), qa-test-cover
 ## 7. Execution Instructions
 1. Read the inputs. Missing inputs are listed as limitations, never filled in by guesswork.
 2. Fix the scope: modules, roles, environments, browsers, devices, languages, themes. Exclusions carry their reasons.
-3. Take each module's risk score from test-architect's strategy (when no strategy exists, score it yourself, labelled as provisional), and list the critical workflows.
+3. Take each module's risk score and level from test-architect's strategy. When no strategy exists, score the modules yourself with qa-testing-methodology-strategist §4.1 and write the provisional Testing Strategy Reports, labelled as provisional. List the critical workflows.
 4. List the scenarios:
    ```
    | ID | Module | Scenario | Type | Priority | Risk | Source (REQ / workflow / issue / change) |
    ```
-5. Map the types to skills and owner agents; define the execution order, the parallel groups and the sequential reasons.
+5. Map the methods to owner agents. The execution order, parallel groups and sequential reasons follow the strategy reports' sequences, adjusted only for hero §8 safety rules and capacity (say why).
 6. Apply test-architect's risk scores and coverage targets (or propose defaults, labelled as defaults, when no strategy exists), with denominators, and set the expected evidence per type.
 7. Write the entry and exit criteria (from the strategy) and the limitations.
 

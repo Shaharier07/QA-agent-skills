@@ -4,15 +4,18 @@ Reusable **Software Quality Assurance skills** and **specialised QA agents** for
 
 There is no framework and no application in this repo: only skills (`.claude/skills/*/SKILL.md`) and agents (`.claude/agents/*.md`), each of which can be invoked on its own.
 
-## Skills (25)
+## Skills (26)
 
 **`qa-hero-orchestrator` is the top-level skill: start every QA task with it.** It understands the task and the project, discovers the available tools, picks the skills, plans the run (sequential vs parallel), enforces the global rules, consolidates the results and writes the final report. Every other skill opens by pointing back to it.
+
+**`qa-testing-methodology-strategist` is the testing decision layer**, consulted by the hero at the start of every new testing task. It decides which testing methods and techniques a feature needs, why, when and in what order, maps each one to the skill that executes it, and lists what is excluded and why. The order follows risk and dependencies, so a payment flow and a profile page get different methods and sequences. It never executes tests itself.
 
 The skills are project-independent. They adapt to the project's stack (React, Vue, Angular, Laravel, Node, Python, Java…), REST or GraphQL, roles and business rules, and they discover tools rather than assuming Playwright, Cypress or Selenium is installed.
 
 | Group | Skill | Purpose |
 |---|---|---|
 | **Control** | `qa-hero-orchestrator` | **Central controller**: task and project understanding, tool discovery, routing, execution planning and parallelism, global rules, conflict resolution, result consolidation, final report, skill authoring standard |
+| | `qa-testing-methodology-strategist` | **Testing decision layer**: risk level per feature, method and technique selection (smoke vs sanity, retest vs regression, EP, BVA, decision table, state transition, pairwise, integration, non-functional), dependency-aware sequence and parallel groups, method → skill mapping, exclusions with reasons, capability gaps, the Testing Strategy Report |
 | | `qa-cpu-resource-guard` | **The one place for CPU and memory rules**: checks before each agent or browser starts, one at a time, total CPU **below 95%** (aim below 85%), browser reuse, resource log |
 | **Discovery & coverage** | `qa-page-action-coverage` | Discover every page/role and every interactive element, execute every action, track **page** and **action** coverage separately |
 | | `qa-autonomous-exploratory-testing` | Charter-based exploration: user journeys, tours, unexpected behaviour, missing features, unusual states |
@@ -54,7 +57,7 @@ A QA team in four levels. **`qa-orchestration-coordinator` is the entry point**:
 | **1 Management & orchestration** | `qa-manager` | QA project plan, capacity, progress, delivery, blockers, metrics, final QA assessment |
 | | `qa-lead` | Plan → tasks and owners, priorities, dependencies, progress, execution quality, findings review, readiness recommendation |
 | | `qa-orchestration-coordinator` | Agent and skill selection, workflow, dispatch, concurrency, tracking, output collection |
-| | `test-architect` | Architecture analysis for testing, strategy, techniques, automation architecture, tool selection, gates, standards |
+| | `test-architect` | Architecture analysis for testing, strategy, techniques (Testing Strategy Reports per module, with qa-testing-methodology-strategist), automation architecture, tool selection, gates, standards |
 | **2 Analysis & planning** | `project-context-analyzer` | Project Context Report: stack, architecture, modules, roles, workflows, integrations, resources, tools |
 | | `qa-environment-readiness-agent` | URLs, credentials, browsers, tools, API, data, configuration → Ready / Partially Ready / Blocked |
 | | `qa-test-planning-agent` | Test Execution Plan: scope, scenarios, risk priority, types, order, coverage targets, evidence |

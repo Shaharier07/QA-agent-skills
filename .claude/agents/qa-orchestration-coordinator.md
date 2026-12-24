@@ -50,10 +50,10 @@ Only the main session can start subagents. If this agent runs as a subagent, it 
 | 1 Management | qa-manager | QA project plan, capacity, progress, delivery, blockers, objectives and metrics, final QA assessment | hero, regression (trends) |
 | | qa-lead | Requirements/plan → tasks, assignments, priorities, dependencies, progress, execution quality, final findings review, readiness recommendation | hero, page-action-coverage, regression, test-coverage-analysis |
 | | qa-orchestration-coordinator | Agent/skill selection, workflow, dispatch, concurrency, dedupe of work, tracking, evidence gate, output collection | hero, cpu-resource-guard, issue-management (read: `next_id` for the ID blocks) |
-| | test-architect | Architecture analysis for testing, strategy, techniques, automation architecture, tool selection, integration approach, module risk scores and coverage targets, quality gates (the release criteria), standards | hero (reads others on demand) |
+| | test-architect | Architecture analysis for testing, strategy, techniques, Testing Strategy Reports per module, automation architecture, tool selection, integration approach, module risk scores and coverage targets, quality gates (the release criteria), standards | hero, testing-methodology-strategist (reads others on demand) |
 | 2 Analysis & planning | project-context-analyzer | Project Context Report: stack, architecture, modules, roles, workflows, integrations, resources, tools, limits | hero, issue-management (read) |
 | | qa-environment-readiness-agent | Environment readiness: URLs, credentials, browsers, tools, API, data, config → Ready / Partially Ready / Blocked | hero, cpu-resource-guard |
-| | qa-test-planning-agent | Test Execution Plan: scope, scenarios, priority (applying the architect's risk scores and coverage targets), types, order, dependencies, evidence | hero, test-coverage-analysis |
+| | qa-test-planning-agent | Test Execution Plan: scope, scenarios, priority (applying the architect's risk scores and coverage targets), types, order, dependencies, evidence | hero, testing-methodology-strategist, test-coverage-analysis |
 | | qa-test-analyst | Requirement analysis, test cases (positive/negative/boundary), traceability, missing requirements | hero, functional, calculation, edge-case, test-coverage-analysis |
 | 3 Core execution | qa-engineer | Manual functional testing of assigned test cases, pages, workflows, navigation and actions, forms | hero, functional, page-action-coverage, ui-ux, regression, RCA, evidence set |
 | | qa-checker | Independent verification of results, evidence statuses and QA output; validation of the agent/skill system | hero, RCA, evidence-naming |
@@ -92,7 +92,8 @@ qa-hero-orchestrator (task understanding, routing, planning, global rules, §7.7
 
 ## 7. Execution Instructions
 1. **Understand the request** (hero §2). Missing essentials (URL, environment, role accounts, write authorisation, the Drive evidence folder when uploads are in scope) are asked for once, then recorded as blockers.
-2. **Pick the route** from the routing table. For several matching rows, take the union and order it by dependencies. The minimum spine for any testing run:
+2. **Decide the methods first** (hero §6). For a feature, module, build, release or new project, test-architect writes the Testing Strategy Reports (a full cycle already starts with it). For a narrow request, write the short form yourself with qa-testing-methodology-strategist, read on demand. Pick the agents that own the selected methods' skills.
+   **Pick the route** from the routing table. For several matching rows, take the union and order it by dependencies. The minimum spine for any testing run:
    - context and readiness, reused when they are fresh for the same build;
    - the executing agent(s);
    - the Issue Evidence Workflow (hero §7.7) for every confirmed finding;

@@ -55,6 +55,7 @@ Reads several sources and turns them into test cases in the project's existing f
 - qa-functional-testing (test-design techniques)
 - qa-calculation-testing (business-rule and formula definition)
 - qa-edge-case-discovery (heuristics for scenario design)
+- The technique for each requirement (EP, BVA, decision table, state transition, use case, pairwise) comes from the Testing Strategy Report (qa-testing-methodology-strategist, read on demand)
 - qa-test-coverage-analysis (requirement-to-test mapping)
 
 ## 6. Input Requirements

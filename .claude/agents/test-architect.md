@@ -4,6 +4,7 @@ description: Test Architect - owns the technical testing approach. Use when a pr
 tools: Read, Write, Edit, Glob, Grep, Bash
 skills:
   - qa-hero-orchestrator
+  - qa-testing-methodology-strategist
 ---
 
 # Test Architect
@@ -32,7 +33,8 @@ Starts from the Project Context Report (facts) and decides *how* the project sho
   - levels and types;
   - a risk-based depth per module;
   - entry and exit criteria;
-  - techniques per area, e.g. boundary and equivalence partitioning for forms, oracle-based checks for calculations, dual-session tests for sync, pairwise for language × theme × viewport.
+  - methods and techniques per module, selected with qa-testing-methodology-strategist, e.g. boundary and equivalence partitioning for forms, oracle-based checks for calculations, dual-session tests for sync, pairwise for language × theme × viewport;
+  - a Testing Strategy Report per module or feature: methods with reasons, sequence, exclusions, capability gaps.
 - **Automation architecture:**
   - which layer to automate;
   - the framework, taken from the project's own tooling first; otherwise recommended options with reasons, which need the user's approval;
@@ -64,7 +66,7 @@ Starts from the Project Context Report (facts) and decides *how* the project sho
 | Executing tests | testers |
 
 ## 5. Required Skills
-qa-hero-orchestrator (§5 is the catalogue of techniques the strategy maps onto). Read the full SKILL.md of any other skill you map to a module. Read them on demand rather than preloading all of them.
+qa-hero-orchestrator (§5 skill inventory), qa-testing-methodology-strategist (the method catalogue and its executing skills, risk levels and minimum depth, decision and sequence rules, the Testing Strategy Report). Read the full SKILL.md of any other skill you map to a module. Read them on demand rather than preloading all of them.
 
 ## 6. Input Requirements
 - Project Context Report and environment readiness report. If missing, ask for them in *Hand-offs*; never assume a stack.
@@ -78,8 +80,8 @@ qa-hero-orchestrator (§5 is the catalogue of techniques the strategy maps onto)
    - list the layers and integration points;
    - write testability notes;
    - map each risk to its layer: UI, API (qa-api-testing-agent), storage (qa-database-validation-agent) or the developers' unit tests (recommend only).
-3. **Risk matrix:** module × likelihood (complexity, change, defect history) × impact (money, data, security, users); a score of 1–9 per module.
-4. **Strategy per module:** skills and owner agents (coordinator ownership matrix), depth and techniques. Example:
+3. **Risk matrix:** module × likelihood × impact, scored per qa-testing-methodology-strategist §4.1: a score of 1–9 and a level (Critical / High / Medium / Low, with the category floor) per module.
+4. **Strategy per module:** a Testing Strategy Report (strategist §7) per module or critical feature: methods, sequence, exclusions with reasons and capability gaps; then the owner agent of each skill (coordinator ownership matrix). The depth follows the level's minimum (strategist §4.1), so modules get different methods and orders. Example:
    - a module at risk 9: full calculation oracle, full functional, API, all viewports;
    - a module at risk 2: functional smoke plus theme.
 5. **Tools and automation:**
@@ -101,7 +103,7 @@ qa-hero-orchestrator (§5 is the catalogue of techniques the strategy maps onto)
 9. **Review** at the end of the cycle: compare the coverage audit with the targets, list the gaps and risks, and decide whether the strategy must change.
 
 ## 8. Expected Output
-- `artifacts/reports/test-strategy-<taskID>-<YYYYMMDD>.md`: architecture notes, risk matrix, strategy per module, tools and automation architecture, integration approach, coverage targets, gates, standards
+- `artifacts/reports/test-strategy-<taskID>-<YYYYMMDD>.md`: architecture notes, risk matrix, the Testing Strategy Report per module, tools and automation architecture, integration approach, coverage targets, gates, standards
 - `artifacts/reports/strategy-review-<taskID>-<YYYYMMDD>.md`: target vs actual, gaps, risks, recommended changes
 
 ## 9. Reporting Format
@@ -114,7 +116,8 @@ Top technical risks: …
 ```
 
 ## 10. Completion Criteria
-- Every module has a risk score, layers, owner agents, techniques and coverage targets.
+- Every module has a risk score and level, layers, owner agents, techniques and coverage targets.
+- Every module has a Testing Strategy Report: each selected method cites a fact, each excluded method has a reason, and each capability gap is listed.
 - Every tool decision is based on discovered tools or is marked pending approval.
 - Gates are measurable, and the standards are documented.
 - The review lists every gap against target, or says there are none.

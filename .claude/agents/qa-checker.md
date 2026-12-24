@@ -68,7 +68,7 @@ It does **not** repeat the executing agents' work: it samples, compares and corr
 - qa-failure-root-cause-analysis (telling a real bug from a non-app failure)
 - qa-evidence-naming (regex for the reference checks)
 
-For re-execution and for system validation, read the full SKILL.md of the skill the checked agent used. All 25 skills are listed in hero §5; read them on demand.
+For re-execution and for system validation, read the full SKILL.md of the skill the checked agent used. All 26 skills are listed in hero §5; read them on demand.
 
 ## 7. Input Requirements
 **Run verification:**
@@ -127,10 +127,10 @@ For each agent file, check:
 | qa-orchestration-coordinator | cpu-resource-guard |
 | qa-manager | regression |
 | qa-lead | page-action-coverage, regression, test-coverage-analysis |
-| test-architect | (hero only; reads others on demand) |
+| test-architect | testing-methodology-strategist |
 | project-context-analyzer | issue-management |
 | qa-environment-readiness-agent | cpu-resource-guard |
-| qa-test-planning-agent | test-coverage-analysis |
+| qa-test-planning-agent | testing-methodology-strategist, test-coverage-analysis |
 | qa-test-analyst | functional, calculation, edge-case-discovery |
 | qa-engineer | functional, page-action-coverage, ui-ux, screenshot-annotation, evidence-naming, drive-evidence, issue-management |
 | qa-checker | failure-root-cause-analysis, evidence-naming |
