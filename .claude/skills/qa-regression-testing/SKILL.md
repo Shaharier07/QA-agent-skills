@@ -5,6 +5,8 @@ description: Use when retesting existing bugs from an issue list ("bug fixed, pl
 
 # Skill: Retesting & Regression Testing
 
+> **Start with `qa-hero-orchestrator`.** It selects this skill, plans the run and owns the *Global rules* (no Pass without execution, no silent skip, evidence and duplicate checks for every issue, no production writes without authorisation, CPU limit). If you came here directly, read those rules first.
+
 ## 1. Skill Name
 `qa-regression-testing` — Retesting & Regression Testing
 
@@ -19,8 +21,8 @@ Confirm that reported issues are really fixed, that previously passing functiona
 - Never report **Pass** without actually executing the check in this run; statuses are never copied from earlier runs or assumed.
 - Never skip a test silently: anything not executed is **Not Executed** or **Blocked** with a written reason.
 - Every **Fail** states the actual result (observed values) next to the expected result.
-- Every issue has evidence: actual + annotated screenshot via **qa-screenshot-annotation**, named per **qa-evidence-naming**, after a duplicate check in **qa-issue-management**. If those skills are unavailable, save the untouched screenshot as `SQA-Evidence/Issues/<IssueID>/<IssueID>_<Module>_<Feature>_Actual_NN.png` and an annotated copy (red rectangle, arrow, short description, page/component) beside it as `..._Annotated_NN.png` (next free `NN`, never overwrite), and write the exact filename(s) into Excel. Global rules and skill routing: **qa-hero-orchestrator**.
-- Excel: preserve all existing information; update only Actual Result, Execution Status, Bug ID and Screenshot Reference of the rows you executed.
+- Every confirmed issue goes through the *Issue Evidence Workflow* (hero §7.7) **automatically**: duplicate check in **qa-issue-management** (a duplicate gets no new screenshots), then original + annotated (+ combined when one image is not enough) screenshots via **qa-screenshot-annotation**, named per **qa-evidence-naming**, uploaded and linked via **qa-drive-evidence**. If those skills are unavailable, save the untouched screenshot as `SQA-Evidence/Issues/<IssueID>/<IssueID>_<Module>_<Feature>_Actual_NN.png` and an annotated copy (red rectangle, arrow, short description, page/component) beside it as `..._Annotated_NN.png` (next free `NN`, never overwrite). The Reference cell gets only direct links (the verified Drive URL, else the annotated file's `file:///` link), never filenames or text. Global rules and skill routing: **qa-hero-orchestrator**.
+- Excel: preserve all existing information; update only Actual Result, Execution Status, Bug ID and Screenshot Reference (direct links only, qa-drive-evidence) of the rows you executed.
 - Do not create, modify or delete production data without explicit written authorisation; without it, write-dependent cases are **Blocked** (reason: no write authorisation).
 - Allowed statuses: Pass / Fail / Blocked / Not Executed.
 
@@ -31,15 +33,17 @@ Confirm that reported issues are really fixed, that previously passing functiona
 
      | Verdict | Meaning | Issue list update |
      |---|---|---|
-     | Fixed | Expected result now happens; no trace of the defect | status → the workbook's fixed/closed value |
+     | Fixed | Expected result now happens; no trace of the defect | status → the workbook's value meaning *verified by QA* (e.g. Closed, Verified); if the only value is "Fixed" and it means fixed by the developer, ask which value to use |
      | Still Reproducible | Same defect with the original steps | status → the workbook's reopen/open value |
      | Partially Fixed | Some of the defect is gone, some remains (say which) | status → reopen/open value; note what remains |
      | Cannot Verify | Steps cannot be executed (data, access, environment) | status unchanged; note the reason |
 
+     Write these updates only when the user has authorised issue-list updates (hero §7.5); otherwise report the verdicts only.
+
   4. Evidence: Still Reproducible and Partially Fixed get `Retest` + `RetestAnnotated` screenshots (per **qa-evidence-naming**, in `SQA-Evidence/Retesting/<IssueID>/`); Fixed gets a `Retest` screenshot when it helps prove the fix. Old evidence is never replaced.
-  5. Update the existing record with `update_issue` (status + dated note with verdict and build + new evidence + Drive URL). Never create a new issue or a new ID for an existing issue; never rewrite its history.
+  5. Upload the retest evidence (qa-drive-evidence), then update the existing record with `update_issue` (status + dated note with verdict and build + the `RetestAnnotated` files, whose verified Drive URLs or local links are appended to the Reference cell). Never create a new issue or a new ID for an existing issue; never rewrite its history.
   6. Regression around each retested issue: the same page's other actions, the same flow for other roles, shared components and calculations it touches.
-  7. Anything else you find: run the duplicate check in qa-issue-management. A match updates that existing issue; only a genuinely new defect is added as a new issue. Existing test cases are re-used, not recreated.
+  7. Anything else you find: run the duplicate check in qa-issue-management. A match is reported as `finding → existing ID` with no new record and no new screenshots; if that issue is marked fixed or closed, it is a regression and is reopened through steps 4–5 (authorised). Only a genuinely new defect is added as a new issue, through the Issue Evidence Workflow. Existing test cases are re-used, not recreated.
 - **Baseline**: the previous run's results (Excel status column, or a prior regression record). If no baseline exists, this run becomes the baseline. Say so, and do not claim regressions.
 - **Selection**:
   1. Re-test every bug marked Fixed/Ready-for-QA, using its original TC and evidence.
@@ -64,7 +68,7 @@ Confirm that reported issues are really fixed, that previously passing functiona
 - **Side effects**: during execution, note any unexpected behaviour outside the TC's assertions (new console errors, layout shift, changed totals, new network errors) and log it as a new defect.
 - Evidence via **qa-screenshot-annotation** for every FIX_FAILED / REGRESSION / side effect. New screenshots never overwrite old ones; they take the next Sequence. Reference both the old and new filenames in the Actual Result for reopened bugs.
 - Verdict mapping: FIX_VERIFIED = Fixed, FIX_FAILED = Still Reproducible or Partially Fixed, a TC that cannot run = Cannot Verify.
-- Excel: update only Actual Result, Execution Status, Bug ID and Screenshot Reference of re-executed rows. Preserve the previous values by appending them to the regression record, not by deleting history.
+- Excel: update only Actual Result, Execution Status, Bug ID and Screenshot Reference (direct links only, qa-drive-evidence) of re-executed rows. Preserve the previous values by appending them to the regression record, not by deleting history.
 
 ## 5. Execution Steps
 1. Gather inputs: issue list, change description/diff, fixed-bug list, baseline.
@@ -101,7 +105,7 @@ All Fixed bugs verify as fixed, all previously passing TCs still pass, and there
 **Inputs**: environment (local/staging/production) + write authorisation; base URL; credentials; issue list workbook (project resource folder); change scope (release notes/PR/diff); list of fixed bugs with their TC IDs; baseline results (Excel or previous record); Excel path; Google Drive folder (for evidence).
 
 **Outputs**:
-- Retesting summary: | Original Issue ID | Verdict | Evidence (filenames) | Drive URL | Regression result | Note |, then new issues found (ID, title, sheet) and duplicates skipped (finding → existing ID)
+- Retesting summary: | Original Issue ID | Verdict | Evidence files | Reference links (Drive / local) | Regression result | Note |, then new issues found (ID, title, sheet) and duplicates skipped (finding → existing ID)
 - `artifacts/regression/regression-<YYYYMMDD>.md`: selection table (TC, reason) + results | TC ID | Previous | Bug | Now | Verdict | Bug ID | Screenshot |
-- `artifacts/regression/history.md` (appended run summary: date, build, executed, passed, failed, regressions, fixes verified)
+- `artifacts/regression/history.md` (appended run summary: date, build, executed, passed, failed, regressions, fixes verified). In a team run only qa-reporting-agent appends it; agents put the summary in their own reports.
 - Excel rows updated; evidence per **qa-screenshot-annotation**

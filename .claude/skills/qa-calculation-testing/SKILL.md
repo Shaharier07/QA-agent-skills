@@ -1,9 +1,11 @@
 ---
 name: qa-calculation-testing
-description: Validate every calculation and business rule in a web app - subtotal, discount, VAT/tax, service charge, commission, grand total, percentages, rounding and decimal precision, date/time/quantity/currency math - by independently computing expected values and comparing with UI and API results. Use for invoices, carts, orders, payouts, reports, dashboards.
+description: Use when an application computes numbers or applies business rules - subtotal, discount, VAT/tax, service charge, commission, grand total, percentages, rounding and decimal precision, date/time/quantity/currency math - by independently computing expected values and comparing with UI and API results. Use for invoices, carts, orders, payouts, reports, dashboards.
 ---
 
 # Skill: Calculation & Business Logic Testing
+
+> **Start with `qa-hero-orchestrator`.** It selects this skill, plans the run and owns the *Global rules* (no Pass without execution, no silent skip, evidence and duplicate checks for every issue, no production writes without authorisation, CPU limit). If you came here directly, read those rules first.
 
 ## 1. Skill Name
 `qa-calculation-testing` — Calculation & Business Logic Testing
@@ -19,8 +21,8 @@ Find calculation mismatches, wrong order of operations, rounding/precision error
 - Never report **Pass** without actually executing the check in this run; statuses are never copied from earlier runs or assumed.
 - Never skip a test silently: anything not executed is **Not Executed** or **Blocked** with a written reason.
 - Every **Fail** states the actual result (observed values) next to the expected result.
-- Every issue has evidence: actual + annotated screenshot via **qa-screenshot-annotation**, named per **qa-evidence-naming**, after a duplicate check in **qa-issue-management**. If those skills are unavailable, save the untouched screenshot as `SQA-Evidence/Issues/<IssueID>/<IssueID>_<Module>_<Feature>_Actual_NN.png` and an annotated copy (red rectangle, arrow, short description, page/component) beside it as `..._Annotated_NN.png` (next free `NN`, never overwrite), and write the exact filename(s) into Excel. Global rules and skill routing: **qa-hero-orchestrator**.
-- Excel: preserve all existing information; update only Actual Result, Execution Status, Bug ID and Screenshot Reference of the rows you executed.
+- Every confirmed issue goes through the *Issue Evidence Workflow* (hero §7.7) **automatically**: duplicate check in **qa-issue-management** (a duplicate gets no new screenshots), then original + annotated (+ combined when one image is not enough) screenshots via **qa-screenshot-annotation**, named per **qa-evidence-naming**, uploaded and linked via **qa-drive-evidence**. If those skills are unavailable, save the untouched screenshot as `SQA-Evidence/Issues/<IssueID>/<IssueID>_<Module>_<Feature>_Actual_NN.png` and an annotated copy (red rectangle, arrow, short description, page/component) beside it as `..._Annotated_NN.png` (next free `NN`, never overwrite). The Reference cell gets only direct links (the verified Drive URL, else the annotated file's `file:///` link), never filenames or text. Global rules and skill routing: **qa-hero-orchestrator**.
+- Excel: preserve all existing information; update only Actual Result, Execution Status, Bug ID and Screenshot Reference (direct links only, qa-drive-evidence) of the rows you executed.
 - Do not create, modify or delete production data without explicit written authorisation; without it, write-dependent cases are **Blocked** (reason: no write authorisation).
 - Allowed statuses: Pass / Fail / Blocked / Not Executed.
 
@@ -49,7 +51,7 @@ Find calculation mismatches, wrong order of operations, rounding/precision error
 - Cover these calculation types: line totals, subtotal, discount (percentage and fixed), coupon stacking, tax/VAT, service charge, shipping, commission/vendor payout, refunds/partial refunds, grand total, percentages/ratios on dashboards, date/time math (durations, due dates, time zones, DST, leap year), quantity/stock decrements, currency conversion and formatting (symbol, decimals, RTL digit placement).
 - Compare **every** layer: UI display ↔ API response ↔ persisted record (detail page after refresh) ↔ export/PDF/print ↔ other role's view (e.g. Vendor payout vs Admin commission).
 - Each mismatch gets evidence via **qa-screenshot-annotation**, with the red box on the wrong figure and a label like `VAT UI 8.09 ≠ expected 8.10`. Issue type: `AmountMismatch`, `RoundingError`, `PercentMismatch`, `DateCalcError`.
-- Excel: update only Actual Result (include both values and the formula), Execution Status, Bug ID and Screenshot Reference.
+- Excel: update only Actual Result (include both values and the formula), Execution Status, Bug ID and Screenshot Reference (direct links only, qa-drive-evidence).
 
 ## 5. Execution Steps
 1. Inventory every computed field per page (use the page inventory from **qa-page-action-coverage** if available).

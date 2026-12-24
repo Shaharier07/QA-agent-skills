@@ -1,9 +1,11 @@
 ---
 name: qa-cpu-resource-guard
-description: Use whenever a QA run will start more than one agent, browser instance or Playwright worker, or any heavy test run (full application crawl, viewport/theme/language matrices) - keeps total CPU below the 95% hard ceiling (aim below 85%) by checking CPU before each start, starting agents and workers one at a time, holding the queue and reducing parallelism when CPU rises, and logging every decision. The single owner of all CPU rules for the qa-* skills.
+description: Use whenever a QA run will start more than one agent, browser instance or Playwright worker, or any heavy test run (full application crawl, viewport/theme/language/browser matrices, performance measurement) - keeps total CPU below the 95% hard ceiling (aim below 85%) by checking CPU before each start, starting agents and workers one at a time, holding the queue and reducing parallelism when CPU rises, and logging every decision. The single owner of all CPU rules for the qa-* skills.
 ---
 
 # Skill: CPU Resource Guard (Agents, Browsers, Workers)
+
+> **Start with `qa-hero-orchestrator`.** It selects this skill, plans the run and owns the *Global rules* (no Pass without execution, no silent skip, evidence and duplicate checks for every issue, no production writes without authorisation, CPU limit). If you came here directly, read those rules first.
 
 ## 1. Skill Name
 `qa-cpu-resource-guard` — CPU Resource Guard: the one place for CPU rules (other skills point here)
@@ -49,7 +51,7 @@ When several QA agents run in parallel (each often with its own browser), the ma
 
 **Parallel agent limit**
 - Starting limit: **2** parallel agents. Hard maximum: `min(4, cores ÷ 2)`, rounded down, and at least 1.
-- Agents that open a browser (qa-engineer, responsive-theme-agent, rtl-localization-agent, react-integration-agent, sdet-automation-engineer) are **heavy**. Reading/writing agents (qa-test-analyst, test-architect, qa-manager, report-only work) are **light**.
+- Agents that open a browser or run test workers are **heavy**: the execution and specialist agents (e.g. qa-engineer, sdet-automation-engineer, qa-exploratory-testing-agent, the responsive, RTL, integration, security, accessibility, visual, cross-browser and edge-case agents), and qa-environment-readiness-agent, qa-failure-triage-agent, qa-retest-validation-agent and qa-checker while they reproduce. qa-performance-agent is heavy and runs **alone**. Reading/writing agents (planning, analysis, coverage, reporting, management) are **light**.
 - Never run two heavy agents that each open several viewports, languages or roles at the same moment if CPU is already in Caution.
 
 **Before dispatching each agent**
@@ -73,6 +75,13 @@ When several QA agents run in parallel (each often with its own browser), the ma
 - Capture screenshots only on failures and evidence steps, not on every step.
 - Do not run builds, dev-server rebuilds, watchers or video recording at the same time as browser tests.
 - Split long viewport × theme × language matrices into batches run one after another.
+
+**Memory and browser reuse**
+- Check memory alongside CPU: macOS `memory_pressure -Q` (or `vm_stat`), Linux `free -m`, Windows `typeperf "\Memory\Available MBytes" -sc 1`. Treat memory pressure "warn", heavy swapping, or less than ~15% free memory like the **High** level: start nothing new.
+- Avoid unnecessary browser instances. Each agent uses one browser process, with separate contexts per role, rather than a new browser per test.
+- Reuse a logged-in context for the same role only when no state can leak between tests. Close pages and contexts as soon as they are done.
+- Avoid memory-heavy duplicate work: never run two crawlers on the same app, never capture the same full-page screenshot twice, and split large viewport × theme × language matrices into batches.
+- If CPU or memory cannot be read, use the conservative limit: **one agent and one browser at a time**, and record the reason.
 
 **Log** — `artifacts/reports/resource-log-<YYYYMMDD>.md`:
 ```

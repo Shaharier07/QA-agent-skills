@@ -5,6 +5,8 @@ description: Use when asked for complete or full application testing, to test "e
 
 # Skill: Complete Page & Action Testing
 
+> **Start with `qa-hero-orchestrator`.** It selects this skill, plans the run and owns the *Global rules* (no Pass without execution, no silent skip, evidence and duplicate checks for every issue, no production writes without authorisation, CPU limit). If you came here directly, read those rules first.
+
 ## 1. Skill Name
 `qa-page-action-coverage` — Complete Page & Action Testing
 
@@ -19,12 +21,12 @@ Guarantee that no available page or action is skipped silently; detect broken ro
 - Never report **Pass** without actually executing the check in this run; statuses are never copied from earlier runs or assumed.
 - Never skip a test silently: anything not executed is **Not Executed** or **Blocked** with a written reason.
 - Every **Fail** states the actual result (observed values) next to the expected result.
-- Every issue has evidence: actual + annotated screenshot via **qa-screenshot-annotation**, named per **qa-evidence-naming**, after a duplicate check in **qa-issue-management**. If those skills are unavailable, save the untouched screenshot as `SQA-Evidence/Issues/<IssueID>/<IssueID>_<Module>_<Feature>_Actual_NN.png` and an annotated copy (red rectangle, arrow, short description, page/component) beside it as `..._Annotated_NN.png` (next free `NN`, never overwrite), and write the exact filename(s) into Excel. Global rules and skill routing: **qa-hero-orchestrator**.
-- Excel: preserve all existing information; update only Actual Result, Execution Status, Bug ID and Screenshot Reference of the rows you executed.
+- Every confirmed issue goes through the *Issue Evidence Workflow* (hero §7.7) **automatically**: duplicate check in **qa-issue-management** (a duplicate gets no new screenshots), then original + annotated (+ combined when one image is not enough) screenshots via **qa-screenshot-annotation**, named per **qa-evidence-naming**, uploaded and linked via **qa-drive-evidence**. If those skills are unavailable, save the untouched screenshot as `SQA-Evidence/Issues/<IssueID>/<IssueID>_<Module>_<Feature>_Actual_NN.png` and an annotated copy (red rectangle, arrow, short description, page/component) beside it as `..._Annotated_NN.png` (next free `NN`, never overwrite). The Reference cell gets only direct links (the verified Drive URL, else the annotated file's `file:///` link), never filenames or text. Global rules and skill routing: **qa-hero-orchestrator**.
+- Excel: preserve all existing information; update only Actual Result, Execution Status, Bug ID and Screenshot Reference (direct links only, qa-drive-evidence) of the rows you executed.
 - Do not create, modify or delete production data without explicit written authorisation; without it, write-dependent cases are **Blocked** (reason: no write authorisation).
 - Allowed statuses: Pass / Fail / Blocked / Not Executed.
 
-- Use a real browser (Playwright, a browser MCP, or the available browser-control skill). Use Playwright + JavaScript when writing scripts.
+- Use a real browser through whatever tooling the environment has (see qa-hero-orchestrator *Environment and tool discovery*); Playwright snippets in these skills are examples, not requirements. Journeys and heuristics beyond this element inventory → qa-autonomous-exploratory-testing; coverage measurement across requirements, roles and browsers → qa-test-coverage-analysis (it reads the ledgers produced here).
 - Discover pages from **all** sources: navigation menus, sidebars, footers, in-page links, buttons that navigate, breadcrumbs, sitemap/robots, router config or route files (if the code is readable), and URLs observed in network traffic. Repeat discovery per role (anonymous, Admin, Vendor, any other role supplied).
 - Record a page even if it fails to load (status ≥ 400, blank, error boundary, redirect loop).
 - For each page, enumerate interactive elements with a DOM query such as: `a[href], button, [role=button], input, select, textarea, [role=tab], [role=menuitem], [aria-haspopup], [aria-expanded], [contenteditable], summary, [onclick], [tabindex]:not([tabindex="-1"])`. Include elements inside modals, drawers, tabs and collapsed sections: open them, then enumerate again.
@@ -35,7 +37,7 @@ Guarantee that no available page or action is skipped silently; detect broken ro
 - Before recording any defect, run the duplicate check in **qa-issue-management**: a known issue is updated, not re-reported.
 - Every defect needs evidence: invoke **qa-screenshot-annotation** (names per **qa-evidence-naming**, upload via **qa-drive-evidence**).
 - **CPU**: follow **qa-cpu-resource-guard** for the whole crawl (95% hard ceiling, aim below 85%; browsers and workers started one at a time). Never skip checks to save CPU; record throttles in the summary.
-- When updating Excel, preserve all existing content. Write only Actual Result, Execution Status, Bug ID and Screenshot Reference for the rows you executed.
+- When updating Excel, preserve all existing content. Write only Actual Result, Execution Status, Bug ID and Screenshot Reference (direct links only, qa-drive-evidence) for the rows you executed.
 
 ## 5. Execution Steps
 1. Read inputs (base URL, roles/credentials, environment, Excel path). Confirm whether writes are authorised.
@@ -43,7 +45,7 @@ Guarantee that no available page or action is skipped silently; detect broken ro
 3. Merge routes from code/router/sitemap if available. Visit routes found only there and flag them as `Unlinked route` if no UI path reaches them.
 4. For each page: enumerate interactive elements → assign each a stable Action ID (`<PageKey>-A###`) → execute → verify → record the outcome.
 5. Open every modal/drawer/tab/dropdown and enumerate its inner actions (nested IDs `<PageKey>-A###.##`).
-6. Compare role views: pages and actions visible to one role but not another must match the permission rules. Report any mismatch.
+6. Compare role views: pages and actions visible to one role but not another must match the permission rules. Hand the differences to **qa-auth-role-permission**, which owns the permission verdict (including direct URL/API access).
 7. Capture evidence for each defect (broken route, dead button, JS error, unexpected redirect, 4xx/5xx).
 8. Write both coverage ledgers and update Excel rows.
 

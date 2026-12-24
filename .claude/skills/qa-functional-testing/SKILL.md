@@ -1,9 +1,11 @@
 ---
 name: qa-functional-testing
-description: Functional testing of web app features - CRUD, forms and field validation, search, filter, sort, pagination, positive/negative/boundary/edge cases, data persistence after refresh, and success/error messages. Use when asked to test a feature, form, module, or CRUD flow.
+description: Use when asked to test a feature, form, module or CRUD flow - functional testing of application features: CRUD, forms and field validation, search, filter, sort, pagination, positive/negative/boundary cases, data persistence after refresh, and success/error messages.
 ---
 
 # Skill: Functional Testing
+
+> **Start with `qa-hero-orchestrator`.** It selects this skill, plans the run and owns the *Global rules* (no Pass without execution, no silent skip, evidence and duplicate checks for every issue, no production writes without authorisation, CPU limit). If you came here directly, read those rules first.
 
 ## 1. Skill Name
 `qa-functional-testing` — Functional Testing
@@ -19,8 +21,8 @@ Detect functional defects: wrong behaviour, missing validation, data not saved/u
 - Never report **Pass** without actually executing the check in this run; statuses are never copied from earlier runs or assumed.
 - Never skip a test silently: anything not executed is **Not Executed** or **Blocked** with a written reason.
 - Every **Fail** states the actual result (observed values) next to the expected result.
-- Every issue has evidence: actual + annotated screenshot via **qa-screenshot-annotation**, named per **qa-evidence-naming**, after a duplicate check in **qa-issue-management**. If those skills are unavailable, save the untouched screenshot as `SQA-Evidence/Issues/<IssueID>/<IssueID>_<Module>_<Feature>_Actual_NN.png` and an annotated copy (red rectangle, arrow, short description, page/component) beside it as `..._Annotated_NN.png` (next free `NN`, never overwrite), and write the exact filename(s) into Excel. Global rules and skill routing: **qa-hero-orchestrator**.
-- Excel: preserve all existing information; update only Actual Result, Execution Status, Bug ID and Screenshot Reference of the rows you executed.
+- Every confirmed issue goes through the *Issue Evidence Workflow* (hero §7.7) **automatically**: duplicate check in **qa-issue-management** (a duplicate gets no new screenshots), then original + annotated (+ combined when one image is not enough) screenshots via **qa-screenshot-annotation**, named per **qa-evidence-naming**, uploaded and linked via **qa-drive-evidence**. If those skills are unavailable, save the untouched screenshot as `SQA-Evidence/Issues/<IssueID>/<IssueID>_<Module>_<Feature>_Actual_NN.png` and an annotated copy (red rectangle, arrow, short description, page/component) beside it as `..._Annotated_NN.png` (next free `NN`, never overwrite). The Reference cell gets only direct links (the verified Drive URL, else the annotated file's `file:///` link), never filenames or text. Global rules and skill routing: **qa-hero-orchestrator**.
+- Excel: preserve all existing information; update only Actual Result, Execution Status, Bug ID and Screenshot Reference (direct links only, qa-drive-evidence) of the rows you executed.
 - Do not create, modify or delete production data without explicit written authorisation; without it, write-dependent cases are **Blocked** (reason: no write authorisation).
 - Allowed statuses: Pass / Fail / Blocked / Not Executed.
 
@@ -29,12 +31,13 @@ Detect functional defects: wrong behaviour, missing validation, data not saved/u
   - **Equivalence classes** (valid / invalid)
   - **Boundary values** (min−1, min, min+1, max−1, max, max+1)
   - **Edge cases** (empty, whitespace only, very long strings, unicode/Arabic/emoji, leading zeros, decimals where integers are expected, negative numbers, `<script>`/SQL meta-characters as plain text, duplicate values, past/future dates, leap day)
+- Scenario-level edge cases (repetition, interruptions, network loss, invalid state transitions, rule combinations) belong to **qa-edge-case-discovery**; cross-view data correctness after a write belongs to **qa-data-integrity-testing**.
 - CRUD: Create → verify it appears in the list/detail → **refresh** → verify it is still there → Update → refresh → verify → Delete → refresh → verify it is gone (and gone from dependent views).
 - Search/filter/sort/pagination: verify the result set is correct against known data, filters combine correctly, sort is correct on ties and nulls, page counts/totals match, and state survives page change and back-navigation where expected.
 - Messages: the exact success/error text appears, it is attached to the right field, it is accessible (role=alert/status), and it clears once the input is corrected.
 - Use only test data you created. Never modify production data without explicit written authorisation; if unauthorised, mark write cases Blocked with the reason.
 - Every Fail needs the actual result plus evidence via **qa-screenshot-annotation** (actual + annotated, named per **qa-evidence-naming**).
-- Excel: update only Actual Result, Execution Status, Bug ID and Screenshot Reference. Preserve everything else.
+- Excel: update only Actual Result, Execution Status, Bug ID and Screenshot Reference (direct links only, qa-drive-evidence). Preserve everything else.
 
 ## 5. Execution Steps
 1. Select the feature/test cases in scope; list the fields, rules and expected messages.
@@ -57,8 +60,7 @@ Detect functional defects: wrong behaviour, missing validation, data not saved/u
 - [ ] Sorting (asc/desc, ties, nulls, numeric vs text)
 - [ ] Pagination (first/last/next/prev, page size, totals)
 - [ ] Success and error messages: text, placement, clearing
-- [ ] Double-submit / repeated click protection
-- [ ] Cancel/back mid-flow leaves no partial data
+- [ ] Scenario-level edge cases (double submit, cancel/back/refresh mid-flow, network loss, invalid state transitions) handed to qa-edge-case-discovery
 
 ## 7. Expected Results
 - Valid input is accepted and saved with a success message; invalid input is rejected with a specific, correctly placed error and nothing is saved.

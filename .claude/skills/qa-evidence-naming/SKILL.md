@@ -1,9 +1,11 @@
 ---
 name: qa-evidence-naming
-description: Use when naming, renaming, storing or validating any QA screenshot or evidence file (actual, annotated, combined, retest), when choosing the SQA-Evidence folder for it, or when checking that Excel references and Google Drive filenames match the files on disk.
+description: Use when naming, renaming, storing or validating any QA screenshot or evidence file (actual, annotated, combined, retest), when choosing the SQA-Evidence folder for it, or when checking that Google Drive filenames and the evidence Reference links match the files on disk.
 ---
 
 # Skill: Screenshot & Evidence Naming
+
+> **Start with `qa-hero-orchestrator`.** It selects this skill, plans the run and owns the *Global rules* (no Pass without execution, no silent skip, evidence and duplicate checks for every issue, no production writes without authorisation, CPU limit). If you came here directly, read those rules first.
 
 ## 1. Role
 Evidence file management. This skill is the **single source of truth** for evidence filenames and folders; every other qa-* skill uses it.
@@ -17,7 +19,7 @@ Evidence file management. This skill is the **single source of truth** for evide
 | IssueID | Exactly as in the issue list (letters, digits, hyphens). New issue without a tracker scheme: `BUG-NNN`, the next number after the highest ID already in the issue list. Use the **original** issue ID for retest evidence; `RET-NNN` only when the workbook gives retests their own ID. | `BUG-001`, `BUG-0142`, `JIRA-88` |
 | Module | One PascalCase segment, `[A-Za-z0-9]+` | `Admin`, `Vendor`, `Pos` |
 | Feature | One PascalCase segment. Put viewport, language or theme context at its end when it matters. | `Login`, `OrderTotal`, `CheckoutMobile375`, `InvoiceArabicDark` |
-| EvidenceType | `Actual` (untouched capture), `Annotated` (copy with marks), `Combined` (several screenshots in one image), `Retest` (untouched capture during retest), `RetestAnnotated` (annotated retest copy) | |
+| EvidenceType | `Actual` (the original, untouched capture), `Annotated` (copy with marks), `Combined` (several screenshots in one image), `Retest` (untouched capture during retest), `RetestAnnotated` (annotated retest copy) | |
 | Sequence | Two digits from `01`. An annotated file uses the same number as the actual file it marks (`Actual_01` ↔ `Annotated_01`). | `01`, `02` |
 
 Viewport tokens for Feature: `Mobile375`, `Mobile390`, `Tablet`, `Laptop`, `Desktop`.
@@ -48,8 +50,8 @@ Create folders when missing. The same filenames are used on Google Drive (see qa
 - Every filename is unique. **Never overwrite**: if the name exists, take the next free Sequence.
 - No spaces, underscores inside a part, or special characters; no generic names (`screenshot1.png`, `image2.png`, `final.png`).
 - Original, annotated and combined files stay separate and distinguishable by EvidenceType.
-- The exact filename (with `.png`, no path) goes in the Excel reference column; several files are separated by `; `.
-- Renaming a file means updating its Excel reference and its Drive file in the same step. Never leave one out of step.
+- Filenames identify the files on disk, on Drive (identical name) and in the bug register and reports. An Excel or issue-file **Reference cell holds the files' direct links, not their names** (qa-drive-evidence).
+- Renaming a file means renaming its Drive copy and rebuilding its Reference links in the same step. Never leave one out of step.
 
 ## 5. Helper (Python, no extra libraries)
 ```python
@@ -80,4 +82,5 @@ For an annotated copy, reuse the Sequence of its actual file instead of calling 
 - [ ] File is in the right `SQA-Evidence/` subfolder
 - [ ] Nothing overwritten
 - [ ] Annotated Sequence matches its actual file
-- [ ] Excel reference and Drive filename identical to the local filename
+- [ ] Drive filename identical to the local filename
+- [ ] Every Reference link points to this issue's file (`bad_reference_lines` in qa-drive-evidence returns nothing)

@@ -1,226 +1,301 @@
 ---
 name: qa-screenshot-annotation
-description: Use whenever a bug, failure, defect or retest result needs screenshot evidence - capturing the actual screen, annotating the exact problem area (rectangle, arrow, circle, label), combining several screenshots into one image, verifying the files, and writing exact filenames into the test-case Excel Screenshot Reference column. Mandatory for every confirmed issue.
+description: Use whenever any agent or skill finds a new confirmed bug, failure or defect, or a retest result needs evidence - automatically, without being asked - capturing the original screen at the relevant viewport, annotating the exact problem area (rectangle, circle, highlight, arrow, label with values) without hiding information, combining related screenshots (expected vs actual, before/after, role vs role, desktop vs mobile, LTR vs RTL, steps) into one image, verifying the files, and writing the issue's Reference links into the test-case workbook. Mandatory for every confirmed issue.
 ---
 
 # Skill: Screenshot & Annotation (Bug Evidence)
+
+> **Start with `qa-hero-orchestrator`.** It selects this skill, plans the run and owns the *Global rules* (no Pass without execution, no silent skip, evidence and duplicate checks for every issue, no production writes without authorisation, CPU limit). If you came here directly, read those rules first. This skill is step 4 of the *Issue Evidence Workflow* (hero §7.7).
 
 ## 1. Skill Name
 `qa-screenshot-annotation` — Screenshot & Annotation / Bug Evidence
 
 ## 2. Description
-Produces traceable visual evidence for a defect: an untouched actual screenshot, an annotated copy that pinpoints the issue, and a combined image when several screenshots explain it better. Filenames and folders follow **qa-evidence-naming**; the issue ID comes from **qa-issue-management**; annotated images go to Drive via **qa-drive-evidence**. It records the exact filename(s) in the Excel test case row.
+Produces the visual evidence for a confirmed defect, all named per **qa-evidence-naming**:
+- the untouched **original** (`Actual`);
+- an **annotated** copy that pinpoints the problem;
+- a **combined** image when one screenshot cannot explain it.
+
+Uploads and links come from **qa-drive-evidence**, the issue record from **qa-issue-management**. This skill writes the test-case workbook rows (`write_refs`).
 
 ## 3. Objective
-Every reported issue is backed by verifiable evidence that any reader can trace from Test Case ID → Issue ID → screenshot file → Drive URL.
+A developer understands the defect from the annotated image alone, and can trace Test Case ID → Issue ID → annotated image → Reference link.
 
 ## 4. Instructions
 **Common rules (apply to every execution of this skill):**
 - Never report **Pass** without actually executing the check in this run; statuses are never copied from earlier runs or assumed.
 - Never skip a test silently: anything not executed is **Not Executed** or **Blocked** with a written reason.
 - Every **Fail** states the actual result (observed values) next to the expected result.
-- Every issue has evidence: actual + annotated screenshot via **qa-screenshot-annotation**, named per **qa-evidence-naming**, after a duplicate check in **qa-issue-management**. If those skills are unavailable, save the untouched screenshot as `SQA-Evidence/Issues/<IssueID>/<IssueID>_<Module>_<Feature>_Actual_NN.png` and an annotated copy (red rectangle, arrow, short description, page/component) beside it as `..._Annotated_NN.png` (next free `NN`, never overwrite), and write the exact filename(s) into Excel. Global rules and skill routing: **qa-hero-orchestrator**.
-- Excel: preserve all existing information; update only Actual Result, Execution Status, Bug ID and Screenshot Reference of the rows you executed.
+- Every confirmed issue goes through the *Issue Evidence Workflow* (hero §7.7) **automatically**, whichever agent or skill found it. Evidence is never skipped because it is not the finder's speciality, and never waits for the user to ask.
+- Excel: preserve all existing information. Update only Actual Result, Execution Status, Bug ID and the Reference column of the rows you executed. A Reference cell holds **only direct links** (qa-drive-evidence).
 - Do not create, modify or delete production data without explicit written authorisation; without it, write-dependent cases are **Blocked** (reason: no write authorisation).
 - Allowed statuses: Pass / Fail / Blocked / Not Executed.
 
-**Issue ID first**: before capturing, get the issue ID from **qa-issue-management** (the existing ID when the finding duplicates a known issue, otherwise the next new ID).
+**When:**
+- Every newly confirmed, reportable issue, after it was validated and checked for duplicates (hero §7.7 steps 1–2). A duplicate of a known issue gets **no new screenshots**.
+- Every retest (`Retest` / `RetestAnnotated`).
+- An unconfirmed observation gets no bug evidence.
 
-**Filenames and folders**: exactly as **qa-evidence-naming** defines (`[IssueID]_[Module]_[Feature]_[EvidenceType]_[Sequence].png` under `SQA-Evidence/Issues/<IssueID>/`, retests under `SQA-Evidence/Retesting/<IssueID>/`). Example pair:
+**Issue ID first:**
+- in a team run, the next ID from your block in `artifacts/run-context.md`;
+- working alone, `next_id` from qa-issue-management;
+- for retests, the existing ID.
+
+**Filenames and folders:** exactly as **qa-evidence-naming** defines (`[IssueID]_[Module]_[Feature]_[EvidenceType]_[Sequence].png`, under `SQA-Evidence/Issues/<IssueID>/`, retests under `SQA-Evidence/Retesting/<IssueID>/`). `Actual` is the original. Never overwrite; take the next free Sequence.
 ```
-SQA-Evidence/Issues/BUG-012/BUG-012_Order_TotalDesktop_Actual_01.png
-SQA-Evidence/Issues/BUG-012/BUG-012_Order_TotalDesktop_Annotated_01.png
+SQA-Evidence/Issues/BUG-012/BUG-012_Order_TotalMobile390_Actual_01.png
+SQA-Evidence/Issues/BUG-012/BUG-012_Order_TotalMobile390_Annotated_01.png
 ```
-- The annotated file uses the same Sequence as the actual file it marks. During retest use `Retest` / `RetestAnnotated`.
-- **Never overwrite.** If a name exists, take the next free Sequence.
 
-**Capture** (the page must be in the defective state at that moment):
-1. Scroll the target element into view. Take the **actual** screenshot (full page, or viewport if full page hides the state, e.g. an open dropdown) → `..._Actual_NN.png`.
-2. Add an annotation overlay, take the **annotated** screenshot → `..._Annotated_NN.png`, then remove the overlay. The overlay must contain:
-   - a **red rectangle** (≥ 3 px, #E11D48) around the exact element(s) at fault, or a **red circle** (`shape = 'circle'`) for a small detail such as an icon, badge or single value;
-   - a **red arrow** from the label to the rectangle;
-   - a **short description** (what is wrong, with measured values, e.g. `VAT UI 8.09 ≠ expected 8.10`);
-   - the **page and component** (e.g. `/orders/new › Order summary`).
+**Capture the original** (the page must be in the defective state at that moment):
+1. **Viewport:** use the viewport (and theme, language, role) where the issue occurs. A mobile-only defect is captured at the mobile size, and the viewport goes in Feature.
+2. **Context:** the problem element must be visible, with enough surroundings to recognise the page (title or header, the form or table it belongs to), and without unrelated areas.
+   - Full page for short pages.
+   - A viewport shot when a full page would lose the state (open dropdown, modal, toast) or shrink the defect.
+   - On very long pages, a viewport shot of the element in context.
+3. Save `..._Actual_NN.png` untouched. The original is never edited, cropped or re-saved.
 
-   Playwright example (no extra libraries needed). The label is clamped inside the viewport, wraps long text, and sits clear of the target:
-   ```js
-   async function annotate(page, locator, text, shape = 'rect') {  // text = "description | page › component"; shape 'rect' | 'circle'
-     await locator.scrollIntoViewIfNeeded();
-     const b = await locator.boundingBox();
-     if (!b) throw new Error('annotate: target element is not visible');
-     await page.evaluate(({ b, text, shape }) => {
-       const sx = scrollX, sy = scrollY, vw = document.documentElement.clientWidth;
-       const x = b.x + sx - 6, y = b.y + sy - 6, w = b.width + 12, h = b.height + 12;
-       const lw = Math.min(440, vw - 16);                                   // label width
-       const lh = Math.ceil((text.length * 7.6) / (lw - 16)) * 18 + 14;     // estimated wrapped height
-       const above = b.y > lh + 48;                                         // room above the target?
-       const ly = above ? y - lh - 40 : y + h + 40;
-       const lx = Math.min(Math.max(sx + 8, x), sx + vw - lw - 8);          // keep label inside viewport
-       const ax = Math.min(Math.max(x + 16, lx + 16), lx + lw - 16);        // arrow starts on the label
-       const tx = Math.min(Math.max(x + 12, ax - 120), x + w - 12);         // arrow ends on the box edge
-       const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-       const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-       s.id = '__qa_ann';
-       s.setAttribute('width', document.documentElement.scrollWidth); s.setAttribute('height', document.documentElement.scrollHeight);
-       s.style.cssText = 'position:absolute;left:0;top:0;z-index:2147483647;pointer-events:none;overflow:visible';
-       s.innerHTML = `<defs><marker id="qa_m" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto"><path d="M0,0L14,7L0,14z" fill="#E11D48"/></marker></defs>
-         ${shape === 'circle'
-           ? `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w / 2 + 6}" ry="${h / 2 + 6}" fill="none" stroke="#E11D48" stroke-width="4"/>`
-           : `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#E11D48" stroke-width="4" rx="3"/>`}
-         <line x1="${ax}" y1="${above ? ly + lh : ly}" x2="${tx}" y2="${above ? y - 3 : y + h + 3}" stroke="#E11D48" stroke-width="3" marker-end="url(#qa_m)"/>
-         <foreignObject x="${lx}" y="${ly}" width="${lw}" height="${lh + 60}" style="overflow:visible"><div xmlns="http://www.w3.org/1999/xhtml" style="display:inline-block;max-width:${lw}px;background:#E11D48;color:#fff;font:bold 13px/18px Arial,sans-serif;padding:7px 8px;border-radius:4px;direction:ltr;word-wrap:break-word">${esc(text)}</div></foreignObject>`;
-       document.body.appendChild(s);
-     }, { b, text, shape });
-   }
-   // const dir = 'SQA-Evidence/Issues/BUG-012', base = 'BUG-012_Order_TotalDesktop';
-   // await page.screenshot({ path: `${dir}/${base}_Actual_01.png`, fullPage: true });
-   // await annotate(page, page.locator('#vat'), 'VAT UI 6.82 ≠ expected 6.83 | /orders/new › Order summary');
-   // await page.screenshot({ path: `${dir}/${base}_Annotated_01.png`, fullPage: true });
-   // await page.evaluate(() => document.getElementById('__qa_ann')?.remove());
-   ```
-   Always open the annotated image and confirm the box surrounds the right element and the full label is readable. If the label covers relevant content, move it (or crop a second annotated close-up named with the `_NN` suffix).
-   If the browser tool cannot inject an overlay, annotate a copy of the saved actual file with an image tool (e.g. Pillow `ImageDraw.rectangle/ellipse/line/text`). Never annotate the actual file itself.
-3. For non-visual defects (API, calculation from an API, console error), render the relevant request/response or log (with secrets masked) into a page or the app's state, and annotate that.
-4. **Combine** when one image cannot show the whole bug: see *Combined screenshot* below.
-5. **Verify** that every file exists, is larger than 0 bytes and opens as PNG. Visually check that the annotated image shows the marking on the right element. If not, recapture.
-6. Hand the annotated and combined files to **qa-drive-evidence** for upload, and the filenames plus URLs to **qa-issue-management** for the issue list.
+**Annotate a copy** (never the original):
+- **Mark the exact area:**
+  - a **rectangle** (default);
+  - a **circle** for a small detail (icon, badge, single value);
+  - a **highlight** (outline + translucent fill) for a text range or region where a frame alone is unclear.
+  - Mark every part of a multi-part defect, e.g. two values that disagree.
+- **Arrow** from the label to each mark.
+- **Label:** what is wrong, with the values (actual vs expected), plus page › component, e.g. `Total 1,234.50 ≠ expected 1,243.50 | /orders/42 › Summary`. Keep it short and developer-friendly.
+- **Never hide information:**
+  - marks are outlines;
+  - the highlight fill is translucent;
+  - the label sits outside the marked area (above or below).
+  - Open the result. If the label covers anything relevant, move it (`labelPos`) or add an annotated close-up (next Sequence).
 
-**Combined screenshot** (in addition to the individual pairs, when one screenshot cannot show the whole bug):
-- **When it is required**: whenever the bug can only be understood by looking at more than one screen or state, for example:
-  - a multi-step flow (the bug appears only after step A → B → C);
-  - before vs after an action (save, refresh, re-login, language/theme switch);
-  - Admin vs Vendor (or two roles) showing different data for the same record;
-  - UI vs API / UI vs export / list vs detail page showing different values;
-  - the same page at different viewports, themes or languages (works on one, broken on another);
-  - an expected (reference/design) state vs the actual state.
-  If a single annotated screenshot already shows the whole bug, do **not** make a combined one.
-- **Name and folder**: per **qa-evidence-naming**, `<IssueID>_<Module>_<Feature>_Combined_NN.png` in the same `SQA-Evidence/Issues/<IssueID>/` folder (e.g. `BUG-014_Vendor_StaleData_Combined_01.png`). Never overwrite; take the next Sequence.
-- **Content**:
-  - Build it from the **annotated** screenshots of each panel. Each panel keeps its own actual + annotated pair; the combined image never replaces them, and the panel files are never edited.
-  - Panels side by side (2 panels, `layout = 'row'`) or top-to-bottom (3+ panels or wide pages, `layout = 'column'`), in the order of the steps or the comparison.
-  - Every panel gets a caption: step number or label + role/viewport/theme/language + page (e.g. `1. Admin › /products/12 — price 120.00`, `2. Vendor › /products/12 — price 100.00 (after refresh)`).
-  - One title line on top: TC ID, Issue ID and a one-line summary (actual vs expected).
-  - Panels stay at original size (1:1, no stretching or cropping), so text stays as readable as in the source.
-- **Build** with Playwright, no extra libraries, on a separate page (`context.newPage()`), not the application tab:
-  ```js
-  const fs = require('fs');
-  async function combine(page, files, out, captions = [], title = '', layout = 'row') {   // layout 'row' (side by side) | 'column' (stacked)
-    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-    const img = (f, i) => `<figure style="margin:0"><figcaption style="font:bold 15px Arial;color:#E11D48;padding:6px 0">${esc(captions[i] || '')}</figcaption>
-      <img src="data:image/png;base64,${fs.readFileSync(f).toString('base64')}" style="display:block;border:1px solid #999"></figure>`;
-    await page.setViewportSize({ width: 800, height: 600 });
-    await page.setContent(`<body style="margin:0;background:#fff"><div id="c" style="display:inline-block;padding:16px">
-      ${title ? `<div style="font:bold 17px Arial;color:#111;padding-bottom:10px">${esc(title)}</div>` : ''}
-      <div style="display:flex;flex-direction:${layout};gap:24px;align-items:flex-start">${files.map(img).join('')}</div></div></body>`);
-    await page.evaluate(() => Promise.all([...document.images].map(i => i.decode())));
-    await page.locator('#c').screenshot({ path: out });                       // element shot = whole composite at 1:1 scale
+Playwright example (no extra libraries). It wraps and clamps the label inside the viewport, and draws several marks for one defect:
+```js
+async function annotate(page, targets, text, opts = {}) {     // targets: a locator, or an array of locators (parts of ONE defect)
+  const { shape = 'rect', labelPos = 'auto' } = opts;          // shape 'rect' | 'circle' | 'highlight'; labelPos 'auto' | 'above' | 'below'
+  const boxes = [];
+  for (const t of Array.isArray(targets) ? targets : [targets]) {
+    await t.scrollIntoViewIfNeeded();
+    const b = await t.boundingBox();
+    if (!b) throw new Error('annotate: a target element is not visible');
+    boxes.push(b);
   }
-  // await combine(page, [`${dir}/BUG-014_Vendor_StaleData_Annotated_01.png`, `${dir}/BUG-014_Vendor_StaleData_Annotated_02.png`],
-  //   `${dir}/BUG-014_Vendor_StaleData_Combined_01.png`,
-  //   ['1. Admin › /products/12 — price 120.00', '2. Vendor › /products/12 — price 100.00 (after refresh)'],
-  //   'TC_014 · BUG-014 · Vendor shows 100.00, expected 120.00 after Admin change');
-  ```
-- **Verify**: the file exists, is > 0 bytes, opens as PNG, and every panel, caption, title and red annotation is readable (open it). If not, rebuild it.
-- **Excel**: list the combined filename in **Screenshot Reference** after the annotated filenames, separated by `; ` (e.g. `BUG-014_Vendor_StaleData_Annotated_01.png; BUG-014_Vendor_StaleData_Annotated_02.png; BUG-014_Vendor_StaleData_Combined_01.png`). `write_refs` below validates combined names too.
+  await page.evaluate(({ boxes, text, shape, labelPos }) => {
+    const sx = scrollX, sy = scrollY, vw = document.documentElement.clientWidth, R = '#E11D48';
+    const rs = boxes.map(b => ({ x: b.x + sx - 5, y: b.y + sy - 5, w: b.width + 10, h: b.height + 10 }));
+    const top = Math.min(...rs.map(r => r.y)), bottom = Math.max(...rs.map(r => r.y + r.h)), left = Math.min(...rs.map(r => r.x));
+    const lw = Math.min(440, vw - 16), tw = Math.min(lw, text.length * 7.6 + 16);   // max and estimated label width
+    const lh = Math.ceil((text.length * 7.6) / (lw - 16)) * 18 + 14;          // estimated wrapped height
+    const above = labelPos === 'above' || (labelPos === 'auto' && top - sy > lh + 48);
+    const ly = above ? top - lh - 40 : bottom + 40;
+    const lx = Math.min(Math.max(sx + 8, left), sx + vw - lw - 8);           // keep the label inside the viewport
+    const id = 'qa_m' + Math.random().toString(36).slice(2, 8);
+    const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const mark = r => shape === 'circle'
+      ? `<ellipse cx="${r.x + r.w / 2}" cy="${r.y + r.h / 2}" rx="${r.w / 2 + 6}" ry="${r.h / 2 + 6}" fill="none" stroke="${R}" stroke-width="3"/>`
+      : `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="3" stroke="${R}" stroke-width="3" fill="${shape === 'highlight' ? 'rgba(250,204,21,0.28)' : 'none'}"/>`;
+    const line = pts => `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="${R}" stroke-width="3" marker-end="url(#${id})"/>`;
+    const crosses = (x1, y1, x2, y2, self) => rs.some(o => o !== self && Array.from({ length: 41 }, (_, k) => k / 40).some(t => {
+      const x = x1 + (x2 - x1) * t, y = y1 + (y2 - y1) * t; return x > o.x - 2 && x < o.x + o.w + 2 && y > o.y - 2 && y < o.y + o.h + 2; }));
+    const arrow = (r, i) => {
+      const m = Math.min(12, r.w / 2), ay = above ? ly + lh : ly;
+      const ax = Math.min(Math.max(r.x + 16, lx + 16), lx + tw - 16);         // starts on the label
+      const tx = Math.min(Math.max(r.x + m, ax - 120), r.x + r.w - m), ty = above ? r.y - 3 : r.y + r.h + 3;   // ends on the mark's edge
+      if (!crosses(ax, ay, tx, ty, r)) return line([[ax, ay], [tx, ty]]);
+      // another mark is in the way: go round all marks and come in from the side, so no arrow covers a marked value
+      const right = Math.max(...rs.map(o => o.x + o.w)) + 14 + i * 8, left = Math.min(...rs.map(o => o.x)) - 14 - i * 8;
+      const side = right < sx + vw - 4 ? right : left > sx + 4 ? left : null;
+      if (side === null) return line([[ax, ay], [tx, ty]]);
+      const my = r.y + r.h / 2, ex = side === right ? r.x + r.w + 3 : r.x - 3;
+      return line([[Math.min(Math.max(side, lx + 16), lx + tw - 16), ay], [side, ay + (above ? 16 : -16)], [side, my], [ex, my]]);
+    };
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('class', '__qa_ann');
+    s.setAttribute('width', document.documentElement.scrollWidth); s.setAttribute('height', document.documentElement.scrollHeight);
+    s.style.cssText = 'position:absolute;left:0;top:0;z-index:2147483647;pointer-events:none;overflow:visible';
+    s.innerHTML = `<defs><marker id="${id}" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto"><path d="M0,0L14,7L0,14z" fill="${R}"/></marker></defs>
+      ${rs.map(mark).join('')}${rs.map(arrow).join('')}
+      <foreignObject x="${lx}" y="${ly}" width="${lw}" height="${lh + 60}" style="overflow:visible"><div xmlns="http://www.w3.org/1999/xhtml" style="display:inline-block;max-width:${lw}px;background:${R};color:#fff;font:bold 13px/18px Arial,sans-serif;padding:7px 8px;border-radius:4px;direction:ltr;word-wrap:break-word">${esc(text)}</div></foreignObject>`;
+    document.body.appendChild(s);
+  }, { boxes, text, shape, labelPos });
+}
+const clearAnnotations = page => page.evaluate(() => document.querySelectorAll('.__qa_ann').forEach(e => e.remove()));
+// const dir = 'SQA-Evidence/Issues/BUG-012', base = 'BUG-012_Order_TotalMobile390';
+// await page.screenshot({ path: `${dir}/${base}_Actual_01.png`, fullPage: true });
+// await annotate(page, [page.locator('#total'), page.locator('#lines')], 'Total 1,234.50 ≠ sum of lines 1,243.50 | /orders/42 › Summary', { shape: 'highlight' });
+// await page.screenshot({ path: `${dir}/${base}_Annotated_01.png`, fullPage: true });
+// await clearAnnotations(page);
+```
+- If the browser tool cannot inject an overlay, annotate a **copy** of the saved original with an image tool (e.g. Pillow `ImageDraw.rectangle/ellipse/line/text`).
+- **Non-visual defects** (API, database, log, performance): render the relevant masked request/response, query result, log or waterfall into a page, and annotate that the same way.
 
-**Excel update** (preserve everything else):
-- Find the columns **by header name** (`Test Case ID`, `Actual Result`, `Execution Status`, `Bug ID`, `Screenshot Reference`). Don't assume column letters. If `Screenshot Reference` or `Bug ID` is missing, append it after the last column; never reorder or delete columns.
-- Find the row by Test Case ID. If the row is missing, do not invent one silently: add it at the end, marked with a note in Actual Result, and report it.
-- Write the **exact filenames with extension** of the annotated and combined images (each annotated file's actual pair stays on disk beside it). For multiple images, separate them with `; `. No paths. Never write generic text ("Screenshot attached", "see image", "N/A").
-- Before saving, every filename in the cell must exist on disk, and every annotated file must have its actual pair. Make a backup copy of the workbook before the first write of a run. Close/reopen the file afterwards to confirm the value was saved.
-- Python example (validates, backs up once per run, finds the right sheet, appends a missing row with a note, and re-opens the file to verify):
-  ```python
-  import openpyxl, shutil, os, re, datetime
-  NAME_RE = re.compile(r"[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*_[A-Za-z0-9]+_[A-Za-z0-9]+_"
-                       r"(Actual|Annotated|Combined|Retest|RetestAnnotated)_\d{2,}\.png")   # qa-evidence-naming
-  PAIR = {"Annotated": "Actual", "RetestAnnotated": "Retest"}
-  STATUSES = {"Pass", "Fail", "Blocked", "Not Executed"}
-  _backed_up = set()                                   # one backup per workbook per run
+**Combined screenshot** (supplementary; the individual pairs always stay):
+- **When it is required:** whenever the issue can only be understood by looking at more than one screen or state, for example:
+  - expected (reference, design or specification) vs actual;
+  - before vs after an action (save, refresh, re-login, switch);
+  - role vs role (e.g. admin panel vs vendor panel) for the same record;
+  - desktop vs mobile, LTR vs RTL, light vs dark, language A vs B;
+  - UI vs API / export / list vs detail;
+  - the steps of one reproduction flow;
+  - the different states of the same issue.
+- If one annotated image already shows the whole issue, do **not** make a combined one.
+- **One issue per image:** every panel belongs to the same Issue ID (`combine` enforces this). Never combine unrelated issues.
+- **Name:** `<IssueID>_<Module>_<Feature>_Combined_NN.png` in the issue's folder.
+- **Content:**
+  - built from the **annotated** panels, so the marks and arrows carry over;
+  - one caption per panel: label (e.g. `Expected`, `Actual`, `1.`) + role / viewport / theme / language + page;
+  - one title line: TC ID, Issue ID, actual vs expected.
+- **Layout:** side by side for 2 panels (`row`), stacked for 3+ or wide pages (`column`), in step or comparison order.
+- **Readability:** panels stay at 1:1 scale (no stretching or cropping). Keep dimensions consistent by capturing compared states at the same viewport and zoom, unless the viewport is what is being compared.
+```js
+const fs = require('fs'), path = require('path');
+async function combine(page, files, out, captions = [], title = '', layout = 'row') {   // separate page, not the app tab
+  const ids = new Set([...files, out].map(f => path.basename(f).split('_')[0]));
+  if (ids.size !== 1) throw new Error('combine: all panels and the output must belong to the same issue');
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const img = (f, i) => `<figure style="margin:0"><figcaption style="font:bold 15px Arial;color:#E11D48;padding:6px 0">${esc(captions[i] || '')}</figcaption>
+    <img src="data:image/png;base64,${fs.readFileSync(f).toString('base64')}" style="display:block;border:1px solid #999"></figure>`;
+  await page.setViewportSize({ width: 800, height: 600 });
+  await page.setContent(`<body style="margin:0;background:#fff"><div id="c" style="display:inline-block;padding:16px">
+    ${title ? `<div style="font:bold 17px Arial;color:#111;padding-bottom:10px">${esc(title)}</div>` : ''}
+    <div style="display:flex;flex-direction:${layout};gap:24px;align-items:flex-start">${files.map(img).join('')}</div></div></body>`);
+  await page.evaluate(() => Promise.all([...document.images].map(i => i.decode())));
+  await page.locator('#c').screenshot({ path: out });                         // element shot = whole composite at 1:1
+}
+// await combine(page2, [`${dir}/BUG-014_Vendor_Price_Annotated_01.png`, `${dir}/BUG-014_Vendor_Price_Annotated_02.png`],
+//   `${dir}/BUG-014_Vendor_Price_Combined_01.png`,
+//   ['Expected · Admin › /products/12 — price 120.00', 'Actual · Vendor › /products/12 — price 100.00 (after refresh)'],
+//   'TC_014 · BUG-014 · Vendor shows 100.00, expected 120.00 after the admin change');
+```
 
-  def write_refs(xlsx, tc_id, status, actual, bug_id, files, shots_root="SQA-Evidence"):
-      if status not in STATUSES: raise ValueError(f"invalid status {status!r}")
-      if status == "Fail" and not files: raise ValueError(f"{tc_id}: Fail needs at least one screenshot")
-      if status in ("Fail", "Blocked") and not (actual or "").strip(): raise ValueError(f"{tc_id}: {status} needs an actual result / reason")
-      for f in files:
-          m = NAME_RE.fullmatch(f)
-          if not m: raise ValueError(f"bad screenshot name {f!r} (generic text is not allowed)")
-          folder = os.path.join(shots_root, "Retesting" if m.group(1).startswith("Retest") else "Issues", f.split("_", 1)[0])
-          need = [f] + ([f.replace(f"_{m.group(1)}_", f"_{PAIR[m.group(1)]}_")] if m.group(1) in PAIR else [])
-          for n in need:
-              if not os.path.isfile(os.path.join(folder, n)): raise FileNotFoundError(f"{folder}/{n} missing")
-      if xlsx not in _backed_up:
-          shutil.copy2(xlsx, f"{xlsx}.bak_{datetime.datetime.now():%Y%m%d_%H%M%S}"); _backed_up.add(xlsx)
-      wb = openpyxl.load_workbook(xlsx)
-      ws = next((s for s in wb.worksheets if any(str(c.value).strip() == "Test Case ID" for c in s[1] if c.value)), None)
-      if ws is None: raise ValueError("no sheet with a 'Test Case ID' header in row 1")
-      h = {str(c.value).strip(): c.column for c in ws[1] if c.value}
-      for name in ("Actual Result", "Execution Status"):
-          if name not in h: raise ValueError(f"required column {name!r} missing")
-      for name in ("Bug ID", "Screenshot Reference"):          # append only, never reorder
-          if name not in h: h[name] = ws.max_column + 1; ws.cell(1, h[name], name)
-      row = next((r for r in range(2, ws.max_row + 1) if str(ws.cell(r, h["Test Case ID"]).value).strip() == tc_id), None)
-      if row is None:                                       # never silent: append + flag
-          row = ws.max_row + 1; ws.cell(row, h["Test Case ID"], tc_id)
-          actual = f"[Row added by QA run - {tc_id} was not in the sheet] {actual}"
-      ref = "; ".join(files)
-      ws.cell(row, h["Execution Status"], status); ws.cell(row, h["Actual Result"], actual)
-      ws.cell(row, h["Bug ID"], bug_id); ws.cell(row, h["Screenshot Reference"], ref)
-      wb.save(xlsx)
-      chk = openpyxl.load_workbook(xlsx)[ws.title]             # re-open and verify
-      if (chk.cell(row, h["Screenshot Reference"]).value or "") != ref or chk.cell(row, h["Execution Status"]).value != status:
-          raise RuntimeError(f"{tc_id}: Excel verification failed after save")
-      return row
-  ```
-  (openpyxl can drop charts/images inside a workbook. If the workbook contains them, warn and work on a copy.)
+**Verify** every file:
+- it exists, is larger than 0 bytes and starts with the PNG signature;
+- **open** each annotated and combined image: the mark is on the right element, the label is readable, nothing relevant is hidden, the captions and title are present.
 
-**Bug ID** (= Issue ID): always from **qa-issue-management**: the existing ID when the finding duplicates a known issue (no new record), otherwise the next ID in the issue list's own format.
+If not, recapture or rebuild it with the next Sequence.
+
+**Hand-off:**
+- the annotated and combined files → **qa-drive-evidence** (upload, verified Drive URLs, then the Reference links);
+- the issue record → **qa-issue-management**;
+- the test-case row → `write_refs`.
+
+The workbooks are written only by the run's **named writer** (hero §8). In a team run, put the filenames and the verified Drive URLs in your report and the writer applies them; working alone, you are the writer.
+
+**Test-case workbook (`write_refs`)** (preserve everything else):
+- **Columns** are found by header name, in a header row within the first 15 rows: `Test Case ID`, `Actual Result`, `Execution Status`, `Bug ID`, and the Reference column (`Screenshot Reference`, `Reference`, `Evidence`, `Evidence Link`, `Screenshots`). A missing `Bug ID` or Reference column is appended after the last column (as `Bug ID` / `Screenshot Reference`); columns are never reordered or deleted.
+- **Missing row:** the row is found by Test Case ID. If it is missing, it is added at the end with a note in Actual Result, and reported.
+- **The Reference cell** holds the issue's **Reference links** from qa-drive-evidence `reference_links`:
+  - one per line: the verified Drive URL, else the local file link;
+  - the first link is also the cell's hyperlink;
+  - never filenames, paths without `file:///`, or text such as "Screenshot attached".
+  - A Pass row's Reference cell is cleared.
+  - A Fail without evidence is allowed only when capture was technically impossible, or the failure duplicates a known issue (Bug ID = that issue's ID, `no_evidence_reason="duplicate of <ID>"`). The reason goes to the report, never into the cell.
+- **Safety:** back up once per run, reopen after saving, and verify the stored values and the hyperlink.
+```python
+import openpyxl, shutil, re, datetime
+from openpyxl.styles import Alignment
+# Needs reference_links() and bad_reference_lines() from qa-drive-evidence §5: load that block first.
+STATUSES = {"Pass", "Fail", "Blocked", "Not Executed"}
+REF_NAMES = ["screenshot reference", "reference", "evidence", "evidence link", "evidence links", "screenshots", "screenshot"]
+_backed_up = set()                                         # one backup per workbook per run
+_n = lambda v: re.sub(r"[\s_]+", " ", str(v or "")).strip().lower()
+
+def write_refs(xlsx, tc_id, status, actual, bug_id="", files=(), verified_drive=None, no_evidence_reason="", root="SQA-Evidence"):
+    """One executed test-case row: status, actual result, Bug ID and Reference links. Returns (row, links, local_fallbacks)."""
+    if status not in STATUSES: raise ValueError(f"invalid status {status!r}")
+    if status in ("Fail", "Blocked") and not (actual or "").strip(): raise ValueError(f"{tc_id}: {status} needs an actual result / reason")
+    links, local = reference_links(bug_id, files, verified_drive, root) if files else ([], [])
+    if status == "Fail" and not links and not no_evidence_reason: raise ValueError(f"{tc_id}: Fail needs evidence links, or a no_evidence_reason for the report")
+    if xlsx not in _backed_up:
+        shutil.copy2(xlsx, f"{xlsx}.bak_{datetime.datetime.now():%Y%m%d_%H%M%S}"); _backed_up.add(xlsx)
+    wb = openpyxl.load_workbook(xlsx); ws = hr = None
+    for s in wb.worksheets:
+        hr = next((r for r in range(1, min(s.max_row, 15) + 1) if any(_n(c.value) == "test case id" for c in s[r])), None)
+        if hr: ws = s; break
+    if ws is None: raise ValueError("no sheet with a 'Test Case ID' header")
+    h = {_n(c.value): c.column for c in ws[hr] if c.value is not None}
+    for name in ("actual result", "execution status"):
+        if name not in h: raise ValueError(f"required column {name!r} missing")
+    ref_col = next((h[n] for n in REF_NAMES if n in h), None)
+    for key, title in (("bug id", "Bug ID"), ("ref", "Screenshot Reference")):   # append only, never reorder
+        if (key == "ref" and ref_col is None) or (key == "bug id" and key not in h):
+            c = ws.max_column + 1; ws.cell(hr, c, title)
+            if key == "ref": ref_col = c
+            else: h[key] = c
+    row = next((r for r in range(hr + 1, ws.max_row + 1) if str(ws.cell(r, h["test case id"]).value).strip() == tc_id), None)
+    if row is None:                                        # never silent: append + flag
+        row = ws.max_row + 1; ws.cell(row, h["test case id"], tc_id)
+        actual = f"[Row added by QA run - {tc_id} was not in the sheet] {actual}"
+    ws.cell(row, h["execution status"], status); ws.cell(row, h["actual result"], actual); ws.cell(row, h["bug id"], bug_id or None)
+    cell = ws.cell(row, ref_col); cell.value = "\n".join(links) or None; cell.hyperlink = links[0] if links else None
+    if links: a = cell.alignment; cell.alignment = Alignment(horizontal=a.horizontal, vertical=a.vertical, wrap_text=True)
+    if bad_reference_lines(cell.value): raise ValueError(f"{tc_id}: Reference cell would hold non-links")
+    wb.save(xlsx)
+    chk = openpyxl.load_workbook(xlsx)[ws.title]           # reopen and verify
+    c2 = chk.cell(row, ref_col)
+    if (c2.value or "") != "\n".join(links) or chk.cell(row, h["execution status"]).value != status \
+       or (links and (c2.hyperlink is None or c2.hyperlink.target != links[0])):
+        raise RuntimeError(f"{tc_id}: Excel verification failed after save")
+    return row, links, local
+```
+(openpyxl can drop charts and images inside a workbook. If the workbook contains them, warn and work on a copy.)
+
+**Bug ID** (= Issue ID): the existing ID when the finding duplicates a known issue (no new record and no new screenshots), otherwise the ID from your block (or the next ID in the issue list's own format when working alone).
 
 ## 5. Execution Steps
-1. Receive the defect details: TC ID, module, feature, viewport, description, page, component, locator/region.
-2. Get the issue ID from qa-issue-management (duplicate → existing ID).
-3. Generate the filenames per qa-evidence-naming and check for uniqueness.
-4. Reproduce/hold the defective state → actual screenshot.
-5. Overlay → annotated screenshot → remove the overlay.
-6. Decide whether the bug needs a **combined screenshot** (multi-step, before/after, role vs role, UI vs API, viewport/theme/language comparison). If yes, capture every panel as its own actual + annotated pair, then build and verify the combined image.
-7. Verify the files (exist, non-empty, PNG, visually correct).
-8. Upload annotated/combined files via qa-drive-evidence; update the issue list via qa-issue-management; append to the bug register.
-9. Update the test-case Excel row; reopen and verify the stored values.
+1. Receive the confirmed, non-duplicate defect: TC ID, module, feature, viewport/theme/language/role, actual vs expected, page, component, locator or region.
+2. Get the issue ID: your block, `next_id` when alone, or the existing ID for a retest.
+3. Generate the filenames per qa-evidence-naming (`next_name`); nothing is overwritten.
+4. Set the viewport and state, reproduce, then capture the original.
+5. Annotate (marks, arrows, label), capture the annotated copy, and clear the overlay.
+6. Decide whether a combined image is needed. If yes, capture every panel as its own original + annotated pair, then build and verify the combined image.
+7. Verify all files: they exist, are PNG and are visually correct.
+8. Upload the annotated and combined files and verify them (qa-drive-evidence), giving the verified Drive URLs.
+9. The named writer records the issue (qa-issue-management) and the test-case row (`write_refs`), with the Reference links, and verifies after saving.
+10. Return the issue with its files, links and evidence status (hero §7.7 step 10).
 
 ## 6. Testing Checklist
-- [ ] Actual screenshot saved under `SQA-Evidence/` (`_Actual_NN`)
-- [ ] Annotated screenshot saved beside it with the same Sequence (`_Annotated_NN`); actual file untouched
-- [ ] Red rectangle (or circle for a small detail) on the exact element
-- [ ] Arrow pointing to the issue
-- [ ] Short description with actual vs expected
-- [ ] Page and component stated
-- [ ] Filename follows the convention and is unique; nothing overwritten
-- [ ] Both files verified on disk
-- [ ] Combined screenshot created when the bug spans more than one screen/state (panels captioned, title line with TC ID + Issue ID, `_Combined_NN` filename), and not created when one screenshot is enough
-- [ ] Issue ID from qa-issue-management (duplicates reuse the existing ID)
-- [ ] Annotated/combined files handed to qa-drive-evidence
-- [ ] Excel Screenshot Reference contains the exact filename(s) with `.png`
-- [ ] No generic references; other Excel data untouched
+- [ ] Original (`_Actual_NN`) captured at the relevant viewport, with context; never edited
+- [ ] Annotated copy beside it with the same Sequence; marks on the exact element(s); arrow; label with actual vs expected and page › component
+- [ ] Annotation hides nothing relevant (opened and checked)
+- [ ] Combined image when the issue spans several screens or states (one issue only, captioned panels, title line), and none when one image is enough
+- [ ] Filenames per qa-evidence-naming; nothing overwritten
+- [ ] Files verified on disk
+- [ ] Annotated and combined files uploaded and verified, or the upload failure recorded
+- [ ] Reference cells hold only verified links (Drive, else local), one per line
+- [ ] Duplicates of known issues got no new screenshots
+- [ ] Other Excel data untouched
 
 ## 7. Expected Results
-For every defect, an actual and an annotated PNG exist with convention-compliant, unique names (plus a combined PNG where useful). The annotated one clearly marks the issue. The Excel row's Screenshot Reference lists exactly those filenames, Bug ID is filled, and no other cell changed.
+For every confirmed issue:
+- an original and an annotated PNG exist, with convention-compliant, unique names, plus a combined PNG where it is needed;
+- the annotated image makes the defect obvious without hiding anything;
+- the test-case row's Reference cell holds exactly that issue's verified links, Bug ID is filled, and no other cell changed.
 
 ## 8. Pass/Fail Criteria
-- **Pass**: all checklist items are true for every defect in the run.
-- **Fail**: any of these:
-  - a missing actual or annotated file, or an edited actual file
-  - a missing rectangle/circle, arrow, description or page/component on the annotation
-  - an overwritten file
-  - a multi-screen bug (see *Combined screenshot*) without a combined image, or a combined image with unreadable/uncaptioned panels
-  - a filename not matching the convention
-  - Excel holding a generic or wrong reference, or a filename that doesn't exist on disk
-  - other Excel data altered
-- **Blocked**: the defect cannot be reproduced to capture it (record the steps tried; the issue must then be reported as "Unconfirmed", not as a confirmed bug).
+- **Pass:** every checklist item is true for every confirmed issue in the run.
+- **Fail:** any of these:
+  - a missing or edited original;
+  - a missing annotated file, or an annotation without a mark, arrow or label;
+  - a label covering the defect;
+  - an overwritten file;
+  - a multi-screen issue without a combined image, or a combined image mixing issues or without captions;
+  - a bad filename;
+  - a Reference cell holding a filename, text, a non-link path or an unverified URL;
+  - other Excel data altered.
+- **Blocked:** the defect cannot be reproduced for capture. Record the steps tried; the issue is then "Unconfirmed", not a confirmed bug.
 
 ## 9. Required Inputs and Outputs
-**Inputs**: environment (local/staging/production) + write authorisation; TC ID; issue ID (from qa-issue-management); module; feature; viewport; short description (actual vs expected); page and component; locator or region of the issue; browser page in the defective state; Excel path.
+**Inputs:**
+- environment and write authorisation; TC ID; issue ID; module; feature;
+- viewport / theme / language / role; actual vs expected; page and component; locator or region;
+- the page in the defective state; the workbook path (writer only).
 
-**Outputs**:
-- `SQA-Evidence/Issues/<IssueID>/<IssueID>_<Module>_<Feature>_Actual_NN.png`, `..._Annotated_NN.png`, and `..._Combined_NN.png` when a combined screenshot is needed
-- `artifacts/reports/bug-register.md` row (shared schema, also used by bug-reporting-agent): | Bug ID | TC ID(s) | Module | Issue type | Severity | Viewport/Lang/Theme | Description (actual vs expected) | Steps | Original file | Annotated file | Combined file | Drive URL | Duplicate of | Reported by agent | Status |
-- Excel row updated (Execution Status, Actual Result, Bug ID, Screenshot Reference)
-- Returned to the caller: `{ tcId, issueId, actual: [...], annotated: [...], combined: [...], excelUpdated: true }`
+**Outputs:**
+- `SQA-Evidence/Issues/<IssueID>/<IssueID>_<Module>_<Feature>_Actual_NN.png`, `..._Annotated_NN.png`, and `..._Combined_NN.png` when needed
+- `artifacts/reports/bug-register.md` row (shared schema, written by the named writer):
+  ```
+  | Bug ID | TC ID(s) | Module | Feature | Title | Issue type | Severity | Priority | Viewport/Lang/Theme | Description (actual vs expected) | Steps | Original file | Annotated file | Combined file | Reference links | Evidence status | Duplicate of | Reported by agent | Status |
+  ```
+- Test-case row updated (Execution Status, Actual Result, Bug ID, Reference links)
+- Returned to the caller: `{ tcId, issueId, original: [...], annotated: [...], combined: [...], driveUrls: {file: url}, links: [...], evidenceStatus }`
