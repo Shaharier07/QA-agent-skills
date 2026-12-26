@@ -46,7 +46,7 @@ Determines **why** something failed, so only real application bugs are reported 
 5. **Confidence:**
    - **Confirmed** means it was reproduced and the causal evidence links cause to effect, e.g. the request returns the wrong value and the UI shows it.
    - **Hypothesis** means it is likely but unproven. Name the evidence that would confirm it.
-6. **Next action:** fix the test (owner: whoever maintains the automation, sdet-automation-engineer when agents are used), report the bug (qa-issue-management), fix or report the environment, refresh the data, retry with a run count, or escalate to the owner of the third party.
+6. **Next action:** fix the test (owner: whoever maintains the automation, sdet-automation-engineer when agents are used; changed only when the user's request covers it, `testing-modes §4`), report the bug (qa-issue-management), fix or report the environment, refresh the data, retry with a run count, or escalate to the owner of the third party.
 
 ## 5. Validation rules
 - Never classify something as a confirmed application bug without a reproduction and evidence (`quality-gates §1`). Failing tests are not application bugs by default.

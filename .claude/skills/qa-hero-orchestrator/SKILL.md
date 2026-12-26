@@ -21,7 +21,8 @@ Before any testing:
    - application URLs and environments;
    - test credentials (never invent them);
    - available MCP tools and project-context tools;
-   - existing automation code;
+   - existing automation code (read; extended only in an automation mode);
+   - the project's testing memory (`testing-modes §6`);
    - existing QA skills;
    - project-specific testing instructions (README, CLAUDE.md, a QA guide).
 3. **The application:** type (web, mobile, API, desktop), frontend and backend stack, REST or GraphQL, roles and tenants, integrations. Never assume two projects share an architecture.
@@ -35,7 +36,7 @@ These skills are not tied to any project, framework or tool. Before choosing an 
   - Playwright, Cypress, Selenium/WebdriverIO or Puppeteer in the project (`package.json`, `requirements*.txt`, `pom.xml`, config files);
   - installed browsers.
 - **Mobile:** Appium, an emulator or simulator, or a device cloud, only if present. **API:** the HTTP tools available (curl, the project's API client, an OpenAPI/Postman collection). **Other:** Python/Node for scripts, Excel libraries, accessibility, performance or visual-diff tools, a Drive connector.
-- Prefer the project's own tools and conventions. Otherwise use what the session provides. The code snippets in these skills (e.g. Playwright) are **examples**, not requirements.
+- Prefer the project's own tools and conventions. Otherwise use what the session provides. The code snippets in these skills (e.g. Playwright) are **examples**, not requirements. In Testing Mode they run through the session's tools and are never saved as scripts (`testing-modes §2`).
 - If a needed capability is missing, the affected checks are **Blocked** with the reason. Never pretend to have run them.
 
 ## 4. Skill management
@@ -61,38 +62,42 @@ When updating a skill:
 **Capability honesty:** if this environment cannot read, edit or invoke skills, output the proposed change and say it was **not applied**. Never claim a skill was created, updated or run when it was not.
 
 ## 5. Skill inventory
-| Group | Skill | Owns |
-|---|---|---|
-| **Control** | `qa-hero-orchestrator` | Task understanding, routing, planning, parallelism, enforcing the shared rules (`.claude/rules/`), consolidation, final report (this skill) |
-| | `qa-testing-methodology-strategist` | The testing decision layer: which methods and techniques, why, when and in what order; risk level per feature; method → skill mapping; exclusions and capability gaps. It decides; the other skills execute |
-| | `qa-cpu-resource-guard` | The one place for CPU and memory rules: concurrency of agents, browsers and workers |
-| **Discovery & coverage** | `qa-page-action-coverage` | Systematic inventory and execution of every page and action per role; page and action ledgers |
-| | `qa-autonomous-exploratory-testing` | Charter-based exploration: journeys, tours, unexpected behaviour, missing features |
-| | `qa-test-coverage-analysis` | Coverage measurement across requirements, modules, roles, browsers and viewports; gaps |
-| **Functional & data** | `qa-functional-testing` | Feature behaviour: CRUD flows, validation, search/filter/sort/pagination, per-field EP/BVA, messages |
-| | `qa-edge-case-discovery` | Scenario-level edge cases from business rules: interruptions, repetition, invalid transitions, time |
-| | `qa-calculation-testing` | Independent expected values: totals, tax, discount, commission, rounding, dates, currency |
-| | `qa-data-integrity-testing` | Data correct everywhere: cross-panel/role sync, UI ↔ API ↔ export, relations, duplicates, concurrency |
-| | `qa-api-integration-testing` | API contract: endpoint inventory, status codes, schema, validation and error handling |
-| **Access** | `qa-auth-role-permission` | Login, sessions, roles, permissions, direct URL/API access, IDOR, escalation |
-| **UI & visual** | `qa-ui-ux-testing` | Visual consistency, overlap, assets, component states (loading/empty/error) on single screens |
-| | `qa-accessibility-testing` | WCAG: keyboard, focus, names and labels, contrast, ARIA, reflow |
-| | `qa-visual-regression-testing` | Baseline vs current comparison; baseline management |
-| | `qa-responsive-testing` | Viewport matrix: layout, navigation, tables, modals, touch |
-| | `qa-theme-testing` | Dark and light themes, per-theme contrast, persistence |
-| | `qa-rtl-language-testing` | Languages, RTL/LTR, translations, switching |
-| | `qa-cross-browser-testing` | Supported-browser compatibility matrix |
-| **Non-functional** | `qa-performance-testing` | Page and API timings, Web Vitals, request hygiene, assets, the app's resource growth |
-| **Change & failure** | `qa-regression-testing` | Retesting existing issues (Fixed / Still Reproducible / Partially Fixed / Cannot Verify) and impact-based regression |
-| | `qa-failure-root-cause-analysis` | Classifying failures (9 categories); confirmed cause vs hypothesis |
-| **Evidence & issues** | `qa-screenshot-annotation` | Capture, annotate, combine screenshots; test-case workbook rows (`write_refs`) |
-| | `qa-evidence-naming` | Evidence filenames and the `SQA-Evidence/` folders (single source of truth) |
-| | `qa-issue-management` | Issue list (workbook, Google Sheet or tracker): duplicate detection, new issues, status updates, the standard issue output |
-| | `qa-drive-evidence` | Drive upload, verification and access; the Reference-cell link rule |
+Grouped by when a task needs the skill. The folders stay flat: Claude Code discovers skills only at `.claude/skills/<skill>/SKILL.md`.
 
-Agents in `.claude/agents/` use these skills (§15). `qa-orchestration-coordinator` selects, sequences and dispatches the agents and follows this skill; it owns the agent roster and agent routing.
+| Category | Skill | Owns | Runs |
+|---|---|---|---|
+| **00 Orchestration & run control** | `qa-hero-orchestrator` | Task understanding, routing, planning, parallelism, enforcing the shared rules (`.claude/rules/`), consolidation, final report (this skill) | Once per task, first |
+|  | `qa-cpu-resource-guard` | The one place for CPU and memory rules: concurrency of agents, browsers and workers | Run-wide limit, checked before every parallel start |
+| **01–02 Strategy & test design** | `qa-testing-methodology-strategist` | The testing decision layer: which methods and techniques, why, when and in what order; risk level per feature; method → skill mapping; exclusions and capability gaps. It decides; the other skills execute | Once per task, before execution |
+| **03 API & integration** | `qa-api-integration-testing` | API contract: endpoint inventory, status codes, schema, validation and error handling | Parallel; write calls on shared data run sequentially |
+| **04 Functional & exploratory** | `qa-functional-testing` | Feature behaviour: CRUD flows, validation, search/filter/sort/pagination, per-field EP/BVA, messages | Parallel per module, on reserved data |
+|  | `qa-autonomous-exploratory-testing` | Charter-based exploration: journeys, tours, unexpected behaviour, missing features | Parallel per charter |
+|  | `qa-page-action-coverage` | Systematic inventory and execution of every page and action per role; page and action ledgers | Parallel per role and module |
+|  | `qa-edge-case-discovery` | Scenario-level edge cases from business rules: interruptions, repetition, invalid transitions, time | Parallel, on reserved data |
+|  | `qa-calculation-testing` | Independent expected values: totals, tax, discount, commission, rounding, dates, currency | Parallel, on reserved data |
+| **05 Test data & database** | `qa-data-integrity-testing` | Data correct everywhere: cross-panel/role sync, UI ↔ API ↔ export, relations, duplicates, concurrency | Sequenced around the write it checks |
+| **06 Accessibility & security** | `qa-accessibility-testing` | WCAG: keyboard, focus, names and labels, contrast, ARIA, reflow | Parallel |
+|  | `qa-auth-role-permission` | Login, sessions, roles, permissions, direct URL/API access, IDOR, escalation | Parallel on its own accounts; never alongside permission changes |
+| **07 Cross-browser, responsive & localization** | `qa-cross-browser-testing` | Supported-browser compatibility matrix | Parallel within the CPU limit |
+|  | `qa-responsive-testing` | Viewport matrix: layout, navigation, tables, modals, touch | Parallel |
+|  | `qa-theme-testing` | Dark and light themes, per-theme contrast, persistence | Parallel, on its own accounts |
+|  | `qa-rtl-language-testing` | Languages, RTL/LTR, translations, switching | Parallel, on its own accounts |
+| **08 Visual & UI** | `qa-visual-regression-testing` | Baseline vs current comparison; baseline management | Needs stable pages; not alongside changes to them |
+|  | `qa-ui-ux-testing` | Visual consistency, overlap, assets, component states (loading/empty/error) on single screens | Parallel |
+| **09 Performance** | `qa-performance-testing` | Page and API timings, Web Vitals, request hygiene, assets, the app's resource growth | Alone on the machine |
+| **10 Evidence & documentation** | `qa-screenshot-annotation` | Capture, annotate, combine screenshots; test-case workbook rows (`write_refs`) | Parallel, per issue |
+|  | `qa-evidence-naming` | Evidence filenames and the `SQA-Evidence/` folders (single source of truth) | Parallel |
+|  | `qa-drive-evidence` | Drive upload, verification and access; the Reference-cell link rule | Parallel, per issue |
+| **11 Defect management & RCA** | `qa-issue-management` | Issue list (workbook, Google Sheet or tracker): duplicate detection, new issues, status updates, the standard issue output | Reads in parallel; one writer at a time |
+|  | `qa-failure-root-cause-analysis` | Classifying failures (the root-cause categories, or Unknown – insufficient evidence); confirmed cause vs hypothesis | Parallel, per failure |
+| **12 Regression & retesting** | `qa-regression-testing` | Retesting existing issues (Fixed / Still Reproducible / Partially Fixed / Cannot Verify) and impact-based regression | Retests before regression; regression parallel per module |
+| **13 Reporting & quality gates** | `qa-test-coverage-analysis` | Coverage measurement across requirements, modules, roles, browsers and viewports; gaps | After execution |
+
+Agents in `.claude/agents/` (one folder per STLC phase, `agent-communication-rules §3`) use these skills. `qa-orchestration-coordinator` selects, sequences and dispatches the agents and follows this skill; it owns the agent roster and agent routing.
 
 ## 6. Skill selection (routing)
+**Mode first** (`testing-modes §1`): every task runs in Testing Mode unless the user explicitly asked for automation code, its review or its execution. No skill writes automation code in Testing Mode, and none turns test cases into scripts on its own.
+
 **Start every new testing task with `qa-testing-methodology-strategist`**, before any execution skill runs. It writes the Testing Strategy Report: the methods with the facts behind them, the execution sequence with the executing skill of each step, the exclusions with their reasons, and the capability gaps. Use the full report for a feature, module, build, release or new project, and the short form for a narrow task. Reuse a current report for the same build and scope.
 - The sequence follows each feature's risk and dependencies, so a payment flow and a profile page get different methods and orders. It is never a fixed list.
 - Its Execution Sequence is the input of the §8 plan. This skill keeps the safety rules (sequential vs parallel, one writer, CPU limits) and coordinates the execution.
@@ -133,7 +138,8 @@ The shared rules live in `.claude/rules/`, and Claude Code loads them automatica
 | `universal-qa-rules.md` | Project context first; no Pass without execution; complete coverage; quality validation; no duplicate issues; retesting; safety; resources; project and platform independence; conduct of every agent and skill |
 | `evidence-rules.md` | The Issue Evidence Workflow (10 steps, owners, evidence status); Excel, issue files and Drive, including the Reference column rule; minimum bug content; evidence beyond screenshots |
 | `quality-gates.md` | When a bug is confirmed, a result passed, a task complete and a release ready; who enforces each gate |
-| `agent-communication-rules.md` | Activation and dispatch; the communication workflow; levels; team rules; results path; standard agent output; terms |
+| `agent-communication-rules.md` | Activation and dispatch; the communication workflow; phases; team rules; results path; standard agent output; terms |
+| `testing-modes.md` | The four modes (testing by default; automation code generation, review and execution only on the user's explicit request) and the test execution memory |
 
 ## 8. Execution planning and parallel execution
 Before testing, turn the strategist's Execution Sequence (§6) into the plan, shared with every agent (see below). Its dependencies and parallel groups are kept unless a rule in this section forbids them:
@@ -194,11 +200,13 @@ Answer each with evidence; any "no" means the task is not complete. Say what is 
 - [ ] Coverage computed with stated denominators; gaps listed
 - [ ] CPU stayed within the limit (resource log)
 - [ ] Blocked, untested and out-of-scope areas listed
+- [ ] Mode respected: no automation code in Testing Mode (`testing-modes §2`)
+- [ ] Run saved to the testing memory, or the report says why not (`testing-modes §6`)
 
 ## 13. Final report
 ```
 ## 1. Project & Environment
-- Project / application type & stack / environment & build / browsers & devices / date
+- Project / application type & stack / environment & build / browsers & devices / date / mode / testing memory (path, or NOT SAVED – reason)
 ## 2. Testing Scope
 - In scope / out of scope / methods selected and excluded, with reasons (Testing Strategy Report) / capability gaps
 ## 3. Skills Executed

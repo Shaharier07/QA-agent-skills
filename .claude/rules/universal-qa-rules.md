@@ -2,11 +2,12 @@
 
 These rules apply to every QA and testing task in this project: every `qa-*` skill, every agent in `.claude/agents/`, and a main session doing QA work. Each rule names the skill that owns its details.
 
-The rules are split across four files:
+The rules are split across five files:
 - **This file:** what every task must respect.
 - **`agent-communication-rules.md`:** how agents are activated and work together.
 - **`evidence-rules.md`:** evidence, issue records and Reference cells.
 - **`quality-gates.md`:** when a bug, a result, a task or a release may be called confirmed, passed, complete or ready.
+- **`testing-modes.md`:** which mode a task runs in (testing by default; automation code only on the user's explicit request), and the project's testing memory.
 
 Other files cite a rule by file and number, e.g. `universal-qa-rules §7`.
 
@@ -67,10 +68,10 @@ CPU 95% is a hard ceiling, not a target; aim below 80–85%. Parallel limits are
   - *viewport* means the screen sizes the project supports.
 
   A check that does not apply to the platform is `N/A – <reason>`. A check that applies but lacks a tool is Blocked (`qa-hero-orchestrator` §3).
-- **Tools are discovered, never forced** (`qa-hero-orchestrator` §3). Playwright, Cypress, Selenium, Appium, Postman or any other tool is used only when the project has it, the session provides it, or the user approves it. Code snippets in the skills are examples.
+- **Tools are discovered, never forced** (`qa-hero-orchestrator` §3). Playwright, Cypress, Selenium, Appium, Postman or any other tool is used only when the project has it, the session provides it, or the user approves it. Code snippets in the skills are examples. In Testing Mode they run through the session's tools and are never saved as scripts (`testing-modes §2`).
 
 ## 10. Conduct of every agent and skill
-1. Read the existing project context (Project Context Report, `artifacts/run-context.md`, earlier reports) before executing. Do not rediscover what is already known, and do not re-read files you have already read in this task.
+1. Read the existing project context (Project Context Report, `artifacts/run-context.md`, earlier reports, the project's testing memory: `testing-modes §6`) before executing. Do not rediscover what is already known, and do not re-read files you have already read in this task.
 2. Follow the project's conventions and coding standards. Reuse existing skills, utilities, fixtures, test cases and test data instead of recreating them.
 3. Ask only when an essential requirement or permission is missing. Otherwise proceed, and record each assumption as an assumption.
 4. Never fabricate test results, bugs, screenshots, API responses or execution evidence. Never claim a tool, script or check ran when it did not.

@@ -33,9 +33,10 @@ Otherwise the status is **Partial** (some items are still open) or **Blocked** (
 |---|---|
 | Own claims against §1–§3 before reporting | Every agent and skill |
 | **Output gate:** an output that breaks §1–§3 is returned to its agent and stays Running, not Done | qa-orchestration-coordinator |
+| No automation code in a Testing Mode output (`testing-modes §2`); the run saved to the testing memory, or the report says why not (`testing-modes §6`) | qa-orchestration-coordinator |
 | Evidence files, links and records | qa-evidence-validation-agent (passes 1 and 2) |
 | Independent re-execution of a sample of Passes and every Fail and Critical/High finding | qa-checker |
-| Challenging unsupported findings; reviewing conflicting findings between agents | qa-manager (with qa-lead for execution detail) |
+| Sending back unsupported findings; deciding conflicting findings between agents (`agent-communication-rules §5` rule 14) | qa-lead (escalations: qa-manager) |
 | The final report | `qa-hero-orchestrator` §12 verification |
 
 ## 5. Release readiness
@@ -52,3 +53,20 @@ The default gates:
 - **Not ready:** any open Critical bug, or a core flow (login, the main business transaction, money, permissions) failed, blocked or not tested.
 - **Ready with risks:** no open Critical bug and every core flow passed, but open High bugs, coverage gaps or untested areas remain. Name each risk and its impact.
 - **Ready:** none of the above. Every in-scope area was executed, and no Critical or High bug is open.
+
+## 6. Phase entry and exit criteria
+The phases are the agent folders (`agent-communication-rules §3`).
+- **Only the phases a task needs:** a narrow task enters at the phase it needs, e.g. a retest starts at phase 08 with readiness checked.
+- **When an entry criterion is not met:** the phase does not start. The coordinator reports the blocker.
+- **When an exit criterion is not met:** the phase ends *Partial* or *Blocked* with the open items (§3).
+
+| Phase | Entry | Exit |
+|---|---|---|
+| 01 Strategy | Request understood; missing essentials asked for once | Testing Strategy Report (or its short form). Full cycle: approved by qa-manager. |
+| 02 Planning & design | The Testing Strategy Report | Test Execution Plan; test cases without duplicates; data reserved per agent |
+| 03 Readiness | The plan and the data | *Ready*, or *Partially Ready* with the limits named; the authorisations recorded in `run-context.md` |
+| 04–05 Execution | Phase 03 exit | Every assigned item has a status that meets §2; every confirmed finding entered the Issue Evidence Workflow (`evidence-rules §1`) |
+| 06 Evidence & quality | Findings with their evidence | Evidence validation pass 1 done; qa-checker's sample re-executed (§4) |
+| 07 Defect triage | Validated findings | Unclear causes triaged; every confirmed bug registered with its evidence status (§1) |
+| 08 Regression & retesting | A fix build or a change | Retest verdicts for the issues in scope; the selected regression scope executed |
+| 09 Release readiness | Phases 04–08 exited, or their gaps named | The assessment of §5 |

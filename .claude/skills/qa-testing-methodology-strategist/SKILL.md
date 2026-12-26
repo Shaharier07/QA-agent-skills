@@ -30,7 +30,7 @@ Reuse what hero §2, the Project Context Report or an earlier strategy report al
 - **Application facts:** type (web, mobile, API, desktop); the layers the feature touches (UI, API, storage, third parties); roles and tenancy. Technology is named only from evidence (project files, docs, observed network traffic), never assumed.
 - **Requirements and business rules:** acceptance criteria, rules with their numbers, status lists. A missing rule becomes a **Question**: the method that needs it stays selected, and its expected results are Blocked until the rule is answered.
 - **Change information:** what changed in this build (release notes, diff, fixed-bug list).
-- **History:** existing test cases, the issue list (open issues, fixes awaiting retest), defect history, earlier strategy reports and execution history (`artifacts/`, regression history), so completed work is not repeated.
+- **History:** existing test cases, the issue list (open issues, fixes awaiting retest), defect history, earlier strategy reports and execution history (`artifacts/`, regression history), so completed work is not repeated; the project's testing memory (`testing-modes §6`).
 - **Capabilities and authorisations:** tools available (hero §3), accounts per role, and the authorisations in `artifacts/run-context.md` (application writes, security scope, shared settings, read-only database access).
 - **The installed skills:** `ls .claude/skills ~/.claude/skills 2>/dev/null`, and the description of each skill you map a method to.
 
@@ -118,7 +118,7 @@ When a row names two or more skills, each takes its own part, and no check runs 
 | | Positive / negative | Every feature: valid paths and rejected inputs or actions | functional (fields, flows), api-integration (requests), auth-role-permission (forbidden actions) | Negative is never optional for inputs, money or permissions |
 | | Static | Requirements, designs and existing test cases before execution: missing, ambiguous or conflicting rules | This skill (the Questions list); traceability → test-coverage-analysis | No execution |
 | | Dynamic | Anything that runs the application | All executing skills | — |
-| | Manual vs automated | Automate stable, repeated, high-value checks (smoke, critical regression, large matrices) when a framework exists. Use manual or exploratory testing for new, unstable or judgement-heavy UI. | Automation: sdet-automation-engineer with the project's framework | A new framework needs approval (test-architect) |
+| | Manual vs automated | Testing Mode (the default, `testing-modes §1`): every check runs manually or exploratory, and stable, repeated, high-value checks (smoke, critical regression, large matrices) are listed as automation *recommendations*. Automation runs only in an automation mode the user asked for. | In an automation mode: sdet-automation-engineer with the project's framework | Never selected in Testing Mode. A new framework needs approval (test-architect) |
 | **B. Design** | Equivalence partitioning | Inputs with classes of valid and invalid values | functional (per field), edge-case (flow level) | — |
 | | Boundary value analysis | Ranges: amounts, lengths, quantities, dates | functional (per field), edge-case (flow limits such as stock 0/1), calculation (thresholds, rounding) | — |
 | | Decision table | An outcome depends on combined conditions (eligibility, pricing, approval thresholds) | calculation (money rules), functional (other rules) | A missing combination is a Question |
@@ -192,7 +192,7 @@ Build the sequence from the dependencies of the selected methods, never from a f
 - **Smoke:** if smoke fails, only the blocker is investigated. Everything else is Blocked, and the build is reported as not testable.
 - **Retesting:**
   - needs the fix deployed in the environment under test (record the build); otherwise the verdict is Cannot Verify;
-  - on a build with fixes, retesting comes before regression (universal-qa-rules §6), and the regression scope includes the fixed areas.
+  - on a build with fixes, retesting comes before regression (universal-qa-rules §6), and the regression scope includes the fixed areas. The checks the retest already ran around each fix are recorded and not repeated (`agent-communication-rules §5` rule 13).
 - **Prerequisites:**
   - role accounts are verified before role and cross-role tests;
   - the page and action inventory exists before full-coverage work;
