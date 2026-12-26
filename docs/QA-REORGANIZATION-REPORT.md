@@ -307,7 +307,7 @@ The user's critical rule: **the default is testing, never automation code genera
 - §3–§5: the three automation modes and their agents and steps.
 - §6 Test execution memory:
   - `project-memory/<project-id>/` (or the project's existing history), with its 5 files;
-  - one writer per run (qa-reporting-agent, else the coordinator);
+  - the coordinator writes it at run close, after the review;
   - verified results only, no secrets, one folder per project;
   - `NOT SAVED – <reason>` when it cannot be written.
 
@@ -333,7 +333,7 @@ The user's critical rule: **the default is testing, never automation code genera
 - **test-architect:** automation architecture only for an explicit generation request.
 - **One line each** in qa-test-analyst, qa-test-planning-agent, qa-manager, qa-lead, qa-engineer, qa-retest-validation-agent and qa-failure-triage-agent.
 - **Regression history moved to the testing memory:**
-  - qa-reporting-agent is the memory writer;
+  - the coordinator saves it after the review, from qa-reporting-agent's run summary;
   - qa-regression-impact-agent and qa-manager read it there;
   - `artifacts/regression/history.md` is no longer a write target.
 - **Other agents:** their Team lines name the 5 rules files.
@@ -351,5 +351,36 @@ The user's critical rule: **the default is testing, never automation code genera
 | Check | Result |
 |---|---|
 | `python3 scripts/validate_qa_system.py` (now also checks the modes) | **0 problems**; 5 rules files |
-| Planted defects for the new checks (11): <ul><li>Testing Mode dropped from sdet's Do-not-activate list</li><li>an ungated description of automation-code-review-agent</li><li>a routing row without its mode</li><li>step 1 without the mode, and a brief without it</li><li>a Team line without the new file</li><li>CLAUDE.md without the new file</li><li>the old history file written again</li><li>an ungated strategist row</li><li>a wrong `testing-modes §` reference</li><li>a missing memory section</li></ul> | All 11 caught; the unchanged copy passes |
+| Planted defects for the new checks (13): <ul><li>Testing Mode dropped from sdet's Do-not-activate list</li><li>an ungated description of automation-code-review-agent</li><li>a routing row without its mode</li><li>step 1 without the mode, and a brief without it</li><li>a Team line without the new file</li><li>CLAUDE.md without the new file</li><li>the old history file written again</li><li>an ungated strategist row</li><li>a wrong `testing-modes §` reference</li><li>a missing memory section</li><li>an agent tool line that offers the project's automation without a mode</li><li>a coordinator that no longer saves the memory after the review</li></ul> | All 13 caught; the unchanged copy passes |
 | A fresh Claude Code session (2.1.358, `-p`) | Loads all 5 rules files. Asked to test the checkout with Excel test cases and Playwright installed, it chose Testing Mode and declined to write Playwright scripts |
+| Independent scenario review (12 requests, A–L, documentation only) | 3 P1, 8 P2 and 6 P3 problems found; all fixed (below) |
+
+**Scenario review.** An independent reviewer traced 12 requests through the files, by reading only:
+- testing with Excel test cases and Playwright installed;
+- regression with issue-list updates;
+- converting test cases into Playwright scripts, and BDD generation;
+- a failing Cypress suite;
+- running the smoke specs;
+- a retest with an existing memory;
+- testing, then automating;
+- an ambiguous request;
+- no browser tool;
+- two applications in one workspace;
+- a strategy that recommends automation.
+
+**No testing was performed.** The problems and the fixes:
+
+| Problem | Fix |
+|---|---|
+| **P1:** the project's installed Playwright counted as a Testing Mode tool. Agent tool lines said "the session's browser tool or the project's automation", and "never saved" allowed unsaved inline code | In Testing Mode the UI is driven only by the session's browser or device tool, and no automation code is written, saved or not (an inline `node -e` included). The tool lines of 8 agents limit the project's automation to Automation Execution Mode. Readiness reports UI checks Blocked without a browser tool. A validator check guards this |
+| **P1:** qa-lead's agreement could stand in for the user's request to quarantine, disable or change tests | Those need the user's request; qa-lead's agreement is an extra check (`testing-modes §4`, sdet's approval line) |
+| **P1:** the memory and the evidence of two applications in one workspace could mix | Existing history is reused only for the same project. A project is one application with its own issue list. Several applications in one workspace each get a project ID and the evidence root `SQA-Evidence/<project-id>/`; file names are unchanged |
+| Two runs on the same day overwrote each other's run files | Task IDs start with the run ID, which holds the project ID, the date and a sequence. The previous `run-context.md` and run board are kept under `artifacts/runs/<run ID>/` |
+| The memory was written before the qa-lead review, by two possible writers | The coordinator alone writes it, at run close after the review. qa-reporting-agent provides the run summary |
+| qa-regression-testing appended to the history in every agent that preloads it | Only when working alone; in a team run the coordinator saves it |
+| An agent started without a brief had no memory writer | It saves its run itself, or reports NOT SAVED |
+| sdet's Done-when demanded a test run in Code Generation Mode | Run only when the request includes running; otherwise validated without running |
+| Code generation went through the testing strategy, minimum depth and accounts | Code Generation and Review follow `testing-modes §3` and §4. The coordinator's step 2 and essentials apply only to tests that run. The reviewer suggested a CLAUDE.md edit; it was made in the coordinator instead |
+| "Find out why it fails" could authorise script edits | Diagnosis is read-only plus reproduction runs. Edits need a fix or improve request |
+| A code review joined Execution Mode on its own | It is recommended in the report instead |
+| P3 wording | <ul><li>a framework the user named needs no second approval;</li><li>BDD scenarios are tagged with the TC ID;</li><li>checks executed earlier in the same request count as named;</li><li>API test collections count as automation code, while running a collection's requests does not;</li><li>a route for designing regression coverage without executing it;</li><li>mode qualifiers in test-architect's and qa-cross-browser-agent's Team lines</li></ul> |

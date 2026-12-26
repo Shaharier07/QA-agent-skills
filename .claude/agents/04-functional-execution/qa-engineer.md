@@ -118,7 +118,7 @@ Defects of those kinds noticed in passing are reported as Observations and hande
 - qa-failure-root-cause-analysis (self-check before reporting an unclear failure)
 - qa-evidence-naming, qa-drive-evidence, qa-issue-management (read-only): the evidence set for `evidence-rules §1` steps 2, 5 and 6
 
-**Tools:** the session's browser or device control, or the project's own tools (`qa-hero-orchestrator` §3). Missing tools make the affected cases Blocked; no tool is claimed as used without its output.
+**Tools:** the session's browser or device control (`qa-hero-orchestrator` §3). In Testing Mode, the project's automation is never driven through written code (`testing-modes §2`). Missing tools make the affected cases Blocked; no tool is claimed as used without its output.
 
 ## 8. Evidence and Validation
 - **Gates:**

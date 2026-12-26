@@ -42,7 +42,7 @@ Agents are the responsible workers; skills are reusable capabilities that severa
 | 08-regression-retesting | `qa-regression-impact-agent` | Change → impacted modules and workflows → targeted regression scope; change impact for the risk scores | qa-regression-testing |
 | 08-regression-retesting | `qa-retest-validation-agent` | Retesting reported issues, verdicts, sanity and nearby regression around fixes, authorised status updates | qa-regression-testing, evidence set |
 | 09-release-readiness | `qa-coverage-audit-agent` | Coverage measurement in every dimension, with denominators; gaps | qa-test-coverage-analysis, qa-page-action-coverage |
-| 09-release-readiness | `qa-reporting-agent` | Consolidated final report, developer handover (approved by qa-lead), the run's testing memory (`testing-modes §6`) | qa-issue-management |
+| 09-release-readiness | `qa-reporting-agent` | Consolidated final report, developer handover (approved by qa-lead), the run summary for the testing memory (`testing-modes §6`) | qa-issue-management |
 
 ## 2. Agents in detail
 
@@ -370,7 +370,7 @@ Upstream and downstream name the agents an agent receives from and hands over to
 
 ### `qa-reporting-agent`
 - **File:** [.claude/agents/09-release-readiness/qa-reporting-agent.md](../.claude/agents/09-release-readiness/qa-reporting-agent.md) · **Phase:** Phase 09, Final QA audit & release readiness
-- **Primary responsibility:** Consolidated final report, developer handover (approved by qa-lead), the run's testing memory (`testing-modes §6`)
+- **Primary responsibility:** Consolidated final report, developer handover (approved by qa-lead), the run summary for the testing memory (`testing-modes §6`)
 - **Skills:** qa-hero-orchestrator, qa-issue-management
 - **Required input:** see §4 of the agent file
 - **Expected output:** the 12-part standard output (`agent-communication-rules §7`); files: `artifacts/reports/qa-final-report-<taskID>-<YYYYMMDD>.md`, `artifacts/reports/developer-handover-<taskID>-<YYYYMMDD>.md`

@@ -26,7 +26,7 @@ Runs a short, non-destructive checklist against the target environment and this 
 - Check the authorised test credentials for each role supplied:
   - log in once, confirm the landing page and role, log out;
   - at most one retry; failures are reported, not guessed around.
-- Check client availability for the clients the project supports (`universal-qa-rules §9`), with versions: e.g. browser MCP tools, installed browsers, the project frameworks and their browser binaries; devices, emulators or simulators for mobile.
+- Check client availability for the clients the project supports (`universal-qa-rules §9`), with versions: e.g. browser MCP tools, installed browsers, the project frameworks and their browser binaries. In Testing Mode a framework alone does not make UI checks Ready: they need the session's browser or device tool (`testing-modes §2`); devices, emulators or simulators for mobile.
 - Check automation tool availability: the project's test runner, and whether its dependencies are installed.
 - Validate API connectivity: one read-only endpoint (health or version, or one captured from the UI), with authentication; status and latency.
 - Report test data readiness from the qa-test-data-agent registry (provisioned / pending / missing per dataset the plan needs). The consistency checks themselves belong to qa-test-data-agent.

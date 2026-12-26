@@ -93,7 +93,7 @@ Applies the heuristics in qa-edge-case-discovery to the high-risk flows, derives
 - qa-drive-evidence (Drive upload and verification; the verified links handed to the named writer (step 6))
 - qa-issue-management (read-only duplicate check before any evidence (step 2))
 
-**Tools** are discovered (`qa-hero-orchestrator` §3): the session's browser tool or the project's automation (Appium or an emulator for mobile) to drive the flows; request interception, offline mode or a network toggle for interruptions; the project's API client to replay requests and read back data. A clock or time-zone override is optional. A scenario whose tool is missing is Blocked. No tool is claimed as run without its output.
+**Tools** are discovered (`qa-hero-orchestrator` §3): the session's browser tool (the project's automation only in Automation Execution Mode, `testing-modes §2`) (Appium or an emulator for mobile) to drive the flows; request interception, offline mode or a network toggle for interruptions; the project's API client to replay requests and read back data. A clock or time-zone override is optional. A scenario whose tool is missing is Blocked. No tool is claimed as run without its output.
 
 ## 8. Evidence and Validation
 - **Gates:**

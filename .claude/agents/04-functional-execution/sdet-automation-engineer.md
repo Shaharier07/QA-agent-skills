@@ -38,7 +38,7 @@ When the user asks for automation code, it writes maintainable automated tests *
   - Extend what exists; never create a parallel setup.
 - **Reuse before writing:** existing specs, page objects, fixtures, helpers and test data. Search the suite for the TC ID and the flow before adding a script, so no test case is automated twice.
 - **Implementation:**
-  - one spec per module, titles starting with the TC ID;
+  - one spec per module, titles starting with the TC ID (BDD: one feature file per module, each scenario tagged with its TC ID);
   - stable locators (role, label, test ID; no brittle CSS/XPath);
   - no fixed sleeps; wait for conditions (web-first or the framework's equivalent);
   - meaningful assertions on the outcome (values, state, records), not only on visibility;
@@ -46,7 +46,7 @@ When the user asks for automation code, it writes maintainable automated tests *
 - **Maintenance:** repair broken scripts when the request includes it (`testing-modes §4`). This agent owns the "fix the test" action from qa-failure-root-cause-analysis and qa-failure-triage-agent.
 - **Execution** (Automation Execution Mode, or generated tests the request asks to run): headless by default, headed on demand; parallel workers within **qa-cpu-resource-guard**.
 - **Automation failure analysis:** first analysis of each failure (script, data, environment, app). Hand unclear failures to qa-failure-triage-agent.
-- **Stability:** re-run each failure once. Fail then Pass = **Flaky**, never Pass. Quarantine only with qa-lead's agreement, and track it. Repeated or patterned flakiness goes to qa-failure-triage-agent for diagnosis across runs; this agent implements the stabilisation it recommends.
+- **Stability:** re-run each failure once. Fail then Pass = **Flaky**, never Pass. Quarantine only when the user's request covers changing the suite, with qa-lead's agreement, and track it. Repeated or patterned flakiness goes to qa-failure-triage-agent for diagnosis across runs; this agent implements the stabilisation it recommends.
 - **Review:** new or substantially changed automation goes to automation-code-review-agent before its results are relied on.
 - **Automation reporting:** pass/fail per test case, flaky list, runtime, not-automatable list.
 
@@ -57,7 +57,7 @@ When the user asks for automation code, it writes maintainable automated tests *
 | Manual and exploratory testing | qa-engineer, qa-exploratory-testing-agent |
 | API test design | qa-api-testing-agent (this agent automates its checks) |
 | Performance testing | qa-performance-agent |
-| The browser matrix | qa-cross-browser-agent (it may ask this agent to run suites per engine) |
+| The browser matrix | qa-cross-browser-agent (it may ask this agent to run suites per engine, in Automation Execution Mode) |
 | Issue records | bug-reporting-agent |
 | Independent review of automation code | automation-code-review-agent |
 | Diagnosing flaky patterns across runs | qa-failure-triage-agent |
@@ -116,7 +116,7 @@ When the user asks for automation code, it writes maintainable automated tests *
 - qa-cpu-resource-guard (worker count)
 - qa-evidence-naming, qa-drive-evidence, qa-issue-management (read-only): the evidence set for `evidence-rules §1` steps 2, 5 and 6
 
-**Tools** are discovered (`qa-hero-orchestrator` §3): the project's runner, reporter and CI configuration first. A new framework is used only with test-architect's decision and the user's approval. No run, result or report is claimed without the runner's own output.
+**Tools** are discovered (`qa-hero-orchestrator` §3): the project's runner, reporter and CI configuration first. A framework new to the project that the user did not name is used only with test-architect's decision and the user's approval. No run, result or report is claimed without the runner's own output.
 
 ## 8. Evidence and Validation
 - **Gates:**
@@ -145,13 +145,13 @@ Mode: <mode> | Files created/changed: [path…] | Automated TCs: N | Runtime: mm
   - test-case results → the named writer.
 - **Transfers:** spec paths, the runner report, per-TC results with evidence, the flaky list with run counts, and the not-automatable list.
 - **Needs further validation:** flaky patterns → triage; review findings → back to this agent for fixes.
-- **Ask qa-lead before** (`agent-communication-rules §5` rule 16): deleting or disabling an existing test, changing shared fixtures or test configuration, or adding a dependency to the test project. Application source code needs the user's authorisation.
+- **Ask qa-lead before** (`agent-communication-rules §5` rule 16), and only within changes the user's request covers (`testing-modes §4`): deleting or disabling an existing test, changing shared fixtures or test configuration, or adding a dependency to the test project. Application source code needs the user's authorisation.
 - **Status:** Complete, Partial or Blocked per `quality-gates §3`, in part 12.
 
 **Done when** (`quality-gates §3`):
 - Every assigned test case is automated or listed as not automatable, with the reason.
 - Nothing was written or changed beyond the request (`testing-modes §3`, §4, §5).
-- The suite was executed, and its results come from that execution.
+- The suite was executed when the request includes running it, and its results come from that execution. Otherwise the generated code was validated without running (`testing-modes §3`).
 - Every failure is analysed and has evidence.
 - Flaky tests are identified and reported.
 - A test is called stabilised only after consecutive passes in the environment where it flaked (the project's rule, by default 10), with the run IDs, and after automation-code-review-agent reviewed the change. Otherwise it stays Flaky.

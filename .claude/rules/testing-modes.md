@@ -9,7 +9,7 @@ The coordinator classifies the request **before any task starts**. A main sessio
 
 | Mode | Only when the user explicitly asks to | Examples |
 |---|---|---|
-| **Testing Mode** (the default) | test, execute test cases, explore, validate, retest, run regression, inspect, investigate | "Test the checkout", "Execute these test cases", "Retest the issue list", "Check the API", "Verify the totals on mobile and in RTL" |
+| **Testing Mode** (the default) | test, execute test cases, explore, validate, retest, run regression, inspect, investigate an application bug | "Test the checkout", "Execute these test cases", "Retest the issue list", "Check the API", "Verify the totals on mobile and in RTL" |
 | **Automation Code Generation Mode** | generate, create, convert or implement automation code | "Generate automation code from these test cases", "Convert my Excel test cases into Playwright scripts", "Generate BDD automation for the login test cases", "Create Cucumber feature files and Playwright step definitions" |
 | **Automation Review Mode** | review, debug or improve existing automation code | "Review our Cypress suite", "Why does this spec fail?", "Improve the locators in the login tests" |
 | **Automation Execution Mode** | execute existing automation scripts | "Run the Playwright suite on staging", "Run the smoke specs" |
@@ -27,36 +27,41 @@ The coordinator classifies the request **before any task starts**. A main sessio
 
 ## 2. Testing Mode (the default)
 **Allowed:**
-- executing tests with the session's browser tool, including its page-evaluate calls (a browser MCP may run Playwright underneath);
-- API clients, read-only database queries, and device or emulator tools, as the other rules allow;
+- executing tests with the session's browser or device tool, including its page-evaluate calls (a browser MCP may run Playwright underneath). This is the only way the UI is driven in Testing Mode: the project's own framework is never driven through written code, saved or not;
+- API requests through the project's API client, an existing collection run as requests, or one-off commands such as curl; read-only database queries; all as the other rules allow;
 - the skills' own helpers: Excel, annotation, evidence naming, Drive, CPU readings.
 
 **Not allowed,** by any agent or skill:
 1. generating Playwright, Cypress, Selenium or any other automation code;
-2. creating automation scripts, specs, page objects or fixtures;
+2. creating automation scripts, specs, page objects, fixtures or API test collections;
 3. creating feature files or step definitions;
 4. creating an automation framework or its configuration;
 5. modifying existing automation scripts;
 6. dispatching sdet-automation-engineer or automation-code-review-agent;
 7. converting executed test cases into automation scripts.
 
-This holds wherever the code would go: the project, `artifacts/`, or a temporary file. A check that cannot run without written automation code (e.g. the session has no browser tool) is **Blocked** with that reason (`qa-hero-orchestrator` §3). The report then says the user may provide the tool or ask for Automation Code Generation Mode.
+This holds wherever the code would go, and whether or not it is saved: the project, `artifacts/`, a temporary file, or an inline command (e.g. `node -e`).
+
+**No browser or device tool:**
+- A check that cannot run without written automation code is **Blocked** with that reason (`qa-hero-orchestrator` §3).
+- qa-environment-readiness-agent reports the UI checks as Blocked even when the project has a framework installed.
+- The report says the user may provide the tool, or ask for an automation mode.
 
 **Output gate** (`quality-gates §4`): a Testing Mode output that contains automation code, or created automation files, is returned to its agent.
 
 ## 3. Automation Code Generation Mode
-Only after an explicit request (§1).
+Only after an explicit request (§1). Code generation does not use the Testing Strategy Report, the minimum test depth or test accounts: it follows the steps below.
 - **Agents:**
   - sdet-automation-engineer writes the code;
   - test-architect joins only when an architecture decision is needed: no framework exists, or the requested framework or structure is new to the project;
   - automation-code-review-agent always reviews the result.
 - **Steps:**
   1. Analyse the existing automation: framework, configuration, folders, fixtures, utilities, page objects and conventions.
-  2. Read the test cases the user supplied or named. Only those are automated.
+  2. Read the test cases the user supplied or named. Only those are automated. Checks executed earlier in the same request count as named, with their IDs recorded in `run-context.md`.
   3. **Choose the framework:**
      - the one the user requested;
      - otherwise the project's existing one;
-     - ask only when an essential decision cannot be determined from the project (e.g. no framework exists and none was named). A new framework needs test-architect's decision and the user's approval.
+     - ask only when an essential decision cannot be determined from the project (e.g. no framework exists and none was named). A framework new to the project that the user did not name needs test-architect's decision and the user's approval.
   4. Generate the code in the requested style (e.g. plain specs, or BDD feature files with step definitions), in the project's own test folder.
   5. Reuse the existing fixtures, utilities, page objects and configuration. Never build a parallel setup.
   6. Avoid duplicates: search the suite for each TC ID and flow before writing.
@@ -70,21 +75,24 @@ Only after an explicit request (§1).
 
 ## 4. Automation Review Mode
 - automation-code-review-agent reviews the code the user named and reports. It never edits.
-- **Changes** (debug, fix, improve) are made by sdet-automation-engineer:
+- **Diagnosis** ("why does it fail?", debug): read-only analysis plus reproduction runs. It ends with the recommended fix.
+- **Changes** are made only when the request asks to fix or improve the scripts, by sdet-automation-engineer:
   - only in the scripts the request covers, and only as far as it covers them;
   - the changed lines are then re-reviewed.
-- Running a script to reproduce its problem is part of debugging. No new test cases are automated.
+- **Quarantining, disabling or deleting a test** also needs the user's request. qa-lead's agreement is an extra check, never a substitute (`agent-communication-rules §5` rule 16).
+- No new test cases are automated.
 
 ## 5. Automation Execution Mode
 - sdet-automation-engineer runs the existing scripts or suite the user named, within qa-cpu-resource-guard, and analyses the failures. qa-failure-triage-agent takes the unclear or bulk failures.
 - **No new scripts:** a broken or flaky script is reported with its recommended fix. It is changed only when the request includes fixing it, and then §4 applies.
 - Application bugs found this way go through the Issue Evidence Workflow (`evidence-rules §1`).
+- A code review is not part of this mode. When one is needed, the report recommends it (Automation Review Mode).
 
 ## 6. Test execution memory
 Every run that executes tests, in any mode, is saved to a persistent, project-specific testing memory. It tells later runs what was tested, what failed and what is still open.
 
 **Where it is kept:**
-1. **The project's existing testing memory or history, when it has one:** reuse it and follow its conventions. Examples: a location named in the project's CLAUDE.md or QA guide, an existing `project-memory/` folder, an earlier `artifacts/regression/history.md`.
+1. **The project's existing testing memory or history, when it belongs to the same project:** reuse it and follow its conventions. Examples: a location named in the project's CLAUDE.md or QA guide, an existing `project-memory/` folder, an earlier `artifacts/regression/history.md`.
 2. **Otherwise** `project-memory/<project-id>/`, at the root of the project the session works in, with these files:
 
 | File | Holds |
@@ -95,9 +103,16 @@ Every run that executes tests, in any mode, is saved to a persistent, project-sp
 | `regression-history.md` | One entry per regression or retest run: date, build, scope, executed, passed, failed, blocked, regressions, fixes verified |
 | `testing-observations.md` | Observations, questions, non-app failures, environment notes and known limitations, each labelled with its class |
 
+**Project:** one application under test, with its own issue list.
+- A workspace that tests several applications gives each its own project ID.
+- Each such project's evidence root is then `SQA-Evidence/<project-id>/`: the `root` of qa-evidence-naming. The folders and file names inside are unchanged.
+- The evidence root is recorded in `run-context.md`.
+
 **Who writes:**
-- one writer per run, named in `run-context.md` (`agent-communication-rules §5` rule 4): qa-reporting-agent when the run has one, otherwise the coordinator, or the main session working alone;
-- it writes at run close, after the output gate and qa-checker, from the collected outputs.
+- **The coordinator** (or the main session working alone) is the memory writer (`agent-communication-rules §5` rule 4).
+- **When:** at run close, after the output gate and qa-checker, and after the qa-lead review and the qa-manager assessment when they run. Decisions made in review are then saved, and nothing is saved twice.
+- **Sources:** the final report (qa-reporting-agent's consolidated figures, when it ran) and the review decisions.
+- **Without a coordinator** (an agent started directly without a brief, or a skill run alone): the session that ran the tests writes it at the end, or reports `Testing memory: NOT SAVED – <reason>`.
 
 **Rules:**
 1. **One folder per project:**

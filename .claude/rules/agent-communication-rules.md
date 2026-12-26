@@ -10,7 +10,7 @@ These rules cover how the agents in `.claude/agents/` are activated, work togeth
 - **A main session doing QA work acts as the coordinator.** It reads `.claude/agents/orchestration/qa-orchestration-coordinator.md` and follows it, starting with qa-hero-orchestrator. It does not auto-delegate to agents by their descriptions.
 - **Activation is task-driven.** An agent starts only when the Testing Strategy Report (qa-testing-methodology-strategist) and the coordinator's routing table need its speciality for this task. It never starts because its description matches words in a request, or simply because it exists. Agents that are not needed stay inactive. The mode comes first (`testing-modes §1`): sdet-automation-engineer and automation-code-review-agent are dispatched only in an automation mode the user explicitly asked for.
 - **Every activation is a task brief** (coordinator §5 step 6): task ID, mode, goal, scope, inputs, dependencies, output file.
-- **Without a brief:** an agent started directly by a user, with no brief, works only within its own scope. It writes its standard output and lists hand-offs instead of acting outside its scope.
+- **Without a brief:** an agent started directly by a user, with no brief, works only within its own scope. It writes its standard output and lists hand-offs instead of acting outside its scope. It saves its run to the testing memory itself, or reports it as not saved (`testing-modes §6`).
 - **Agents do not start agents.** Every agent except the coordinator has no Agent tool: `disallowedTools: Agent`, or a `tools:` list without it. Work for another agent is requested in *Hand-offs*, and the coordinator dispatches it. The one exception is qa-checker in system-validation mode, run as the main session.
 - **No recursive delegation:** agents are dispatched one level below the coordinator, never deeper.
 
@@ -76,7 +76,7 @@ The agents live in phase folders under `.claude/agents/`.
 4. **Shared files have one writer** (`qa-hero-orchestrator` §8):
    - `run-context.md` and the run board → the coordinator;
    - the issue workbook, the test-case workbook and the bug register → the named writer (default bug-reporting-agent);
-   - the testing memory → the run's memory writer (`testing-modes §6`).
+   - the testing memory → the coordinator, at run close (`testing-modes §6`).
    - Everyone else writes only their own report file and their own evidence files.
 5. **Test data:** use the datasets reserved for you in the qa-test-data-agent registry. Never change another agent's data.
 6. **Results path:** §6.
@@ -118,7 +118,7 @@ The agents live in phase folders under `.claude/agents/`.
 8. qa-reporting-agent.
 9. qa-lead review.
 10. qa-manager assessment.
-11. The run's memory writer: the testing memory (`testing-modes §6`), in every run that executed tests.
+11. The coordinator: the testing memory (`testing-modes §6`), in every run that executed tests.
 
 Small runs skip the steps they do not need; the coordinator decides which.
 

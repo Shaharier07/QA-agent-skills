@@ -418,8 +418,14 @@ if "Mode: <mode>" not in cbody:
 for row in re.findall(r"^\|.*\|$", cbody, re.M):
     if any(a in row for a in AUTO_AGENTS) and not re.search(r"[Mm]ode", row):
         P.append(f"coordinator: a row dispatches automation without naming its mode: {clip(row, 80)}")
+if "**Testing memory:** after the review" not in section(cbody, "Execution Workflow"):
+    P.append("coordinator: run close does not save the testing memory after the review")
 if "testing-modes §6" not in agents.get("qa-reporting-agent", ""):
-    P.append("qa-reporting-agent: not the testing-memory writer")
+    P.append("qa-reporting-agent: no run summary for the testing memory")
+for name, t in agents.items():
+    if any("Automation Execution Mode" not in t[m.end():m.end() + 140]
+           for m in re.finditer(r"or the project's (automation|own tools)", t)):
+        P.append(f"agent {name}: offers the project's automation without a mode (testing-modes §2)")
 if "testing-modes" not in next((l for l in skills.get("qa-testing-methodology-strategist", "").splitlines()
                                 if l.startswith("| | Manual vs automated")), ""):
     P.append("strategist: the manual-vs-automated row is not mode-gated")

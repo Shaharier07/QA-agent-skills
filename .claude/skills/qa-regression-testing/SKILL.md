@@ -77,7 +77,7 @@ Confirm that reported issues are really fixed, that previously passing functiona
 4. Execute the TCs (impacted, dependent, smoke).
 5. Classify each result; log side effects; duplicate-check every new finding.
 6. Evidence → Drive → issue list / Excel.
-7. Append the run to the regression history in the project's testing memory (`testing-modes §6`) and write the report.
+7. Write the report with its run summary for the regression history. Working alone, append the summary to the project's testing memory; in a team run, the coordinator saves it at run close (`testing-modes §6`).
 
 ## 6. Testing Checklist
 - [ ] Issue list read (all worksheets) before testing
@@ -91,7 +91,7 @@ Confirm that reported issues are really fixed, that previously passing functiona
 - [ ] Every selected TC actually re-executed (no carried-over statuses)
 - [ ] Each result classified against the baseline
 - [ ] Side effects logged
-- [ ] Regression history appended (testing memory)
+- [ ] Regression history appended (testing memory; the coordinator in a team run)
 
 ## 7. Expected Results
 All Fixed bugs verify as fixed, all previously passing TCs still pass, and there are no side effects. Every selected TC has a fresh result.
@@ -107,5 +107,5 @@ All Fixed bugs verify as fixed, all previously passing TCs still pass, and there
 **Outputs**:
 - Retesting summary: | Original Issue ID | Verdict | Evidence files | Reference links (Drive / local) | Regression result | Note |, then new issues found (ID, title, sheet) and duplicates skipped (finding → existing ID)
 - `artifacts/regression/regression-<YYYYMMDD>.md`: selection table (TC, reason) + results | TC ID | Previous | Bug | Now | Verdict | Bug ID | Screenshot |
-- The regression history in the project's testing memory (`testing-modes §6`; appended run summary: date, build, executed, passed, failed, regressions, fixes verified). In a team run only the run's memory writer appends it; agents put the summary in their own reports.
+- The regression history in the project's testing memory (`testing-modes §6`; appended run summary: date, build, executed, passed, failed, regressions, fixes verified). In a team run only the coordinator appends it, at run close; agents put the summary in their own reports.
 - Excel rows updated; evidence per **qa-screenshot-annotation**

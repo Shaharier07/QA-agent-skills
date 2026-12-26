@@ -50,9 +50,9 @@ Reads the automation code and its test cases, and checks each script against the
 - **Activate when**, only in an automation mode (`testing-modes §1`):
   - Automation Code Generation Mode: sdet-automation-engineer hands over the generated or changed code, which is always reviewed (`testing-modes §3`);
   - Automation Review Mode: the user asked for a review, or triage or qa-lead asks for one on a flaky, slow or hard-to-maintain suite within that request;
-  - automation results the user asked to run will gate a release, and the scripts were never reviewed.
 - **Do not activate when:**
   - Testing Mode (the default): no automation code is written or reviewed (`testing-modes §2`);
+  - Automation Execution Mode without a review request: a needed review is recommended in the report instead (`testing-modes §5`);
   - the failure classification of a run is needed (qa-failure-triage-agent);
   - no automation exists yet (test-architect, then sdet-automation-engineer);
   - the code is application code, not test code.

@@ -123,7 +123,7 @@ Proves who can see and do what, in the UI and directly at the URL and API level,
 
 There is no separate skill for the non-auth checklist above; this file defines it.
 
-**Tools** are discovered (`qa-hero-orchestrator` §3): the session's browser tool or the project's automation, one context per role, with devtools for storage, cookies and headers; the project's API client or curl for request replay, with tokens from real logins; an emulator or device for mobile clients, when present. Scanners, fuzzers and attack proxies are used only with written authorisation (§2). A missing tool makes its checks Blocked. No tool is claimed as run without its output.
+**Tools** are discovered (`qa-hero-orchestrator` §3): the session's browser tool (the project's automation only in Automation Execution Mode, `testing-modes §2`), one context per role, with devtools for storage, cookies and headers; the project's API client or curl for request replay, with tokens from real logins; an emulator or device for mobile clients, when present. Scanners, fuzzers and attack proxies are used only with written authorisation (§2). A missing tool makes its checks Blocked. No tool is claimed as run without its output.
 
 ## 8. Evidence and Validation
 - **Gates:**

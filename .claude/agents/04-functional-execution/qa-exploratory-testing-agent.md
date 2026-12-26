@@ -92,7 +92,7 @@ Maps what is really there (every page and action per role), then explores it wit
 - qa-evidence-naming (evidence filenames and folders (step 5))
 - qa-drive-evidence (Drive upload and verification; the verified links handed to the named writer (step 6))
 
-**Tools** are discovered (`qa-hero-orchestrator` §3): the session's browser tool or the project's automation, one session per role, with console and network capture; an emulator, simulator or device for mobile, when present; the project's API client for API charters. Route files and a sitemap are optional discovery sources. A role or area the tools cannot reach is Blocked. No tool is claimed as run without its output.
+**Tools** are discovered (`qa-hero-orchestrator` §3): the session's browser tool (the project's automation only in Automation Execution Mode, `testing-modes §2`), one session per role, with console and network capture; an emulator, simulator or device for mobile, when present; the project's API client for API charters. Route files and a sitemap are optional discovery sources. A role or area the tools cannot reach is Blocked. No tool is claimed as run without its output.
 
 ## 8. Evidence and Validation
 - **Gates:**

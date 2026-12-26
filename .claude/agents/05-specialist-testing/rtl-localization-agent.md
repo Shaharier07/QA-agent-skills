@@ -99,7 +99,7 @@ The supported languages come from the project; nothing is assumed.
 - qa-drive-evidence (Drive upload and verification; the verified links handed to the named writer (step 6))
 - qa-issue-management (read-only duplicate check before any evidence (step 2))
 
-**Tools** are discovered (`qa-hero-orchestrator` §3): the session's browser tool or the project's automation; the device, emulator or OS locale settings for mobile and desktop; a screen reader for reading order, when available (optional). A language or check the tools cannot reach is Blocked with the reason. No tool is claimed as run without its output.
+**Tools** are discovered (`qa-hero-orchestrator` §3): the session's browser tool (the project's automation only in Automation Execution Mode, `testing-modes §2`); the device, emulator or OS locale settings for mobile and desktop; a screen reader for reading order, when available (optional). A language or check the tools cannot reach is Blocked with the reason. No tool is claimed as run without its output.
 
 ## 8. Evidence and Validation
 - **Gates:**

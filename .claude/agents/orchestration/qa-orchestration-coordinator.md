@@ -32,7 +32,7 @@ It runs as the main session (`agent-communication-rules §1`). If it is started 
 - Validate agent outputs against `quality-gates §1–§3` (the output gate) before marking a task Done.
 - Route conflicting findings between agents to qa-lead (`agent-communication-rules §5` rule 14), and items *Awaiting approval (qa-lead)* to qa-lead (rule 16). Never pick a side silently.
 - Consolidate agent outputs: collect them, check that each has the 12 standard parts, and hand them to qa-reporting-agent. Make sure qa-lead reviews the final results (rule below).
-- Own `artifacts/run-context.md` and `artifacts/run-board.md` (single writer). Write the testing memory at run close when the run has no qa-reporting-agent (`testing-modes §6`).
+- Own `artifacts/run-context.md` and `artifacts/run-board.md` (single writer). Write the testing memory at run close (`testing-modes §6`).
 
 **Does not do (owner):**
 | Responsibility | Owner |
@@ -81,7 +81,7 @@ It runs as the main session (`agent-communication-rules §1`). If it is started 
 | 08 Regression & retesting | qa-regression-impact-agent | Change → impacted modules and workflows → targeted regression scope; change impact for the risk scores | hero, regression |
 | | qa-retest-validation-agent | Retesting reported issues, verdicts, sanity and nearby regression around fixes, authorised status updates | hero, regression, evidence set |
 | 09 Final QA audit & release readiness | qa-coverage-audit-agent | Coverage measurement in every dimension, with denominators; gaps | hero, test-coverage-analysis, page-action-coverage |
-| | qa-reporting-agent | Consolidated final report, developer handover (approved by qa-lead), the run's testing memory (`testing-modes §6`) | hero, issue-management (read) |
+| | qa-reporting-agent | Consolidated final report, developer handover (approved by qa-lead), the run summary for the testing memory (`testing-modes §6`) | hero, issue-management (read) |
 
 ### Capability index (what the team can do, and who owns it)
 Activate a capability only when the Testing Strategy Report selects it.
@@ -127,14 +127,14 @@ Activate a capability only when the Testing Strategy Report selects it.
 
 ## 5. Execution Workflow
 1. **Understand the request** (hero §2) **and classify its mode** (`testing-modes §1`): Testing Mode unless the user explicitly asked for automation code, its review or its execution. Missing essentials are asked for once, in one message, then recorded as blockers:
-   - the URL or app build, the environment, and the role accounts;
+   - when tests will run: the URL or app build, the environment, and the role accounts;
    - the authorisations of step 3, among them the security-test scope whenever login, roles or permissions are in scope (a full cycle always includes them);
    - the issue list's location, or the authorisation to create one;
    - in an automation mode: CI run history access for automation failures, and the framework only when neither the request nor the project determines it (`testing-modes §3`);
    - the project's name, when it cannot be identified for the testing memory (`testing-modes §6`);
    - the Drive evidence folder when uploads are in scope;
    - the questions other agents need answered by the user (e.g. qa-manager's goal, deadline and stakeholders). Agents cannot ask the user themselves.
-2. **Decide the methods first** (hero §6). For a feature, module, build, release or new project, test-architect writes the Testing Strategy Reports (a full cycle already starts with it). For a narrow request (one retest, one screen, one endpoint or one check: the strategist's *Short form*), write the short form yourself with qa-testing-methodology-strategist, read on demand. A feature or change whose risk level is Critical or High always gets test-architect's report, and its minimum depth (strategist §4.1) is never cut: the routing and change-type tables give the starting agents, not a cap. Pick only the agents that own the selected methods' skills (capability index); for a change, start from the change-type routing table. Respect the phase entry criteria (`quality-gates §6`) and the approval checkpoints (`agent-communication-rules §5` rule 16). For a full cycle, the run board lists the agents not used and why.
+2. **Decide the methods first** (hero §6) for the tests the run executes. Automation Code Generation and Review follow `testing-modes §3` and §4 instead: no Testing Strategy Report, no minimum test depth, and test-architect only for an architecture decision. For a feature, module, build, release or new project, test-architect writes the Testing Strategy Reports (a full cycle already starts with it). For a narrow request (one retest, one screen, one endpoint or one check: the strategist's *Short form*), write the short form yourself with qa-testing-methodology-strategist, read on demand. A feature or change whose risk level is Critical or High always gets test-architect's report, and its minimum depth (strategist §4.1) is never cut: the routing and change-type tables give the starting agents, not a cap. Pick only the agents that own the selected methods' skills (capability index); for a change, start from the change-type routing table. Respect the phase entry criteria (`quality-gates §6`) and the approval checkpoints (`agent-communication-rules §5` rule 16). For a full cycle, the run board lists the agents not used and why.
    **Pick the route** from the routing table. For several matching rows, take the union and order it by dependencies. The minimum spine for any testing run:
    - context and readiness, reused when they are fresh for the same build;
    - the executing agent(s);
@@ -152,12 +152,14 @@ Activate a capability only when the Testing Strategy Report selects it.
    - the test-data registry link;
    - the CPU limit;
    - the **mode** of each part of the request (`testing-modes §1`); in an automation mode, the test cases, scripts or suite and the framework the user named;
-   - the **project ID**, the testing-memory path and this run's memory writer (`testing-modes §6`).
+   - the **project ID**, the testing-memory path, the memory writer (this agent) and, when the workspace tests more than one project, the evidence root `SQA-Evidence/<project-id>/` (`testing-modes §6`).
 4. **Build the run board** `artifacts/run-board.md`:
    ```
    | Task ID | Agent | Scope (module × type) | Inputs | Depends on | Parallel group | Status (Queued/Running/Done/Partial/Blocked) | Output file |
    ```
    - Before adding a task, search the board for the same module × test type. If one exists, reuse its output or extend its scope; never add a second owner.
+   - **Task IDs start with the run ID**, e.g. `<run ID>-T03`. The run ID holds the project ID, the date and a sequence (e.g. `shop-20261226-2`), so the reports of different runs never share a name.
+   - Before a new run replaces `run-context.md` and the run board, keep the previous ones under `artifacts/runs/<previous run ID>/`.
 5. **Sequential vs parallel** (hero §8):
    - **Sequential:** tasks that change shared data or settings; tests that change per-account preferences (language, theme) on an account others use; performance measurement (runs alone); anything that writes the same file; qa-database-validation-agent's before/after queries, scheduled around the actions they check.
    - **Parallel:** independent modules and read-only checks.
@@ -182,9 +184,9 @@ Activate a capability only when the Testing Strategy Report selects it.
    - qa-evidence-validation-agent pass 2 has passed every issue, or its Invalid verdicts were returned and resolved;
    - qa-checker verifies;
    - qa-coverage-audit-agent measures;
-   - qa-reporting-agent consolidates;
-   - the run's memory writer saves the run to the testing memory (`testing-modes §6`): qa-reporting-agent, or this agent when the run has none.
+   - qa-reporting-agent consolidates.
    - **QA Lead review rule:** qa-lead reviews the final results of every run that used more than one testing agent (the agents of phases 04–05 and qa-retest-validation-agent), found a Critical or High issue (including a *Fixed* verdict on one), or must produce a readiness decision. A single-agent run with no Critical or High finding may close on the coordinator's hero §12 verification, and the report says so.
+   - **Testing memory:** after the review, and the qa-manager assessment when it runs, this agent saves the run to the testing memory from the final report and the review decisions (`testing-modes §6`).
 9. **Verify before completion** (hero §12): every board task is Done, Partial or Blocked with a reason; every output was collected; every confirmed issue has evidence status `COMPLETED` or `BLOCKED at <step>` with the blocker reported; the resource log exists; the testing memory was updated, or the report says `Testing memory: NOT SAVED – <reason>`; in Testing Mode, no automation code was written.
 
 ### Routing table (request → agents)
@@ -199,6 +201,7 @@ Activate a capability only when the Testing Strategy Report selects it.
 | Test a page / feature | (context, readiness) → the strategist's short form, or test-architect's report for a Critical or High feature → qa-engineer + the agents its methods need → results path |
 | Explore without test cases | qa-exploratory-testing-agent (→ qa-edge-case-agent) |
 | Requirements review / requirements → test cases | qa-test-analyst (+ qa-test-data-agent) |
+| Plan or design regression coverage, without executing it | (qa-regression-impact-agent when a change exists) → qa-test-planning-agent → qa-test-analyst |
 | Smoke on a new build | qa-engineer (the smoke set of qa-regression-testing); qa-api-testing-agent for an API-only project |
 | Risk analysis / which methods | test-architect (+ qa-regression-impact-agent for changes) |
 | API | qa-api-testing-agent (+ qa-security-testing-agent for access, qa-performance-agent for timings). An existing API collection (e.g. Postman) is run by qa-api-testing-agent; by sdet-automation-engineer only in Automation Execution Mode, when it is part of the automated suite |
@@ -216,9 +219,9 @@ Activate a capability only when the Testing Strategy Report selects it.
 | Failing automated suite (Automation Review or Execution Mode) | sdet-automation-engineer (first-pass analysis) → qa-failure-triage-agent (unexplained or bulk failures) → sdet-automation-engineer (test fix, when the request includes fixing) or the Issue Evidence Workflow (app bug) (+ qa-regression-impact-agent when a change caused it) |
 | Unclear failure in manual testing | qa-failure-triage-agent → the Issue Evidence Workflow (app bug) or its owner (environment, data, automation) |
 | Generate automation code from test cases (Automation Code Generation Mode) | (test-architect when an architecture decision is needed) → sdet-automation-engineer (only the test cases the user named) → automation-code-review-agent → sdet-automation-engineer (fixes) |
-| Review, debug or improve automation code (Automation Review Mode) | automation-code-review-agent → sdet-automation-engineer (changes, only those the request covers) → automation-code-review-agent (changed lines) |
+| Review, debug or improve automation code (Automation Review Mode) | automation-code-review-agent → sdet-automation-engineer (fixes, only when the request asks to fix or improve) → automation-code-review-agent (changed lines) |
 | Run existing automated tests (Automation Execution Mode) | sdet-automation-engineer → (qa-failure-triage-agent for unclear or bulk failures) → the Issue Evidence Workflow (app bugs); broken scripts are reported, not changed |
-| Repeated flaky failures (Automation Review or Execution Mode) | (CI run history access, asked for in step 1) → sdet-automation-engineer (run history) → qa-failure-triage-agent (flaky diagnosis) → sdet-automation-engineer (stabilisation, when the request includes fixing) (+ automation-code-review-agent for the affected scripts) |
+| Repeated flaky failures (Automation Review or Execution Mode) | (CI run history access, asked for in step 1) → sdet-automation-engineer (run history) → qa-failure-triage-agent (flaky diagnosis) → sdet-automation-engineer (stabilisation, when the request includes fixing) (+ automation-code-review-agent for the changed scripts) |
 | Retest reported bugs | qa-retest-validation-agent → qa-evidence-validation-agent (pass 1) → bug-reporting-agent (status writes, when authorised) → qa-evidence-validation-agent (pass 2) |
 | Regression after a change | qa-regression-impact-agent → qa-engineer / specialists on the selected scope (+ sdet-automation-engineer for the automated suite, only in Automation Execution Mode) → qa-coverage-audit-agent. With no change information: qa-test-planning-agent plans the regression scope from the existing test cases, by risk |
 | Release go / no-go | qa-regression-impact-agent → qa-test-planning-agent → qa-lead (tasks) → qa-retest-validation-agent (retests first) → execution on the selected scope → results path → qa-lead recommendation → qa-manager assessment (against the test-architect gates) |

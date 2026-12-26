@@ -30,7 +30,7 @@ Applies hero §11 (consolidation) and §13 (the 14-part final report) to the out
 - **Defect summaries:** by severity, module and category, separated into confirmed bugs, observations, questions and non-app failures.
 - **Report the coverage gaps** from the coverage audit (n / d).
 - **Evidence references:** per issue, the files, the Reference links (Drive URL, else local file link) and the evidence status (`COMPLETED` / `BLOCKED at <step>`).
-- **Testing memory** (the run's memory writer, `testing-modes §6`): update the project's testing memory from the collected outputs: the test-execution history per TC, the known issues, the regression history (date, build, executed, passed, failed, regressions, fixes verified) and the observations. Only verified results and no secrets. When it cannot be saved, the report says `Testing memory: NOT SAVED – <reason>`.
+- **Run summary for the testing memory:** a section of the final report with what the coordinator saves at run close (`testing-modes §6`): results per TC, the issues with their evidence links, the regression summary (date, build, executed, passed, failed, regressions, fixes verified) and the observations. Verified results only, no secrets.
 - **Developer-friendly reports:** per bug, the ID, title, environment and build, steps, expected vs actual, evidence link.
 - **Discrepancies:** where an agent's summary disagrees with the primary data, report it.
 
@@ -63,7 +63,7 @@ All run outputs listed in §2, `artifacts/run-context.md` and `artifacts/run-boa
    - part 14 is the manager's assessment, or the lead's recommendation when the manager did not run, labelled as such;
    - if neither exists, write "not assessed".
 4. Write the developer handover (confirmed bugs only, ordered by severity, each with its Reference links). qa-lead approves it before it is sent.
-5. Update the testing memory (`testing-modes §6`): records updated in place, history appended, nothing duplicated.
+5. Add the run summary for the testing memory to the final report (`testing-modes §6`). The coordinator saves it after the review.
 6. Hand the report and the handover to qa-lead for review (*Hand-offs*).
 
 ## 6. Testing and Analysis Rules

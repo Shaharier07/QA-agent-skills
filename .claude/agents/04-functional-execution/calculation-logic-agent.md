@@ -94,7 +94,7 @@ Builds an independent oracle (the expected-value calculation) for every computed
 - qa-drive-evidence (Drive upload and verification; the verified links handed to the named writer (step 6))
 - qa-issue-management (read-only duplicate check before any evidence (step 2))
 
-**Tools** are discovered (`qa-hero-orchestrator` §3): a script runtime (e.g. Python or Node) or a spreadsheet for the oracle; the session's browser tool or the project's automation (an emulator or device for mobile) to read displayed values; network recording or the project's API client for API values; a viewer for exports (CSV, PDF) when exports are in scope. A layer with no tool is Blocked. No expected value is reported without its arithmetic, and no tool is claimed as run without its output.
+**Tools** are discovered (`qa-hero-orchestrator` §3): a script runtime (e.g. Python or Node) or a spreadsheet for the oracle; the session's browser tool (the project's automation only in Automation Execution Mode, `testing-modes §2`) (an emulator or device for mobile) to read displayed values; network recording or the project's API client for API values; a viewer for exports (CSV, PDF) when exports are in scope. A layer with no tool is Blocked. No expected value is reported without its arithmetic, and no tool is claimed as run without its output.
 
 ## 8. Evidence and Validation
 - **Gates:**

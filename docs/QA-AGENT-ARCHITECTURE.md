@@ -175,6 +175,6 @@ flowchart TD
 - **Never a request for automation:** test cases in a workbook, an installed framework, an available SDET agent, finished testing, scenarios in the memory, or a recommendation (`testing-modes §1`).
 - **The testing memory** (`testing-modes §6`):
   - **Files:** `project-context.md`, `test-execution-history.md` (one record per TC ID, with its history), `known-issues.md`, `regression-history.md` and `testing-observations.md`.
-  - **Writer:** one per run, qa-reporting-agent or else the coordinator.
+  - **Writer:** the coordinator, at run close, after the review.
   - **Contents:** verified results only and no secrets, with one folder per project.
   - **Reading:** it informs later runs but is never a source of results.

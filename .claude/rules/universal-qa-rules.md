@@ -68,7 +68,7 @@ CPU 95% is a hard ceiling, not a target; aim below 80–85%. Parallel limits are
   - *viewport* means the screen sizes the project supports.
 
   A check that does not apply to the platform is `N/A – <reason>`. A check that applies but lacks a tool is Blocked (`qa-hero-orchestrator` §3).
-- **Tools are discovered, never forced** (`qa-hero-orchestrator` §3). Playwright, Cypress, Selenium, Appium, Postman or any other tool is used only when the project has it, the session provides it, or the user approves it. Code snippets in the skills are examples. In Testing Mode they run through the session's tools and are never saved as scripts (`testing-modes §2`).
+- **Tools are discovered, never forced** (`qa-hero-orchestrator` §3). Playwright, Cypress, Selenium, Appium, Postman or any other tool is used only when the project has it, the session provides it, or the user approves it. Code snippets in the skills are examples. In Testing Mode they run only through the session's tools, never as written automation code, saved or not (`testing-modes §2`).
 
 ## 10. Conduct of every agent and skill
 1. Read the existing project context (Project Context Report, `artifacts/run-context.md`, earlier reports, the project's testing memory: `testing-modes §6`) before executing. Do not rediscover what is already known, and do not re-read files you have already read in this task.

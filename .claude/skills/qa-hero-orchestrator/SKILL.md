@@ -36,7 +36,7 @@ These skills are not tied to any project, framework or tool. Before choosing an 
   - Playwright, Cypress, Selenium/WebdriverIO or Puppeteer in the project (`package.json`, `requirements*.txt`, `pom.xml`, config files);
   - installed browsers.
 - **Mobile:** Appium, an emulator or simulator, or a device cloud, only if present. **API:** the HTTP tools available (curl, the project's API client, an OpenAPI/Postman collection). **Other:** Python/Node for scripts, Excel libraries, accessibility, performance or visual-diff tools, a Drive connector.
-- Prefer the project's own tools and conventions. Otherwise use what the session provides. The code snippets in these skills (e.g. Playwright) are **examples**, not requirements. In Testing Mode they run through the session's tools and are never saved as scripts (`testing-modes §2`).
+- Prefer the project's own tools and conventions. Otherwise use what the session provides. The code snippets in these skills (e.g. Playwright) are **examples**, not requirements. In Testing Mode the UI is driven only by the session's browser or device tool, and the snippets run only through it (e.g. its page-evaluate call). The project's own framework runs only in Automation Execution Mode, and no automation code is written, saved or not (`testing-modes §2`).
 - If a needed capability is missing, the affected checks are **Blocked** with the reason. Never pretend to have run them.
 
 ## 4. Skill management

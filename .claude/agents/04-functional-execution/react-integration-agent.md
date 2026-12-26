@@ -104,7 +104,7 @@ Runs parallel isolated sessions (one per role), makes controlled changes, and ob
 - qa-drive-evidence (Drive upload and verification; the verified links handed to the named writer (step 6))
 - qa-issue-management (read-only duplicate check before any evidence (step 2))
 
-**Tools** are discovered (`qa-hero-orchestrator` §3): the session's browser tool or the project's automation, with isolated contexts per role and network capture; an emulator, simulator or device for mobile clients, when present; the project's API client to read the same records. Framework devtools and store snapshots are optional state probes. A role, client or probe the tools cannot reach is Blocked, never simulated by editing tokens or storage. No tool is claimed as run without its output.
+**Tools** are discovered (`qa-hero-orchestrator` §3): the session's browser tool (the project's automation only in Automation Execution Mode, `testing-modes §2`), with isolated contexts per role and network capture; an emulator, simulator or device for mobile clients, when present; the project's API client to read the same records. Framework devtools and store snapshots are optional state probes. A role, client or probe the tools cannot reach is Blocked, never simulated by editing tokens or storage. No tool is claimed as run without its output.
 
 ## 8. Evidence and Validation
 - **Gates:**
