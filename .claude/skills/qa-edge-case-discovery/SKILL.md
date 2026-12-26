@@ -5,7 +5,7 @@ description: Use when looking for unusual or overlooked scenarios that existing 
 
 # Skill: Edge-Case Discovery
 
-> **Start with `qa-hero-orchestrator`.** It selects this skill, plans the run and owns the *Global rules* (no Pass without execution, no silent skip, evidence and duplicate checks for every issue, no production writes without authorisation, CPU limit). If you came here directly, read those rules first.
+> **Start with `qa-hero-orchestrator`.** It selects this skill and plans the run. The shared rules in `.claude/rules/` apply (no Pass without execution, no silent skip, evidence and duplicate checks for every issue, no production writes without authorisation, CPU limit, no claim without evidence). If they are not in your context, read them first.
 
 ## 1. Purpose and scope
 Derives scenarios from the application's **actual business rules** that the existing test cases do not cover, executes them, and reports the results.
@@ -41,7 +41,7 @@ Derives scenarios from the application's **actual business rules** that the exis
 3. **Filter for relevance.** Every scenario must cite the rule or risk it targets. Drop scenarios with no rule behind them. Drop scenarios already covered by an existing test case or issue (record them as "skipped – existing").
 4. **Prioritise** by risk: money, data loss, permissions and legal impact first.
 5. **Execute** each scenario and verify the outcome by its effect, not just the message: the number of records created, the totals, the final state, and what other roles see.
-6. **Report** each failure through the Issue Evidence Workflow (hero §7.7). Propose genuinely new scenarios as new test cases, but add them to the test-case workbook only if the user asks.
+6. **Report** each failure through the Issue Evidence Workflow (evidence-rules §1). Propose genuinely new scenarios as new test cases, but add them to the test-case workbook only if the user asks.
 
 ## 5. Validation rules
 - The expected result comes from a stated rule. If no rule defines it, the result is a **Question** for the user, not a Fail.

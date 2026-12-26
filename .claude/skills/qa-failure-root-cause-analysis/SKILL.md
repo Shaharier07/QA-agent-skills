@@ -5,7 +5,7 @@ description: Use when a test, check or application behaviour failed and the caus
 
 # Skill: Failure Root-Cause Analysis
 
-> **Start with `qa-hero-orchestrator`.** It selects this skill, plans the run and owns the *Global rules* (no Pass without execution, no silent skip, evidence and duplicate checks for every issue, no production writes without authorisation, CPU limit). If you came here directly, read those rules first.
+> **Start with `qa-hero-orchestrator`.** It selects this skill and plans the run. The shared rules in `.claude/rules/` apply (no Pass without execution, no silent skip, evidence and duplicate checks for every issue, no production writes without authorisation, CPU limit, no claim without evidence). If they are not in your context, read them first.
 
 ## 1. Purpose and scope
 Determines **why** something failed, so only real application bugs are reported as bugs, and every other failure goes to the right owner.
@@ -40,6 +40,8 @@ Determines **why** something failed, so only real application bugs are reported 
    | 9 | Is it reproducible, contrary to the requirement, and explained by none of the above? | **Actual application bug** |
 
    An application 5xx error with an application error body is category 9 (server-side bug), not 5.
+   - **Category 9 needs positive evidence**, such as the wrong value, the failing request or the application error. Ruling out 1–8 is not enough on its own.
+   - **Unknown – insufficient evidence:** use this when the failure cannot be reproduced, or when the evidence does not support any category, including 9. It is an outcome, not a tenth category, and never a bug. Record what was tried and which evidence or access would decide it, then hand it back: a re-run with a run count, logs, or access.
 4. **Find the cause.** Narrow it down: the first failing request, the first console error, the first wrong value. If source code is available, point to the likely code location.
 5. **Confidence:**
    - **Confirmed** means it was reproduced and the causal evidence links cause to effect, e.g. the request returns the wrong value and the UI shows it.
@@ -47,7 +49,7 @@ Determines **why** something failed, so only real application bugs are reported 
 6. **Next action:** fix the test (owner: whoever maintains the automation, sdet-automation-engineer when agents are used), report the bug (qa-issue-management), fix or report the environment, refresh the data, retry with a run count, or escalate to the owner of the third party.
 
 ## 5. Validation rules
-- Never classify something as a confirmed application bug without a reproduction and evidence.
+- Never classify something as a confirmed application bug without a reproduction and evidence (`quality-gates §1`). Failing tests are not application bugs by default.
 - Keep observed facts, inferences and guesses visibly separate.
 - One failure gets one primary category. Contributing factors are listed separately.
 - A flaky failure is not dismissed. It is reported as Intermittent, with its rate and conditions.

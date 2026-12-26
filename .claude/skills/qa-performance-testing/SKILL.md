@@ -5,7 +5,7 @@ description: Use when pages or actions are slow, before a release, or when perfo
 
 # Skill: Performance Testing
 
-> **Start with `qa-hero-orchestrator`.** It selects this skill, plans the run and owns the *Global rules* (no Pass without execution, no silent skip, evidence and duplicate checks for every issue, no production writes without authorisation, CPU limit). If you came here directly, read those rules first.
+> **Start with `qa-hero-orchestrator`.** It selects this skill and plans the run. The shared rules in `.claude/rules/` apply (no Pass without execution, no silent skip, evidence and duplicate checks for every issue, no production writes without authorisation, CPU limit, no claim without evidence). If they are not in your context, read them first.
 
 ## 1. Purpose and scope
 Measures how fast the application responds for real users, and finds the bottlenecks behind slowness.

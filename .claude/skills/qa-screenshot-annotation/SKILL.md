@@ -5,7 +5,7 @@ description: Use whenever any agent or skill finds a new confirmed bug, failure 
 
 # Skill: Screenshot & Annotation (Bug Evidence)
 
-> **Start with `qa-hero-orchestrator`.** It selects this skill, plans the run and owns the *Global rules* (no Pass without execution, no silent skip, evidence and duplicate checks for every issue, no production writes without authorisation, CPU limit). If you came here directly, read those rules first. This skill is step 4 of the *Issue Evidence Workflow* (hero §7.7).
+> **Start with `qa-hero-orchestrator`.** It selects this skill and plans the run. The shared rules in `.claude/rules/` apply (no Pass without execution, no silent skip, evidence and duplicate checks for every issue, no production writes without authorisation, CPU limit, no claim without evidence). If they are not in your context, read them first. This skill is step 4 of the *Issue Evidence Workflow* (evidence-rules §1).
 
 ## 1. Skill Name
 `qa-screenshot-annotation` — Screenshot & Annotation / Bug Evidence
@@ -26,13 +26,13 @@ A developer understands the defect from the annotated image alone, and can trace
 - Never report **Pass** without actually executing the check in this run; statuses are never copied from earlier runs or assumed.
 - Never skip a test silently: anything not executed is **Not Executed** or **Blocked** with a written reason.
 - Every **Fail** states the actual result (observed values) next to the expected result.
-- Every confirmed issue goes through the *Issue Evidence Workflow* (hero §7.7) **automatically**, whichever agent or skill found it. Evidence is never skipped because it is not the finder's speciality, and never waits for the user to ask.
+- Every confirmed issue goes through the *Issue Evidence Workflow* (evidence-rules §1) **automatically**, whichever agent or skill found it. Evidence is never skipped because it is not the finder's speciality, and never waits for the user to ask.
 - Excel: preserve all existing information. Update only Actual Result, Execution Status, Bug ID and the Reference column of the rows you executed. A Reference cell holds **only direct links** (qa-drive-evidence).
 - Do not create, modify or delete production data without explicit written authorisation; without it, write-dependent cases are **Blocked** (reason: no write authorisation).
 - Allowed statuses: Pass / Fail / Blocked / Not Executed.
 
 **When:**
-- Every newly confirmed, reportable issue, after it was validated and checked for duplicates (hero §7.7 steps 1–2). A duplicate of a known issue gets **no new screenshots**.
+- Every newly confirmed, reportable issue, after it was validated and checked for duplicates (evidence-rules §1 steps 1–2). A duplicate of a known issue gets **no new screenshots**.
 - Every retest (`Retest` / `RetestAnnotated`).
 - An unconfirmed observation gets no bug evidence.
 
@@ -252,7 +252,7 @@ def write_refs(xlsx, tc_id, status, actual, bug_id="", files=(), verified_drive=
 7. Verify all files: they exist, are PNG and are visually correct.
 8. Upload the annotated and combined files and verify them (qa-drive-evidence), giving the verified Drive URLs.
 9. The named writer records the issue (qa-issue-management) and the test-case row (`write_refs`), with the Reference links, and verifies after saving.
-10. Return the issue with its files, links and evidence status (hero §7.7 step 10).
+10. Return the issue with its files, links and evidence status (evidence-rules §1 step 10).
 
 ## 6. Testing Checklist
 - [ ] Original (`_Actual_NN`) captured at the relevant viewport, with context; never edited

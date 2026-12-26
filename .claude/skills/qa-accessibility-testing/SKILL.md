@@ -5,7 +5,7 @@ description: Use when checking whether an application is usable by people with d
 
 # Skill: Accessibility Testing
 
-> **Start with `qa-hero-orchestrator`.** It selects this skill, plans the run and owns the *Global rules* (no Pass without execution, no silent skip, evidence and duplicate checks for every issue, no production writes without authorisation, CPU limit). If you came here directly, read those rules first.
+> **Start with `qa-hero-orchestrator`.** It selects this skill and plans the run. The shared rules in `.claude/rules/` apply (no Pass without execution, no silent skip, evidence and duplicate checks for every issue, no production writes without authorisation, CPU limit, no claim without evidence). If they are not in your context, read them first.
 
 ## 1. Purpose and scope
 Evaluates accessibility against WCAG. The default target is **WCAG 2.2 level AA**; use the project's own target (e.g. 2.1 AA, AAA, EN 301 549) when one is given.
@@ -65,7 +65,7 @@ Issue types: `KeyboardTrap`, `NotKeyboardOperable`, `NoFocusIndicator`, `Missing
 ## 8. Limitations and safety
 - Read-only by default. Submit forms only where writes are authorised.
 - Do not inject third-party scripts (such as a CDN copy of axe-core) into production pages without authorisation. Prefer locally installed tools.
-- Mark checks you could not perform (e.g. no screen reader available) as **Not Executed**, with the reason.
+- Mark checks you could not perform for lack of a tool (e.g. no screen reader available) as **Blocked**, with the reason (`universal-qa-rules §9`). A check that does not apply to the platform is `N/A – <reason>`.
 
 ## 9. Example
 Checkout page, WCAG 2.2 AA:

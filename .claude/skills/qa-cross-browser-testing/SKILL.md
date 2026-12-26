@@ -5,7 +5,7 @@ description: Use when an application must work across the browsers it supports -
 
 # Skill: Cross-Browser Testing
 
-> **Start with `qa-hero-orchestrator`.** It selects this skill, plans the run and owns the *Global rules* (no Pass without execution, no silent skip, evidence and duplicate checks for every issue, no production writes without authorisation, CPU limit). If you came here directly, read those rules first.
+> **Start with `qa-hero-orchestrator`.** It selects this skill and plans the run. The shared rules in `.claude/rules/` apply (no Pass without execution, no silent skip, evidence and duplicate checks for every issue, no production writes without authorisation, CPU limit, no claim without evidence). If they are not in your context, read them first.
 
 ## 1. Purpose and scope
 Validates that critical functionality and layout behave the same in every **supported** browser, and identifies browser-specific failures.
@@ -33,7 +33,7 @@ Validates that critical functionality and layout behave the same in every **supp
    - **Storage and session:** cookies (SameSite, third-party), localStorage, behaviour after browser restart.
    - **Responsive:** the two chosen viewports only.
 4. **Compare with the reference.** Every difference gets a side-by-side screenshot (combined image) and is reproduced a second time before it is reported.
-5. **Isolate:** does it fail in one browser, in one engine family (WebKit / Gecko / Blink), or everywhere? A failure everywhere is not a browser issue; send it through the normal Issue Evidence Workflow (hero §7.7).
+5. **Isolate:** does it fail in one browser, in one engine family (WebKit / Gecko / Blink), or everywhere? A failure everywhere is not a browser issue; send it through the normal Issue Evidence Workflow (evidence-rules §1).
 
 ## 5. Validation rules
 - A browser-specific bug fails in some browsers and passes in the reference, under the same data and steps.
@@ -52,7 +52,7 @@ Cells hold Pass / Fail / Blocked / Not Executed. Then the environment list (real
 Issue types: `Rendering`, `Layout`, `Navigation`, `FormControl`, `JsError`, `UnsupportedApi`, `FileHandling`, `Storage`.
 
 ## 8. Limitations and safety
-- Coverage is limited to the infrastructure that actually exists. List every supported browser you could not test as Not Executed, with the reason.
+- Coverage is limited to the infrastructure that actually exists. List every supported browser you could not test as Blocked, with the reason, e.g. not available on this machine (`universal-qa-rules §9`).
 - Use one browser engine at a time when CPU is high (qa-cpu-resource-guard).
 - Writes only on authorised environments, with self-created data.
 

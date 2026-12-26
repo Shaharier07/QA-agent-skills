@@ -5,7 +5,7 @@ description: Use when retesting existing bugs from an issue list ("bug fixed, pl
 
 # Skill: Retesting & Regression Testing
 
-> **Start with `qa-hero-orchestrator`.** It selects this skill, plans the run and owns the *Global rules* (no Pass without execution, no silent skip, evidence and duplicate checks for every issue, no production writes without authorisation, CPU limit). If you came here directly, read those rules first.
+> **Start with `qa-hero-orchestrator`.** It selects this skill and plans the run. The shared rules in `.claude/rules/` apply (no Pass without execution, no silent skip, evidence and duplicate checks for every issue, no production writes without authorisation, CPU limit, no claim without evidence). If they are not in your context, read them first.
 
 ## 1. Skill Name
 `qa-regression-testing` — Retesting & Regression Testing
@@ -21,7 +21,7 @@ Confirm that reported issues are really fixed, that previously passing functiona
 - Never report **Pass** without actually executing the check in this run; statuses are never copied from earlier runs or assumed.
 - Never skip a test silently: anything not executed is **Not Executed** or **Blocked** with a written reason.
 - Every **Fail** states the actual result (observed values) next to the expected result.
-- Every confirmed issue goes through the *Issue Evidence Workflow* (hero §7.7) **automatically**: duplicate check in **qa-issue-management** (a duplicate gets no new screenshots), then original + annotated (+ combined when one image is not enough) screenshots via **qa-screenshot-annotation**, named per **qa-evidence-naming**, uploaded and linked via **qa-drive-evidence**. If those skills are unavailable, save the untouched screenshot as `SQA-Evidence/Issues/<IssueID>/<IssueID>_<Module>_<Feature>_Actual_NN.png` and an annotated copy (red rectangle, arrow, short description, page/component) beside it as `..._Annotated_NN.png` (next free `NN`, never overwrite). The Reference cell gets only direct links (the verified Drive URL, else the annotated file's `file:///` link), never filenames or text. Global rules and skill routing: **qa-hero-orchestrator**.
+- Every confirmed issue goes through the *Issue Evidence Workflow* (evidence-rules §1) **automatically**: duplicate check in **qa-issue-management** (a duplicate gets no new screenshots), then original + annotated (+ combined when one image is not enough) screenshots via **qa-screenshot-annotation**, named per **qa-evidence-naming**, uploaded and linked via **qa-drive-evidence**. If those skills are unavailable, save the untouched screenshot as `SQA-Evidence/Issues/<IssueID>/<IssueID>_<Module>_<Feature>_Actual_NN.png` and an annotated copy (red rectangle, arrow, short description, page/component) beside it as `..._Annotated_NN.png` (next free `NN`, never overwrite). The Reference cell gets only direct links (the verified Drive URL, else the annotated file's `file:///` link), never filenames or text. Global rules and skill routing: **qa-hero-orchestrator**.
 - Excel: preserve all existing information; update only Actual Result, Execution Status, Bug ID and Screenshot Reference (direct links only, qa-drive-evidence) of the rows you executed.
 - Do not create, modify or delete production data without explicit written authorisation; without it, write-dependent cases are **Blocked** (reason: no write authorisation).
 - Allowed statuses: Pass / Fail / Blocked / Not Executed.
@@ -38,7 +38,7 @@ Confirm that reported issues are really fixed, that previously passing functiona
      | Partially Fixed | Some of the defect is gone, some remains (say which) | status → reopen/open value; note what remains |
      | Cannot Verify | Steps cannot be executed (data, access, environment) | status unchanged; note the reason |
 
-     Write these updates only when the user has authorised issue-list updates (hero §7.5); otherwise report the verdicts only.
+     Write these updates only when the user has authorised issue-list updates (universal-qa-rules §5); otherwise report the verdicts only.
 
   4. Evidence: Still Reproducible and Partially Fixed get `Retest` + `RetestAnnotated` screenshots (per **qa-evidence-naming**, in `SQA-Evidence/Retesting/<IssueID>/`); Fixed gets a `Retest` screenshot when it helps prove the fix. Old evidence is never replaced.
   5. Upload the retest evidence (qa-drive-evidence), then update the existing record with `update_issue` (status + dated note with verdict and build + the `RetestAnnotated` files, whose verified Drive URLs or local links are appended to the Reference cell). Never create a new issue or a new ID for an existing issue; never rewrite its history.

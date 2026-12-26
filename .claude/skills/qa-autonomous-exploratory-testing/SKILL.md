@@ -5,7 +5,7 @@ description: Use when an application should be explored without (or beyond) pred
 
 # Skill: Autonomous Exploratory Testing
 
-> **Start with `qa-hero-orchestrator`.** It selects this skill, plans the run and owns the *Global rules* (no Pass without execution, no silent skip, evidence and duplicate checks for every issue, no production writes without authorisation, CPU limit). If you came here directly, read those rules first.
+> **Start with `qa-hero-orchestrator`.** It selects this skill and plans the run. The shared rules in `.claude/rules/` apply (no Pass without execution, no silent skip, evidence and duplicate checks for every issue, no production writes without authorisation, CPU limit, no claim without evidence). If they are not in your context, read them first.
 
 ## 1. Purpose and scope
 Explores the application like a thoughtful real user and a sceptical tester, to find what scripted and systematic testing misses.
@@ -45,7 +45,7 @@ Explores the application like a thoughtful real user and a sceptical tester, to 
 6. **Triage each suspected bug:**
    1. Reproduce it twice. If the cause is unclear, use qa-failure-root-cause-analysis.
    2. Check for duplicates with qa-issue-management.
-   3. Capture evidence and report it through the hero's Issue Evidence Workflow (§7.7).
+   3. Capture evidence and report it through the hero's Issue Evidence Workflow (evidence-rules §1).
 
    Observations and questions stay separate from bugs.
 7. **Debrief.** State what was covered, what was not, and the new charters you recommend.

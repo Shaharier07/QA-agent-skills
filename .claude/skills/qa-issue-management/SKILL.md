@@ -5,7 +5,7 @@ description: Use when reading or updating a project's issue list (Excel workbook
 
 # Skill: Issue Management (Issue List)
 
-> **Start with `qa-hero-orchestrator`.** It selects this skill, plans the run and owns the *Global rules* (no Pass without execution, no silent skip, evidence and duplicate checks for every issue, no production writes without authorisation, CPU limit). If you came here directly, read those rules first. This skill is steps 2 and 8 of the *Issue Evidence Workflow* (hero §7.7).
+> **Start with `qa-hero-orchestrator`.** It selects this skill and plans the run. The shared rules in `.claude/rules/` apply (no Pass without execution, no silent skip, evidence and duplicate checks for every issue, no production writes without authorisation, CPU limit, no claim without evidence). If they are not in your context, read them first. This skill is steps 2 and 8 of the *Issue Evidence Workflow* (evidence-rules §1).
 
 ## 1. Role
 Senior QA issue management. It owns the **issue list**:

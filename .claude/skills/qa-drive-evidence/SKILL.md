@@ -5,7 +5,7 @@ description: Use when issue screenshots (annotated or combined) must be uploaded
 
 # Skill: Google Drive Evidence and Reference Links
 
-> **Start with `qa-hero-orchestrator`.** It selects this skill, plans the run and owns the *Global rules* (no Pass without execution, no silent skip, evidence and duplicate checks for every issue, no production writes without authorisation, CPU limit). If you came here directly, read those rules first. This skill is step 6–7 of the *Issue Evidence Workflow* (hero §7.7).
+> **Start with `qa-hero-orchestrator`.** It selects this skill and plans the run. The shared rules in `.claude/rules/` apply (no Pass without execution, no silent skip, evidence and duplicate checks for every issue, no production writes without authorisation, CPU limit, no claim without evidence). If they are not in your context, read them first. This skill is step 6–7 of the *Issue Evidence Workflow* (evidence-rules §1).
 
 ## 1. Role
 Evidence storage and reference management:

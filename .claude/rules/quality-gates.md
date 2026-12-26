@@ -1,0 +1,54 @@
+# Quality gates
+
+No agent, skill or session may call a bug **confirmed**, a check **passed**, a task **complete** or a release **ready** without the evidence below.
+
+A claim that fails its gate is reported with the weaker status the gate names. It is never rounded up. These gates apply to every QA skill and agent in this project. Other files cite them as `quality-gates §<n>`.
+
+## 1. Confirmed bug
+A finding is a **Confirmed bug** only when all of these hold:
+1. **Reproduced** in this run, on the recorded build and environment, with the steps recorded. Intermittent findings record the attempt count, and a finding seen only once stays an Observation.
+2. **Expected result** from a stated source: a requirement, a business rule, the specification, or consistent behaviour elsewhere in the application. With no source, the finding is a **Question**.
+3. **Cause classified as the application.** When the cause is unclear, qa-failure-root-cause-analysis decides it. Environment, data, automation, network, configuration and third-party causes are **Non-app failures**.
+4. **Duplicate check done.** A known issue is reported as `finding → existing ID` (`universal-qa-rules §5`).
+5. **Evidence on disk** for the actual result, with its evidence status (`evidence-rules §1`, §4).
+
+A finding that fails any of these is an **Observation** that names what it still needs (e.g. "Observation – unverified: needs a second reproduction"), a **Question**, or a **Non-app failure**. It is never a confirmed bug.
+
+## 2. Test result
+- **Pass:** the check was executed in this run, and the observed actual result is recorded next to the expected result (a ledger row, report row or test-case row).
+- **Fail:** the same, plus a confirmed bug (§1) or an existing issue ID. A failure with an unclear cause stays Fail and is handed to triage, and no bug is claimed yet.
+- **Blocked:** names the blocker. **Not Executed:** names the reason.
+- Results are never copied from earlier runs, inferred from similar checks, or given for steps that did not run.
+
+## 3. Task completion
+An agent or skill reports **Complete** only when:
+1. every assigned item has a status that meets §2;
+2. every confirmed bug meets §1, with evidence status `COMPLETED` or `BLOCKED at <step>: <reason>`;
+3. the report has all parts of the standard output (`agent-communication-rules §7`), and every coverage figure has its denominator.
+
+Otherwise the status is **Partial** (some items are still open) or **Blocked** (the work cannot continue), with the open items listed. "Testing is complete" is said to the user only under the same conditions.
+
+## 4. Enforcement (who checks)
+| Check | By |
+|---|---|
+| Own claims against §1–§3 before reporting | Every agent and skill |
+| **Output gate:** an output that breaks §1–§3 is returned to its agent and stays Running, not Done | qa-orchestration-coordinator |
+| Evidence files, links and records | qa-evidence-validation-agent (passes 1 and 2) |
+| Independent re-execution of a sample of Passes and every Fail and Critical/High finding | qa-checker |
+| Challenging unsupported findings; reviewing conflicting findings between agents | qa-manager (with qa-lead for execution detail) |
+| The final report | `qa-hero-orchestrator` §12 verification |
+
+## 5. Release readiness
+- **Which gates:** use the project's quality gates (test-architect) when they exist. Otherwise use the defaults below, and say they are defaults.
+- **Evidence first:** a recommendation needs:
+  - the executed results (§2);
+  - the open-issue list;
+  - the coverage audit with denominators (qa-test-coverage-analysis);
+  - the Testing Strategy Report's exclusions.
+
+  Missing evidence is never read as good news. It makes the result *Not ready*, or *Ready with risks* naming the gap. It never makes the result *Ready*.
+
+The default gates:
+- **Not ready:** any open Critical bug, or a core flow (login, the main business transaction, money, permissions) failed, blocked or not tested.
+- **Ready with risks:** no open Critical bug and every core flow passed, but open High bugs, coverage gaps or untested areas remain. Name each risk and its impact.
+- **Ready:** none of the above. Every in-scope area was executed, and no Critical or High bug is open.

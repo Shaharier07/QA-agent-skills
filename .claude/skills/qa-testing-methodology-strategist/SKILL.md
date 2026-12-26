@@ -5,7 +5,7 @@ description: Use when a new testing task starts (right after qa-hero-orchestrato
 
 # Skill: Testing Methodology Strategist (testing decision layer)
 
-> **Start with `qa-hero-orchestrator`.** It selects this skill, plans the run and owns the *Global rules* (no Pass without execution, no silent skip, evidence and duplicate checks for every issue, no production writes without authorisation, CPU limit). If you came here directly, read those rules first.
+> **Start with `qa-hero-orchestrator`.** It selects this skill and plans the run. The shared rules in `.claude/rules/` apply (no Pass without execution, no silent skip, evidence and duplicate checks for every issue, no production writes without authorisation, CPU limit, no claim without evidence). If they are not in your context, read them first.
 
 ## 1. Purpose and scope
 The decision layer above the execution skills. For a feature, module, build, release or application it decides **which testing methods** are needed, **why**, **when**, **in what order**, and **which existing skill executes each one**, and which methods are left out and why. It executes nothing itself: the existing skills do the testing.
@@ -62,16 +62,16 @@ Score **impact** and **likelihood** from 1 to 3 each. The risk score is L × I (
 - **Impact:** business criticality, user impact, data sensitivity, financial or legal exposure.
 - **Likelihood:** transaction complexity, integration complexity, the size of this change and how often the area changes, historical defects, how new the code is.
 
-| Level | When | Minimum depth |
+| Level | When | Minimum depth (never cut by the time box) |
 |---|---|---|
-| **Critical** | Score 9, or the feature moves money, grants access (authentication, permissions), computes financial figures, places or changes orders, bookings or payments, or can lose or expose data, whatever its score | Positive and negative tests, with EP and BVA on every input. A decision table wherever rules combine, and state transitions wherever statuses exist. End-to-end tests for each critical workflow. Integration and data integrity across roles and systems. Role-permission tests and edge cases. Regression around every change. An exploratory session on the flow. |
+| **Critical** | Score 9, or the feature moves money, grants access (authentication, permissions), computes financial figures, places or changes orders, bookings or payments, or can lose or expose data, whatever its score | Positive and negative tests, with EP and BVA on every input. A decision table wherever rules combine, and state transitions wherever statuses exist. End-to-end tests for each critical workflow. Integration and data integrity across roles and systems. Role-permission tests and edge cases. Regression around every change. One exploratory session on the flow. |
 | **High** | Score 6, or stock and inventory, bookings, important admin settings, or external integrations | Positive and negative tests, with BVA on ranged inputs. The rule or state technique that fits. Integration and data integrity where data crosses roles. Regression around changes. |
 | **Medium** | Score 3–4: search, filters, reports, standard forms | Positive tests and the key negative ones, with EP on inputs. Checklist UI checks. Regression of the module when it changed. |
 | **Low** | Score 1–2: static content, informational pages, minor visuals | It loads with the right content, and its links and actions work. Checklist UI checks. Regression only when it changed. |
 
 - The category in the *When* column sets a floor: a lower score never lowers the level, and a higher score raises it.
 - **Low risk means less depth, never untested:** core functionality is still executed.
-- Matrices (viewports, themes, languages, browsers): the full matrix on Critical and High pages. On Medium and Low pages, test a sample (pairwise, or the smallest and largest viewport) and say so.
+- Matrices (viewports, themes, languages, browsers) are not part of the minimum depth. The target is the full matrix on Critical and High pages and a sample (pairwise, or the smallest and largest viewport) on Medium and Low pages. The time box (§4.4) may reduce a Critical or High matrix to a sample; the reduction is a named risk. Always say which matrix was used.
 
 ### 4.2 Decision rules (starting points, not fixed rules)
 | Fact | Methods |
@@ -103,6 +103,12 @@ Score **impact** and **likelihood** from 1 to 3 each. The risk score is L × I (
 
 ### 4.3 Method catalogue → executing skill
 Skill names drop the `qa-` prefix: *functional* is qa-functional-testing, *edge-case* is qa-edge-case-discovery, *regression* is qa-regression-testing, and the others are `qa-<name>-testing` or `qa-<name>` as listed in hero §5. **Gap** means no installed skill executes the method.
+
+When a row names two or more skills, each takes its own part, and no check runs twice:
+- per-field validation → functional;
+- amounts, thresholds, rounding and money rules → calculation;
+- flow-level limits and invalid moves → edge-case;
+- what each role, panel or system shows → data-integrity.
 
 | Group | Method | Select when | Executed by | Note |
 |---|---|---|---|---|
@@ -138,7 +144,7 @@ Skill names drop the `qa-` prefix: *functional* is qa-functional-testing, *edge-
 | | Transaction | Multi-step writes that must succeed or fail together (order + stock + payment), or concurrent writes | data-integrity (partial failure, concurrency), edge-case (interruptions), calculation (amounts) | — |
 | | Error handling | Invalid input, failing dependencies, network loss | api-integration (codes, error bodies), ui-ux (error states), edge-case (interruptions) | — |
 | **E. Non-functional** | Performance | Slow pages or actions, heavy pages, a release with heavy changes | performance | Single-user or light authorised concurrency |
-| | Load, stress, spike, endurance, scalability | The user asks about capacity under traffic | **Gap** (hero §7.9: no load or stress testing) | Excluded unless a dedicated, controlled load test is authorised with its own plan and tool |
+| | Load, stress, spike, endurance, scalability | The user asks about capacity under traffic | **Gap** (universal-qa-rules §7: no load or stress testing) | Excluded unless a dedicated, controlled load test is authorised with its own plan and tool |
 | | Security | Within the authorised scope only | auth-role-permission; qa-security-testing-agent's non-destructive checklist in a team | — |
 | | Usability | Task flows, clarity, feedback, consistency | ui-ux (heuristic review) | Studies with real users are a **gap** |
 | | Accessibility | User-facing UI | accessibility | — |
@@ -150,12 +156,12 @@ Skill names drop the `qa-` prefix: *functional* is qa-functional-testing, *edge-
 | | UI/UX, RTL, theme | Any UI / RTL languages / themes | ui-ux / rtl-language / theme | — |
 | | Navigation, page and action coverage | Menus, links, back and forward; "test everything" | page-action-coverage; edge-case for navigation mid-flow | — |
 | **G. Specialised** | Risk-based | Always | This skill (§4.1) | — |
-| | Configuration | Behaviour depends on settings, feature flags, plans or tenants | functional or calculation per relevant setting | Shared settings need authorisation and run sequentially (hero §7.9) |
+| | Configuration | Behaviour depends on settings, feature flags, plans or tenants | functional or calculation per relevant setting | Shared settings need authorisation and run sequentially (universal-qa-rules §7) |
 | | Migration | Data moved or schema changed | data-integrity (counts, relations, values before vs after) | Without a before-snapshot it is Blocked |
 | | Installation | An installable product (mobile app, desktop app, plugin, self-hosted) | **Gap** | — |
 | | Edge case | Business-rule corner cases on risky flows | edge-case | — |
 
-**Evidence is not a method or a phase.** The Issue Evidence Workflow (hero §7.7) runs for every confirmed issue during every method (qa-screenshot-annotation, qa-evidence-naming, qa-drive-evidence, qa-issue-management).
+**Evidence is not a method or a phase.** The Issue Evidence Workflow (evidence-rules §1) runs for every confirmed issue during every method (qa-screenshot-annotation, qa-evidence-naming, qa-drive-evidence, qa-issue-management).
 
 **Pairs that are often confused:**
 | Pair | Difference |
@@ -186,23 +192,26 @@ Build the sequence from the dependencies of the selected methods, never from a f
 - **Smoke:** if smoke fails, only the blocker is investigated. Everything else is Blocked, and the build is reported as not testable.
 - **Retesting:**
   - needs the fix deployed in the environment under test (record the build); otherwise the verdict is Cannot Verify;
-  - on a build with fixes, retesting comes before regression (hero §7.6), and the regression scope includes the fixed areas.
+  - on a build with fixes, retesting comes before regression (universal-qa-rules §6), and the regression scope includes the fixed areas.
 - **Prerequisites:**
   - role accounts are verified before role and cross-role tests;
   - the page and action inventory exists before full-coverage work;
   - an approved baseline exists before visual comparison;
   - the rules are agreed before calculation or decision-table expected values.
-- **Data integrity** follows the write flow it checks: the create or update must work first.
+- **Data integrity** follows the write it checks. Observe the other roles' and systems' views right after each write (the live check), then run a final pass for exports, reports, balances and re-login.
 - **Run sequentially** (hero §8):
   - methods that write shared data or change shared settings or per-account preferences;
   - performance measurements.
-- **Run in parallel:** read-only checks on different pages and independent modules, within qa-cpu-resource-guard limits.
+- **Run in parallel**, within qa-cpu-resource-guard limits:
+  - read-only checks on different pages and independent modules;
+  - write flows, but only on separate reserved data (accounts, records, products) that no other step touches: the qa-test-data-agent registry in a team. Otherwise they run sequentially.
+- **Within one risk level, fail fast:** steps that gate other steps or decide the release go first, so developers get the most time to fix.
 - **No repeats:** a method already completed on the same build and scope is not repeated (cite its report). Repeat it only when the build or the scope changed.
 - **Downstream of a verdict:** a step whose test data or expected values depend on a fix waits for that fix's retest verdict. If the fix fails, the step either runs with its results marked unreliable or is re-run on the next build.
 
 **Time box.** When the selected methods do not fit the time available, cut from the bottom:
 - Low before Medium before High;
-- within a level, sampled matrices and exploratory sessions go before core checks.
+- within a level, matrix variants beyond the sample and exploratory sessions beyond the first one on a Critical flow are cut before core checks.
 
 Never cut smoke, this build's retests, the critical workflows or the minimum depth of Critical items. If those alone do not fit, say that the time box cannot support a release decision. Every cut is an exclusion with the reason *time box*, and a named risk in the final assessment.
 
@@ -218,7 +227,7 @@ Never cut smoke, this build's retests, the critical workflows or the minimum dep
    - regression impact whenever something changed.
 6. Every exclusion has one of the reasons in §4 step 7.
 7. One executing skill per check: two selected rows never run the same check through different skills (owners in hero §5).
-8. The report is a plan. Statuses come only from execution (hero §7.2), and planned coverage is never reported as achieved.
+8. The report is a plan. Statuses come only from execution (universal-qa-rules §2), and planned coverage is never reported as achieved.
 9. Earlier reports and execution history are reused; completed work is not repeated without a changed build or scope.
 10. Unknown rules are Questions, never assumptions.
 
@@ -268,12 +277,13 @@ Critical workflows: …   Failure points: …   Questions: …
 | Step | Method | Why (fact) | Skill | Depends on |
 Excluded: <method – reason>; …
 ```
+Smoke for a narrow task: reuse the smoke of the same build when one exists. Otherwise run a minimal path check first: log in and reach the screen.
 
 ## 8. Limitations and safety
 - This skill decides and plans. It never executes a test or sets a result.
 - A decision is only as good as its facts. Inferred facts are labelled, and a fact that later proves wrong reopens the rows that depend on it.
 - Methods marked **gap** in §4.3 have no executing skill: white box, load and stress, installation, failover, long-running reliability, user studies and UAT. They are reported as gaps, never as covered.
-- Security methods stay within the authorised scope in run-context. Shared settings and production writes need written authorisation (hero §7.9).
+- Security methods stay within the authorised scope in run-context. Shared settings and production writes need written authorisation (universal-qa-rules §7).
 - No technology is assumed; the application type and stack come from evidence.
 
 ## 9. Example
@@ -284,24 +294,32 @@ Excluded: <method – reason>; …
 | Step | Testing activity | Required skill | Depends on | Parallel group / sequential reason |
 |---|---|---|---|---|
 | 1 | Smoke on the build | regression (smoke set) + functional | — | Alone: gates everything |
-| 2 | Retest BUG-031; sanity of cart and coupons | regression | 1 | Sequential: shared cart data |
-| 3 | Refund API: contract, codes, error bodies | api-integration | 1 | Group A (read-only) |
-| 3 | Role accounts verified | auth-role-permission | 1 | Group A |
-| 4 | Refunds positive and negative: a decision table (amount band × approval × role) and BVA on the amount (0, 0.01, 50% ± 0.01, total, total + 0.01) | functional + calculation | 3 | Sequential: writes orders |
-| 5 | Status transitions, valid and invalid (refund an undelivered order, approve twice, refund after Rejected) | functional + edge-case | 4 | Sequential |
-| 6 | Vendor refunds only their own orders; a vendor cannot approve; a customer cannot call the approve endpoint | auth-role-permission | 3, 4 | Sequential: same orders |
-| 7 | Amounts and status in admin, vendor and customer panels and the API; vendor balance and commission | data-integrity + calculation | 4 | Sequential |
-| 8 | Double submit, refresh mid-approval, two admins approving at once | edge-case | 7 | Sequential |
-| 9 | Refund screens: UI states, viewports | ui-ux + responsive | 4 | Group B (read-only) |
-| 10 | Regression: checkout, coupons, order history, payouts | regression | 2, 8 | Last |
-| 11 | Coverage against the checklist | test-coverage-analysis | 10 | — |
+| 2 | Retest BUG-031, then sanity and regression of coupons and checkout totals | regression (+ calculation) | 1 | Lane B: its own reserved carts and coupons |
+| 3 | Role accounts verified | auth-role-permission | 1 | Lane A, read-only |
+| 4 | Refund API: contract, codes, error bodies (this creates refunds) | api-integration | 3 | Lane A: its own reserved orders |
+| 5 | Refunds positive and negative: a decision table (amount band × approval × role) and BVA on the amount (0, 0.01, 50% ± 0.01, total, total + 0.01). After each write, check status and amounts in the admin, vendor and customer panels | functional + calculation + data-integrity | 4 | Lane A, sequential: writes orders |
+| 6 | Vendor refunds only their own orders; a vendor cannot approve; a customer cannot call the approve endpoint | auth-role-permission | 5 | Lane A, sequential |
+| 7 | Status transitions, valid and invalid (refund an undelivered order, approve twice, refund after Rejected) | functional + edge-case | 5 | Lane A, sequential |
+| 8 | Refunds on two-vendor coupon orders | functional + calculation | 2 (its verdict), 5 | Waits for BUG-031's verdict |
+| 9 | Final data pass: vendor balance, commission, exports, re-login | data-integrity + calculation | 7, 8 | Sequential |
+| 10 | Double submit, refresh mid-approval, two admins approving at once | edge-case | 9 | Sequential |
+| 11 | Refund screens: UI states, viewports | ui-ux + responsive | 5 | Read-only, parallel with 6–10 |
+| 12 | Regression of the rest of the impact: order history, payouts, reports | regression | 2, 10 | Last |
+| 13 | Coverage against the checklist | test-coverage-analysis | 12 | — |
+
+Lanes A and B run in parallel only because each has its own reserved accounts and orders.
 
 - **Excluded:**
-  - load and stress: not authorised, and no capability (hero §7.9);
+  - load and stress: not authorised, and no capability (universal-qa-rules §7);
   - visual regression: the refund screens have no baseline;
-  - migration and installation: nothing to migrate or install in this build;
+  - migration and installation: nothing to migrate or install in this build (*inferred* from the release notes; confirm);
   - UAT: done by business users after QA sign-off.
-- **Questions:** is exactly 50% "over 50%"? Is commission reversed on partial refunds? The decision-table cells that depend on them stay Blocked until answered.
+- **Questions:**
+  - Is exactly 50% "over 50%"?
+  - Is the limit per refund or cumulative?
+  - Is commission reversed on partial refunds?
+
+  The decision-table cells that depend on them stay Blocked until answered.
 
 **A different feature, a different sequence:** editing the profile name and photo. Risk is Medium (L 2 × I 2 = 4).
 1. Smoke.

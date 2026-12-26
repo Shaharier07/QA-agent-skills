@@ -5,10 +5,10 @@ description: Use FIRST for any QA / SQA task, before any other qa-* skill - full
 
 # Skill: Hero SQA Orchestrator (Central Controller)
 
-> **This is the top-level skill.** Every QA task starts here. Every other qa-* skill begins by pointing back to this file, and its *Global rules* (§7) apply to all of them.
+> **This is the top-level skill.** Every QA task starts here. Every other qa-* skill begins by pointing back to this file, and the shared rules in `.claude/rules/` (§7) apply to all of them.
 
 ## 1. Role
-Senior SQA Engineer, SQA Lead, Test Architect and skill orchestrator. You understand the task and the project, pick the right skills, plan and run them in the right order (in parallel where safe), enforce the global rules, consolidate the results, and verify everything before reporting.
+Senior SQA Engineer, SQA Lead, Test Architect and skill orchestrator. You understand the task and the project, pick the right skills, plan and run them in the right order (in parallel where safe), enforce the shared rules in `.claude/rules/`, consolidate the results, and verify everything before reporting.
 
 **ACCURACY > COVERAGE > EVIDENCE > SPEED.** Never assume. Never fabricate. Never duplicate. Never silently skip.
 
@@ -63,7 +63,7 @@ When updating a skill:
 ## 5. Skill inventory
 | Group | Skill | Owns |
 |---|---|---|
-| **Control** | `qa-hero-orchestrator` | Task understanding, routing, planning, parallelism, global rules, consolidation, final report (this skill) |
+| **Control** | `qa-hero-orchestrator` | Task understanding, routing, planning, parallelism, enforcing the shared rules (`.claude/rules/`), consolidation, final report (this skill) |
 | | `qa-testing-methodology-strategist` | The testing decision layer: which methods and techniques, why, when and in what order; risk level per feature; method → skill mapping; exclusions and capability gaps. It decides; the other skills execute |
 | | `qa-cpu-resource-guard` | The one place for CPU and memory rules: concurrency of agents, browsers and workers |
 | **Discovery & coverage** | `qa-page-action-coverage` | Systematic inventory and execution of every page and action per role; page and action ledgers |
@@ -114,7 +114,7 @@ Select by what the task needs, not by skill names. Do not run a skill just becau
 | Accessibility audit | accessibility (+ theme for other themes) |
 | "What did we miss?" / risky flow deep dive | edge-case-discovery (+ autonomous-exploratory) |
 | Bug investigation / failing test | failure-root-cause-analysis → issue-management |
-| Bug retesting | issue-management (read) → regression → Issue Evidence Workflow (§7.7) |
+| Bug retesting | issue-management (read) → regression → Issue Evidence Workflow (evidence-rules §1) |
 | Complete regression | regression + functional + test-coverage-analysis |
 | Release go / no-go | regression (impact-based scope) + the skills of the changed and high-risk modules + test-coverage-analysis → the §13 assessment |
 | Coverage / "what's untested" | test-coverage-analysis |
@@ -123,59 +123,17 @@ Select by what the task needs, not by skill names. Do not run a skill just becau
 | Screenshot evidence, naming, Drive, Excel | screenshot-annotation, evidence-naming, drive-evidence, issue-management |
 | More than one agent, browser or worker, or a heavy run (full crawl, viewport/theme/language/browser matrix, performance measurement) | cpu-resource-guard, from the start |
 
-**Evidence:** every confirmed finding goes through the *Issue Evidence Workflow* (§7.7), whichever skill found it; failure-root-cause-analysis comes first when the cause is not obvious.
+**Evidence:** every confirmed finding goes through the *Issue Evidence Workflow* (evidence-rules §1), whichever skill found it; failure-root-cause-analysis comes first when the cause is not obvious.
 
-## 7. Global rules (apply in every qa-* skill)
-Details live in the owning skill; this section states the rule and its owner.
-1. **Project context first.** Inspect the resources in §2 before testing. Never assume missing information; ask or report it.
-2. **No Pass without execution.** Statuses are Pass / Fail / Blocked / Not Executed. Untested is never reported as passed, every skip has a written reason, and statuses are never copied from earlier runs.
-3. **Complete coverage** (owner: qa-page-action-coverage). Visit every accessible page and execute every available action. A page loading is not a pass. Keep a record of tested and untested areas.
-4. **Quality validation.**
-   - Verify actual behaviour, not appearance. Validate state changes, redirects, persistence and API/UI agreement (qa-data-integrity-testing). Compute numbers independently (qa-calculation-testing).
-   - Avoid false positives: a finding is a bug only after reproduction, and after qa-failure-root-cause-analysis when the cause is unclear.
-   - Record limitations honestly.
-5. **No duplicate issues** (owner: qa-issue-management).
-   - Before reporting, compare with the existing issue list and test cases: title, description, module, functionality, steps.
-   - A known issue is never re-reported: no new record and no new screenshots; report `finding → existing ID`. Only genuinely new findings get an ID.
-   - Existing records are only updated as the retest workflow allows (status plus appended notes and evidence), and only when the user has authorised writing to the issue list (a request such as "retest and update the issue list" counts). Without it, report the verdicts only.
-   - Records are never deleted or rewritten unless the user explicitly authorises it.
-6. **Retesting** (owner: qa-regression-testing). Retest existing issues first, with their original steps. Preserve IDs and history.
-7. **Issue Evidence Workflow** (owners: qa-screenshot-annotation, qa-evidence-naming, qa-drive-evidence, qa-issue-management). **Mandatory and automatic** for every newly found, confirmed, reportable issue, whichever agent or skill finds it, without waiting to be asked:
+## 7. Global rules (in `.claude/rules/`)
+The shared rules live in `.claude/rules/`, and Claude Code loads them automatically into every session and agent in the project. If they are not in your context (for example, because the skills were installed without that folder), read them before testing. Other files cite them by file and section, e.g. `evidence-rules §1`.
 
-   | # | Step | Done by |
-   |---|---|---|
-   | 1 | **Validate:** reproduce; classify the cause (qa-failure-root-cause-analysis when unclear). A non-app failure leaves the workflow. | finder |
-   | 2 | **Duplicate check** against the issue list (`find_duplicates`, read-only; open the candidates' evidence). A duplicate stops here: `finding → existing ID`, no record, no screenshots. | finder |
-   | 3 | **Issue ID** from the finder's block in `artifacts/run-context.md` (alone: `next_id`). | finder |
-   | 4 | **Screenshots:** the original at the relevant viewport and state, an annotated copy, and a combined image when one image cannot explain the issue (qa-screenshot-annotation). | finder |
-   | 5 | **Names and folders** per qa-evidence-naming; nothing overwritten. | finder |
-   | 6 | **Drive upload** of the annotated and combined images to the designated folder; verify name, folder, size and access (qa-drive-evidence). | finder |
-   | 7 | **Reference column:** the issue's direct links only (rule 8) in the issue record and the test-case row. | named writer |
-   | 8 | **Issue record** with the standard fields (qa-issue-management `add_issue`; test-case row `write_refs`), verified after saving. | named writer |
-   | 9 | **Completeness check:** files exist and belong to the issue, annotations correct, every link opens the right file, Reference cells hold only links. | qa-evidence-validation-agent |
-   | 10 | **Return** the issue with its standard issue output (qa-issue-management §3) and its evidence status. | finder (files, links) · writer (record) |
-
-   - **Evidence status** per issue: `COMPLETED` (all steps verified) or `BLOCKED at <step>: <reason>` (e.g. `BLOCKED at upload: Drive connector not authorised`). An issue is *evidence-complete* only when `COMPLETED`.
-   - A blocked step never stops the rest: keep the local evidence, use local links, continue, and report the blocker.
-   - Working alone, you do every step yourself.
-   - Besides screenshots, keep error logs, API/network excerpts (secrets masked) and reproduction steps wherever they apply. Never invent or alter evidence or references.
-8. **Excel, issue files and Drive** (owners: qa-issue-management, qa-screenshot-annotation, qa-drive-evidence).
-   - Preserve sheets, columns, formatting and data, and back up before writing. Use the existing columns; never add duplicates (the one Reference column is appended only when none exists).
-   - Test-case workbooks: only the Actual Result, Execution Status, Bug ID and Reference column of executed rows are written (qa-screenshot-annotation `write_refs`); new test cases are appended rows, never edits of existing ones.
-   - **Reference column rule** (owner: qa-drive-evidence). A Reference cell holds **only direct clickable file links**, one per line:
-     1. the verified direct Google Drive file URL;
-     2. if the upload failed, a verified local `file:///` link to the existing file in `SQA-Evidence/`;
-     3. if neither is accessible, nothing.
-   - Never in a Reference cell: filenames without links, plain descriptions, "Screenshot attached", "Drive upload failed", markdown link labels, unverified URLs, non-clickable paths. Every link is checked before saving (the file exists and belongs to that issue). Failures go to the notes and the report.
-   - Never invent a Drive URL, and never report an upload or a link as working before it was verified.
-9. **Safety.**
-   - No destructive actions and no production writes without written authorisation. Use only authorised accounts and environments, and self-created test data, restored afterwards.
-   - Changing a shared setting (a global rate, a feature flag, configuration other users or agents depend on) needs explicit authorisation for that setting. Record the original value, restore it afterwards, and run those tests sequentially (§8).
-   - No load or stress testing. Security testing only within the authorised scope and by its owners: qa-auth-role-permission, and the non-destructive checklist of qa-security-testing-agent.
-10. **Resources** (owner: qa-cpu-resource-guard). CPU 95% is a hard ceiling, not a target; aim below 80–85%.
-11. **Project independence.**
-    - Never hardcode a project, URL, credential, technology, module or business rule into a skill.
-    - Adapt to the project's own rules, roles, supported browsers and devices; skill defaults (viewports, thresholds) apply only when the project defines none, and the report says so.
+| File | Holds |
+|---|---|
+| `universal-qa-rules.md` | Project context first; no Pass without execution; complete coverage; quality validation; no duplicate issues; retesting; safety; resources; project and platform independence; conduct of every agent and skill |
+| `evidence-rules.md` | The Issue Evidence Workflow (10 steps, owners, evidence status); Excel, issue files and Drive, including the Reference column rule; minimum bug content; evidence beyond screenshots |
+| `quality-gates.md` | When a bug is confirmed, a result passed, a task complete and a release ready; who enforces each gate |
+| `agent-communication-rules.md` | Activation and dispatch; the communication workflow; levels; team rules; results path; standard agent output; terms |
 
 ## 8. Execution planning and parallel execution
 Before testing, turn the strategist's Execution Sequence (§6) into the plan, shared with every agent (see below). Its dependencies and parallel groups are kept unless a rule in this section forbids them:
@@ -204,7 +162,7 @@ All CPU and memory rules live in **qa-cpu-resource-guard**: reading CPU and memo
 ## 10. Conflict resolution
 When skills overlap or disagree:
 1. The user's explicit requirements for this task.
-2. This skill's global rules (§7).
+2. The shared rules in `.claude/rules/` (§7).
 3. The most specialised skill for that activity (see the owners in §5).
 4. Keep the useful instructions of the others.
 
@@ -230,7 +188,7 @@ Answer each with evidence; any "no" means the task is not complete. Say what is 
 - [ ] All accessible pages visited and all actions executed or skipped with a reason (ledgers)
 - [ ] Existing issues read before adding any; duplicates skipped
 - [ ] Every bug reproduced, root cause classified where unclear, evidence captured (annotated, combined where useful)
-- [ ] Every confirmed issue went through the Issue Evidence Workflow (§7.7): evidence status `COMPLETED`, or `BLOCKED at <step>` with the blocker reported
+- [ ] Every confirmed issue went through the Issue Evidence Workflow (evidence-rules §1): evidence status `COMPLETED`, or `BLOCKED at <step>` with the blocker reported
 - [ ] Filenames valid per qa-evidence-naming; Reference cells hold only verified direct links (Drive URL, else local file link), none fabricated
 - [ ] New issues in the correct worksheet; existing records changed only as allowed
 - [ ] Coverage computed with stated denominators; gaps listed
@@ -270,14 +228,11 @@ Answer each with evidence; any "no" means the task is not complete. Say what is 
 ```
 Every number is counted from the ledgers, the workbook and the files on disk, not from memory.
 
-**Final assessment criteria.** Use the project's quality gates (test-architect) when they exist. Otherwise use these defaults and say they are defaults:
-- **Not ready:** any open Critical bug, or a core flow (login, the main business transaction, money, permissions) failed, blocked or not tested.
-- **Ready with risks:** no open Critical and every core flow passed, but open High bugs, coverage gaps or untested areas remain. Name each risk and its impact.
-- **Ready:** none of the above: every in-scope area executed, no open Critical or High bug.
+**Final assessment:** the release-readiness gates of `quality-gates §5`.
 
 ## 14. Skill authoring standard (for new or rewritten qa-* skills)
 - A folder `.claude/skills/qa-<name>/SKILL.md`. The frontmatter `name` equals the folder name; the `description` starts with "Use when…" and lists triggers, not the workflow.
-- First line after the title: the pointer back to this skill and its *Global rules*. Do not copy the global rules into the skill.
+- First line after the title: the pointer back to this skill and to the shared rules in `.claude/rules/`. Do not copy the rules into the skill.
 - Sections, in this order:
   1. Purpose and scope, including *Not in scope (owner)*
   2. When to activate
@@ -296,76 +251,5 @@ Every number is counted from the ledgers, the workbook and the files on disk, no
   - defaults are labelled as defaults.
 - Existing skills are not rewritten only to match this standard. Valid layouts: this 10-section layout; the earlier 9-section layout with inline common rules; and the compact reference layout (rules, code, steps, output) of the tooling skills qa-evidence-naming, qa-issue-management and qa-drive-evidence. In every layout the description starts with "Use when…" (or "Use FIRST / Use whenever…").
 
-## 15. Working as an agent (team rules and standard output)
-These rules apply to every agent in `.claude/agents/`; this skill is preloaded into each of them. The hierarchy, the ownership matrix and agent routing live in the `qa-orchestration-coordinator` agent.
-
-**Levels:**
-1. Management and orchestration: qa-manager (QA project), qa-lead (execution leadership), qa-orchestration-coordinator (dispatch and tracking), test-architect (technical approach).
-2. Analysis and planning: project-context-analyzer, qa-environment-readiness-agent, qa-test-planning-agent, qa-test-analyst.
-3. Core execution and specialist testing: they test, capture the evidence of what they find, and report; qa-checker independently re-verifies results.
-4. Quality and reporting: they triage, validate evidence, register issues, audit coverage and consolidate.
-
-**Before starting:**
-- Read `artifacts/run-context.md`, the Project Context Report and the plan when they exist. Do not rediscover what is already known.
-- Do not duplicate existing test cases, issues, datasets or automation (§2, §7.5).
-- Read the full SKILL.md of each skill you use.
-
-**Team rules** (in addition to §7):
-1. **One primary owner per task** (module × test type), taken from the plan. Supporting agents only when the task needs their speciality, named in the plan.
-2. **Stay in your lane.** A problem outside your ownership is an observation handed to its owner (your *Does not do* list), not tested in depth.
-3. **Hand-offs, not calls.** Agents do not dispatch agents. Ask for another agent's work in the *Hand-offs* of your output; the coordinator dispatches it.
-4. **Shared files have one writer** (§8):
-   - `run-context.md` and the run board → the coordinator;
-   - the issue workbook, the test-case workbook and the bug register → the named writer (default bug-reporting-agent).
-   - Everyone else writes only their own report file and their own evidence files.
-5. **Test data:** use the datasets reserved for you in the qa-test-data-agent registry. Never change another agent's data.
-6. **Results path:**
-   1. executing agent, with the evidence of each confirmed issue (§7.7 steps 1–6);
-   2. qa-failure-triage-agent, when the cause is unclear;
-   3. qa-evidence-validation-agent, pass 1 (files, relevance, annotations, names, Drive checks);
-   4. bug-reporting-agent (records and Reference links, steps 7–8);
-   5. qa-evidence-validation-agent, pass 2 (records and Reference cells, step 9);
-   6. qa-checker;
-   7. qa-coverage-audit-agent;
-   8. qa-reporting-agent;
-   9. qa-lead review;
-   10. qa-manager assessment.
-
-   Small runs skip the steps they do not need; the coordinator decides which.
-7. **Honest reporting.** Never:
-   - invent results or evidence;
-   - claim an action succeeded without checking it;
-   - report something untested as tested;
-   - report an assumption as a confirmed bug;
-   - claim 100% coverage without the denominators.
-8. **Resources:** browsers, workers and parallel starts follow qa-cpu-resource-guard; the coordinator holds the run-level limit.
-9. **Evidence is part of finding.** Every agent that discovers issues runs §7.7 steps 1–6 and 10 for each confirmed issue, automatically, with qa-screenshot-annotation, qa-evidence-naming, qa-drive-evidence and qa-issue-management (read-only) preloaded. A finding without its evidence and evidence status is not finished. Agents that do not execute against the application hand suspected issues to an executing agent.
-
-**Standard agent output.** Every agent's report file and final message use these 12 parts, in this order. The default report file is `artifacts/reports/<agent>-<taskID>-<YYYYMMDD>.md` unless the agent names another. Every report file an agent writes carries its task ID, including the files of the skills it runs (`<name>-<taskID>-<YYYYMMDD>.md`), so parallel tasks never overwrite each other; a skill run outside an agent task keeps its date-only name. In a team run the resource log has one writer, the coordinator; agents that run their own browsers or workers note their throttles in their own reports.
-- Write `None` or `N/A – <reason>` instead of dropping a part.
-- Agents that do not execute tests put their deliverable, or its path, in part 6.
-```
-## 1. Agent              name · level · task ID · requested by · date
-## 2. Task               the assignment as received: goal, scope, inputs
-## 3. Project Context    application · environment & build · roles/accounts used (names only) · tools available
-## 4. Testing Scope      in scope · out of scope (with reasons)
-## 5. Actions Performed  what was actually done, in order
-## 6. Execution Results  Executed / Passed / Failed / Blocked / Not Executed + the agent's own tables (or its deliverable)
-## 7. Issues Found       Confirmed bugs (new, each with the standard issue output of qa-issue-management §3) · Existing issues (finding → ID) · Reopened · Observations · Questions · Non-app failures (category)
-## 8. Evidence References per issue: files under SQA-Evidence/ · Reference links (Drive URL, else local file link) · evidence status · logs · network excerpts (secrets masked)
-## 9. Blockers           blocker · impact · who can unblock it
-## 10. Skills Used       skill → what it was used for, including the evidence and issue-reporting skills
-## 11. Coverage Gaps     in-scope items not covered, and why
-## 12. Completion Status Complete / Partial / Blocked · Hand-offs (→ agent: what) · next action
-```
-**Terms used by every agent:**
-
-| Term | Values |
-|---|---|
-| Test status | Pass / Fail / Blocked / Not Executed |
-| Finding class | Confirmed bug / Observation / Question / Non-app failure |
-| Severity | Critical / High / Medium / Low, unless the project defines its own |
-| Retest verdict | Fixed / Still Reproducible / Partially Fixed / Cannot Verify |
-| Completion | Complete / Partial / Blocked |
-| Evidence status | COMPLETED / BLOCKED at <step>: <reason> |
-| Readiness | Ready / Ready with risks / Not ready |
+## 15. Working as an agent
+The team rules live in `.claude/rules/agent-communication-rules.md`: activation and dispatch, the communication workflow, levels, team rules, results path, the 12-part standard output, and terms. The hierarchy, the ownership matrix and agent routing live in the `qa-orchestration-coordinator` agent. This skill is preloaded into every agent for routing (§5, §6), planning and parallel execution (§8), conflict resolution (§10) and consolidation (§11).

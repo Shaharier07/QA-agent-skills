@@ -5,7 +5,7 @@ description: Use when the UI must be compared with an earlier version or approve
 
 # Skill: Visual Regression Testing
 
-> **Start with `qa-hero-orchestrator`.** It selects this skill, plans the run and owns the *Global rules* (no Pass without execution, no silent skip, evidence and duplicate checks for every issue, no production writes without authorisation, CPU limit). If you came here directly, read those rules first.
+> **Start with `qa-hero-orchestrator`.** It selects this skill and plans the run. The shared rules in `.claude/rules/` apply (no Pass without execution, no silent skip, evidence and duplicate checks for every issue, no production writes without authorisation, CPU limit, no claim without evidence). If they are not in your context, read them first.
 
 ## 1. Purpose and scope
 Finds unintended visual changes by comparing **current** screenshots with a **baseline** of the same page, in the same state and conditions.
@@ -47,7 +47,7 @@ If no baseline exists, capture one, report "baseline created – no regressions 
    | Rendering noise | Anti-aliasing or font hinting with no visible effect |
    | Needs review | Cannot be decided; ask the owner |
 
-7. **Report** regressions through the Issue Evidence Workflow (hero §7.7): a combined image (baseline | current | diff) plus an annotated current screenshot.
+7. **Report** regressions through the Issue Evidence Workflow (evidence-rules §1): a combined image (baseline | current | diff) plus an annotated current screenshot.
 8. **Update the baseline** only for differences classified as Expected change, and only with the user's or owner's approval. Keep the old baseline file.
 
 ## 5. Validation rules
