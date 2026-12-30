@@ -6,6 +6,13 @@ description: Use when issue screenshots (annotated or combined) must be uploaded
 # Skill: Google Drive Evidence and Reference Links
 
 > **Start with `qa-hero-orchestrator`.** It selects this skill and plans the run. The shared rules in `.claude/rules/` apply (no Pass without execution, no silent skip, evidence and duplicate checks for every issue, no production writes without authorisation, CPU limit, no claim without evidence). If they are not in your context, read them first. This skill is step 6–7 of the *Issue Evidence Workflow* (evidence-rules §1).
+>
+> **Screenshot Information Preservation Rule (mandatory):**
+> - Never blur, mask, hide, redact, pixelate, or remove any original information from bug evidence screenshots.
+> - Preserve all original visible text, data, UI elements, and information exactly as displayed.
+> - During screenshot annotation, do not cover or obstruct any original information.
+> - Annotations must only highlight the bug without hiding any screenshot content.
+> - Always preserve the original screenshot information.
 
 ## 1. Role
 Evidence storage and reference management:

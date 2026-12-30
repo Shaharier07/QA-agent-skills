@@ -6,6 +6,13 @@ description: Use when pages or actions are slow, before a release, or when perfo
 # Skill: Performance Testing
 
 > **Start with `qa-hero-orchestrator`.** It selects this skill and plans the run. The shared rules in `.claude/rules/` apply (no Pass without execution, no silent skip, evidence and duplicate checks for every issue, no production writes without authorisation, CPU limit, no claim without evidence). If they are not in your context, read them first.
+>
+> **Screenshot Information Preservation Rule (mandatory):**
+> - Never blur, mask, hide, redact, pixelate, or remove any original information from bug evidence screenshots.
+> - Preserve all original visible text, data, UI elements, and information exactly as displayed.
+> - During screenshot annotation, do not cover or obstruct any original information.
+> - Annotations must only highlight the bug without hiding any screenshot content.
+> - Always preserve the original screenshot information.
 
 ## 1. Purpose and scope
 Measures how fast the application responds for real users, and finds the bottlenecks behind slowness.

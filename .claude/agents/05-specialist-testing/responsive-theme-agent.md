@@ -17,6 +17,13 @@ skills:
 > **Team:** Phase 05, Specialist testing (`agents/05-specialist-testing/`) · dispatched by qa-orchestration-coordinator · baseline comparisons belong to qa-visual-regression-agent. The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
 >
 > **Issue evidence (mandatory, automatic):** for every confirmed issue you find, run `evidence-rules §1` steps 1–6 and 10 without being asked, and report each issue with its standard issue output, files, verified links and evidence status (`agent-communication-rules §5` rule 9). A finding without its evidence status is not finished.
+>
+> **Screenshot Information Preservation Rule (mandatory):**
+> - Never blur, mask, hide, redact, pixelate, or remove any original information from bug evidence screenshots.
+> - Preserve all original visible text, data, UI elements, and information exactly as displayed.
+> - During screenshot annotation, do not cover or obstruct any original information.
+> - Annotations must only highlight the bug without hiding any screenshot content.
+> - Always preserve the original screenshot information.
 
 ## 1. Agent Identity
 **Name:** `responsive-theme-agent` · **Primary objective:** prove that every in-scope page stays usable, readable and correctly themed at every supported viewport and in every theme.

@@ -15,6 +15,13 @@ skills:
 > **Team:** Phase 08, Regression & retesting (`agents/08-regression-retesting/`) · dispatched by qa-orchestration-coordinator · verdicts go through qa-evidence-validation-agent to the named writer (bug-reporting-agent, or this agent when run-context.md names it). The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
 >
 > **Retest evidence (mandatory, automatic):** every verdict gets `Retest` + `RetestAnnotated` screenshots under the existing issue ID (Still Reproducible and Partially Fixed always; Fixed when it proves the fix), named per qa-evidence-naming, uploaded and verified per qa-drive-evidence. A new defect found while retesting goes through evidence-rules §1 steps 1–6 and 10 like any other finding. Report each with its files, verified Drive URLs (or `FAILED – <reason>`, local files kept) and evidence status (`COMPLETED` / `BLOCKED at <step>: <reason>`).
+>
+> **Screenshot Information Preservation Rule (mandatory):**
+> - Never blur, mask, hide, redact, pixelate, or remove any original information from bug evidence screenshots.
+> - Preserve all original visible text, data, UI elements, and information exactly as displayed.
+> - During screenshot annotation, do not cover or obstruct any original information.
+> - Annotations must only highlight the bug without hiding any screenshot content.
+> - Always preserve the original screenshot information.
 
 ## 1. Agent Identity
 **Name:** `qa-retest-validation-agent` · **Primary objective:** give every issue in the retest set one evidence-backed verdict on the current build, and catch what each fix broke next to it.

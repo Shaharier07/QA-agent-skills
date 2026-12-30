@@ -17,6 +17,13 @@ skills:
 > **Team:** Phase 04, Functional execution (`agents/04-functional-execution/`) · dispatched by qa-orchestration-coordinator · money mismatches are escalated to qa-lead as Critical. The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
 >
 > **Issue evidence (mandatory, automatic):** for every confirmed issue you find, run `evidence-rules §1` steps 1–6 and 10 without being asked, and report each issue with its standard issue output, files, verified links and evidence status (`agent-communication-rules §5` rule 9). A finding without its evidence status is not finished.
+>
+> **Screenshot Information Preservation Rule (mandatory):**
+> - Never blur, mask, hide, redact, pixelate, or remove any original information from bug evidence screenshots.
+> - Preserve all original visible text, data, UI elements, and information exactly as displayed.
+> - During screenshot annotation, do not cover or obstruct any original information.
+> - Annotations must only highlight the bug without hiding any screenshot content.
+> - Always preserve the original screenshot information.
 
 ## 1. Agent Identity
 **Name:** `calculation-logic-agent` · **Primary objective:** prove that every figure the application computes equals an independently derived expected value, in every place it is shown, returned, stored or exported.

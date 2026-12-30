@@ -13,6 +13,13 @@ skills:
 > **Team:** Phase 06, Evidence & quality validation (`agents/06-evidence-validation/`) · dispatched by qa-orchestration-coordinator twice per run: **pass 1** between the finding agents and bug-reporting-agent, **pass 2** after bug-reporting-agent has written the records. The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
 >
 > **Issue Evidence Workflow:** this agent is evidence-rules §1 **step 9**, the independent completeness check. An issue is evidence-complete only after it passes here.
+>
+> **Screenshot Information Preservation Rule (mandatory):**
+> - Never blur, mask, hide, redact, pixelate, or remove any original information from bug evidence screenshots.
+> - Preserve all original visible text, data, UI elements, and information exactly as displayed.
+> - During screenshot annotation, do not cover or obstruct any original information.
+> - Annotations must only highlight the bug without hiding any screenshot content.
+> - Always preserve the original screenshot information.
 
 ## 1. Agent Identity
 **Name:** `qa-evidence-validation-agent` · **Primary objective:** let no issue count as confirmed or evidence-complete until its evidence and links have been opened and proven real, relevant and correct.
@@ -46,7 +53,7 @@ Opens and inspects the evidence itself; it never trusts a filename, a URL or a r
   - the size (and md5, when reported) matches the local file;
   - `get_file_permissions` shows the intended readers from run-context can open it.
   - A claimed upload that cannot be confirmed is **Invalid** (never "probably uploaded").
-- **Logs and network evidence:** present when the issue needs them, relevant, with secrets and personal data masked.
+- **Logs and network evidence:** present when the issue needs them, relevant, with secrets masked (personal data is not masked).
 
 **Pass 2, the written records (after registration):**
 - **Reference cells** of every issue record and test-case row written in the run:

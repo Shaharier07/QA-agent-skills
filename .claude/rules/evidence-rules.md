@@ -59,7 +59,7 @@ Every confirmed bug carries at least the following, inside the standard issue ou
 - **Reproducibility:** Always, or Intermittent with the attempt count (e.g. 3 of 5), or Once (then it stays an Observation, `quality-gates §1`).
 
 ## 4. Evidence beyond screenshots
-Keep the evidence that proves the actual result, wherever it applies. Mask secrets in all of it: tokens, passwords, keys, personal data.
+Keep the evidence that proves the actual result, wherever it applies. Mask secrets in all of it: tokens, passwords, keys. Do not mask personal data.
 - **API:** the request (method, endpoint, relevant headers, body) and the response (status, relevant body).
 - **Storage:** the read-only query and its result (qa-database-validation-agent).
 - **Performance:** the measurements, the conditions and the tool used.

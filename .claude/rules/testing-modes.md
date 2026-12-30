@@ -125,7 +125,7 @@ Every run that executes tests, in any mode, is saved to a persistent, project-sp
    - what was executed in this run, with its status (`quality-gates §2`) and finding class (`quality-gates §1`);
    - observations are stored as observations, never as bugs;
    - nothing planned, assumed or copied is stored as a result.
-5. **No secrets:** never store passwords, tokens, keys, cookies or personal data. Mask them as in `evidence-rules §4`.
+5. **No secrets:** never store passwords, tokens, keys, cookies or personal data. Mask secrets as in `evidence-rules §4`.
 6. **Evidence by reference:** evidence is stored as links (Drive URLs or local file links, `evidence-rules §2`), never as copies.
 7. **Memory is never a result:** it informs the next run (scope, priorities, retests, regression history). Every status is still executed in its own run (`quality-gates §2`).
 8. **When it cannot be saved** (no write access, an unidentified project, a read-only environment):

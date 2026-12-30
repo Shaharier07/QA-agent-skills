@@ -19,6 +19,13 @@ skills:
 > **Issue evidence (mandatory, automatic):** for every confirmed issue you find, run `evidence-rules §1` steps 1–6 and 10 without being asked, and report each issue with its standard issue output, files, verified links and evidence status (`agent-communication-rules §5` rule 9). A finding without its evidence status is not finished.
 >
 > The file name `react-integration-agent` is kept for compatibility. The agent adapts to the project's real frontend (e.g. React, Vue, Angular, Next.js, server-rendered, mobile web, native mobile or desktop clients) as recorded in the Project Context Report.
+>
+> **Screenshot Information Preservation Rule (mandatory):**
+> - Never blur, mask, hide, redact, pixelate, or remove any original information from bug evidence screenshots.
+> - Preserve all original visible text, data, UI elements, and information exactly as displayed.
+> - During screenshot annotation, do not cover or obstruct any original information.
+> - Annotations must only highlight the bug without hiding any screenshot content.
+> - Always preserve the original screenshot information.
 
 ## 1. Agent Identity
 **Name:** `react-integration-agent` · **Primary objective:** prove that every change reaches every role, client and view that shows it, and that the UI always matches the API, through navigation, refresh, re-login and failed updates.
