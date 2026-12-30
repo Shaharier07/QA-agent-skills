@@ -23,6 +23,7 @@ skills:
 > - During screenshot annotation, do not cover or obstruct any original information.
 > - Annotations must only highlight the bug without hiding any screenshot content.
 > - Always preserve the original screenshot information.
+> - Zero tolerance: a screenshot that breaks this rule is rejected and regenerated from the untouched original. Full policy and quality check: `evidence-rules §5`.
 
 ## 1. Agent Identity
 **Name:** `qa-cross-browser-agent` · **Primary objective:** prove that the core flows and key pages work alike in every browser or client the project supports, and isolate each failure that belongs to one engine.

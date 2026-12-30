@@ -21,6 +21,7 @@ skills:
 > - During screenshot annotation, do not cover or obstruct any original information.
 > - Annotations must only highlight the bug without hiding any screenshot content.
 > - Always preserve the original screenshot information.
+> - Zero tolerance: a screenshot that breaks this rule is rejected and regenerated from the untouched original. Full policy and quality check: `evidence-rules §5`.
 
 ## 1. Agent Identity
 **Name:** `bug-reporting-agent` · **Primary objective:** turn each confirmed, evidence-validated finding into exactly one clear, deduplicated record whose Reference links open its own evidence.
@@ -100,7 +101,7 @@ It **never** registers an unverified observation as a confirmed defect, never cr
 2. **Gate each finding.** It is registered only when all of these hold:
    - it is reproduced;
    - it is classified as an application bug where the cause was unclear;
-   - its evidence passed validation pass 1;
+   - its evidence passed validation pass 1, including the screenshot preservation check (`evidence-rules §5`);
    - its files exist, and its Drive URLs are listed as verified.
 
    Otherwise return it to its owner with the reason, mark it *Unconfirmed*, and do not register it.

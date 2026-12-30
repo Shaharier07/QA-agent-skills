@@ -386,6 +386,35 @@ if not CLAUDE_MD:
 if "## 7. Global rules (in `.claude/rules/`)" not in hero:
     P.append("hero: missing the pointer to .claude/rules/")
 
+# ---------------------------------------------------------------- screenshot preservation policy (evidence-rules §5)
+POLICY = ("All evidence screenshots must preserve 100% of the original visible application information. Blurring, masking, hiding, "
+          "redacting, pixelating, or covering any screenshot information is strictly prohibited. Annotations must only highlight "
+          "issues without obstructing original content.")
+for where, txt in [("CLAUDE.md", CLAUDE_MD)] + [("rules/" + r, RULES.get(r, "")) for r in ("evidence-rules", "universal-qa-rules", "testing-modes")]:
+    if POLICY not in txt:
+        P.append(f"{where}: the permanent screenshot rule is missing or reworded")
+if "## 5. Screenshot preservation policy (zero tolerance)" not in RULES.get("evidence-rules", ""):
+    P.append("rules/evidence-rules: missing §5 Screenshot preservation policy")
+NO_NOTE = {"qa-hero-orchestrator", "qa-testing-methodology-strategist", "qa-cpu-resource-guard", "qa-test-coverage-analysis"}
+need_note = [("skill " + n, t) for n, t in skills.items() if n not in NO_NOTE]
+need_note += [("agent " + n, t) for n, t in agents.items() if "qa-screenshot-annotation" in fm(t)[0].get("skills", [])
+              or n in ("qa-checker", "qa-failure-triage-agent", "qa-reporting-agent")]
+for name, t in need_note:
+    note = t.split("> **Screenshot Information Preservation Rule (mandatory):**", 1)[-1].split("\n\n", 1)[0] if "Preservation Rule (mandatory)" in t else ""
+    if "Never blur, mask, hide, redact, pixelate" not in note or "Zero tolerance" not in note or "evidence-rules §5" not in note:
+        P.append(f"{name}: no complete Screenshot Information Preservation Rule note")
+if "| **Any screenshot captured, annotated, combined or compared as evidence**" not in hero:
+    P.append("hero §6: no route from every evidence screenshot to qa-screenshot-annotation")
+if not (SK / "qa-screenshot-annotation/scripts/evidence_image.py").exists() or "evidence_image.py" not in skills.get("qa-screenshot-annotation", ""):
+    P.append("qa-screenshot-annotation: the tool scripts/evidence_image.py is missing or not used")
+for name, t in alltexts:                                   # wording that would allow masking (images or text) or covering again
+    for b in (r"[Mm]ask dynamic (content|regions)", r"([Ss]ecrets?|[Tt]okens?|[Pp]asswords?|[Kk]eys)( are| is)? masked", r"render[^.\n]{0,60}\(?masked\)?",
+              r"(translucent|semi-transparent) (fill|highlight)", r"(blur|redact|pixelate) (the |any |all )?(sensitive|personal|confidential|private)",
+              r"[Mm]ask (secrets|tokens|passwords|them|every secret|personal data)", r"\*\*\*\*[a-z]", r"\bmasked (request|response|before|result|excerpt)",
+              r"If the label covers anything relevant"):
+        if re.search(b, t):
+            P.append(f"{name}: wording that allows masking evidence or covering a screenshot /{b}/")
+
 # ---------------------------------------------------------------- testing modes and testing memory
 TM = RULES.get("testing-modes", "")
 for need in ("## 1. Mode selection", "## 2. Testing Mode", "## 3. Automation Code Generation Mode", "## 4. Automation Review Mode",

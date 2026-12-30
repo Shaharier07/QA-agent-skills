@@ -13,6 +13,7 @@ description: Use when the UI must be compared with an earlier version or approve
 > - During screenshot annotation, do not cover or obstruct any original information.
 > - Annotations must only highlight the bug without hiding any screenshot content.
 > - Always preserve the original screenshot information.
+> - Zero tolerance: a screenshot that breaks this rule is rejected and regenerated from the untouched original. Full policy and quality check: `evidence-rules §5`.
 
 ## 1. Purpose and scope
 Finds unintended visual changes by comparing **current** screenshots with a **baseline** of the same page, in the same state and conditions.
@@ -41,9 +42,9 @@ If no baseline exists, capture one, report "baseline created – no regressions 
    - disable animations and transitions (reduced-motion emulation or an injected style);
    - hide the caret, and scroll to the same position;
    - use the same feature flags.
-3. **Mask dynamic content only when justified**, e.g. clocks, relative dates, avatars, ads, live charts or carousels. List every mask with its reason in the report. Never mask the area under test.
+3. **Ignore dynamic content only when justified, and only in the comparison**, e.g. clocks, relative dates, avatars, ads, live charts or carousels. An ignore region leaves those pixels out of the diff calculation. It is never painted on, blurred into or cut out of an image: baseline, current and diff images keep everything visible (evidence-rules §5). Do not use a capture tool's `mask` option, because it paints over the screenshot. List every ignore region with its reason in the report, and never ignore the area under test.
 4. **Capture** each page × state × viewport × theme × language in the matrix. Name baselines `artifacts/visual-baseline/<PageKey>_<State>_<Viewport>_<Theme>_<Lang>.png` and current images the same way under `artifacts/visual-current/`.
-5. **Compare** with whatever is available: an existing visual-test tool in the project (e.g. Playwright `toHaveScreenshot`, BackstopJS, Percy), pixelmatch, or ImageMagick `compare`. Produce a diff image and a diff percentage. If no diff tool exists, build a side-by-side image with qa-screenshot-annotation's `combine()`, inspect it by eye, and say so in the report.
+5. **Compare** with whatever is available: an existing visual-test tool in the project (e.g. Playwright `toHaveScreenshot`, BackstopJS, Percy), pixelmatch, or ImageMagick `compare`. Produce a diff image and a diff percentage. If no diff tool exists, build a side-by-side image with qa-screenshot-annotation's `evidence_image.py combine`, inspect it by eye, and say so in the report.
 6. **Inspect every difference** above the noise threshold (default 0.1% of pixels; the project's own threshold wins):
 
    | Classification | Meaning |
@@ -54,7 +55,7 @@ If no baseline exists, capture one, report "baseline created – no regressions 
    | Rendering noise | Anti-aliasing or font hinting with no visible effect |
    | Needs review | Cannot be decided; ask the owner |
 
-7. **Report** regressions through the Issue Evidence Workflow (evidence-rules §1): a combined image (baseline | current | diff) plus an annotated current screenshot.
+7. **Report** regressions through the Issue Evidence Workflow (evidence-rules §1): a combined image (baseline | current | diff) plus an annotated current screenshot. All panels are the unaltered captures; a diff image is shown beside them, never instead of them.
 8. **Update the baseline** only for differences classified as Expected change, and only with the user's or owner's approval. Keep the old baseline file.
 
 ## 5. Validation rules
@@ -70,7 +71,7 @@ qa-screenshot-annotation (evidence, combined images), qa-responsive-testing / qa
 ```
 | Page | State | Viewport | Theme | Lang | Baseline file | Current file | Diff % | Classification | Impact | Bug ID | Evidence |
 ```
-Plus the capture conditions, the list of masks with reasons, and the baseline updates (approved by whom).
+Plus the capture conditions, the list of ignore regions with reasons, and the baseline updates (approved by whom).
 Issue types: `LayoutShift`, `MissingComponent`, `Overlap`, `Spacing`, `Alignment`, `Typography`, `Colour`, `DirectionRTL`.
 
 ## 8. Limitations and safety
@@ -83,7 +84,7 @@ Product list, Desktop 1920×1080, light, EN.
 - **Diff:** 3.4%, caused by the "Add to cart" button moving 12 px below the card edge.
   - Not in the release notes, and recaptured with the same data → **Regression**, `Overlap`.
   - Evidence: a combined image (baseline | current | diff) plus an annotated current screenshot.
-- **Second difference:** a different "Last updated" time. Masked as dynamic, with the reason recorded.
+- **Second difference:** a different "Last updated" time. Ignored in the comparison as dynamic, still visible in every image, with the reason recorded.
 
 ## 10. Quality criteria
 - Every matrix cell was compared under recorded, identical conditions, or marked invalid with a reason.

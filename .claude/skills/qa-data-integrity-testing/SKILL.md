@@ -13,6 +13,7 @@ description: Use when data must be proven correct and consistent everywhere it a
 > - During screenshot annotation, do not cover or obstruct any original information.
 > - Annotations must only highlight the bug without hiding any screenshot content.
 > - Always preserve the original screenshot information.
+> - Zero tolerance: a screenshot that breaks this rule is rejected and regenerated from the untouched original. Full policy and quality check: `evidence-rules §5`.
 
 ## 1. Purpose and scope
 Proves that stored data is correct and consistent everywhere it is shown or used.

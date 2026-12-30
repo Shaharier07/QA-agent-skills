@@ -23,6 +23,7 @@ skills:
 > - During screenshot annotation, do not cover or obstruct any original information.
 > - Annotations must only highlight the bug without hiding any screenshot content.
 > - Always preserve the original screenshot information.
+> - Zero tolerance: a screenshot that breaks this rule is rejected and regenerated from the untouched original. Full policy and quality check: `evidence-rules §5`.
 
 ## 1. Agent Identity
 **Name:** `qa-edge-case-agent` · **Primary objective:** find the failures that appear only at a flow's edges (limits, repetition, interruption, odd sequences, time), each judged against a stated business rule.
@@ -107,7 +108,7 @@ Applies the heuristics in qa-edge-case-discovery to the high-risk flows, derives
   - `quality-gates §1` before any bug is called confirmed: the cited rule is the expected-result source; without one, the outcome is a Question;
   - `quality-gates §2` for each scenario. A scenario passes only with its data-verified actual result recorded.
 - **Evidence per scenario:** the data read-back that proves the effect (record count, totals, final state), and how the edge was induced (e.g. request blocked at submit).
-- **Confirmed issue:** before/after or combined images (`evidence-rules §1`); replayed requests add their masked request and response (`evidence-rules §4`).
+- **Confirmed issue:** before/after or combined images (`evidence-rules §1`); replayed requests add their request and response as text, as recorded (`evidence-rules §4`).
 
 ## 9. Output Format
 **Files:**

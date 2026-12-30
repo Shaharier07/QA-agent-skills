@@ -1,6 +1,6 @@
 ---
 name: qa-screenshot-annotation
-description: Use whenever any agent or skill finds a new confirmed bug, failure or defect, or a retest result needs evidence - automatically, without being asked - capturing the original screen at the relevant viewport, annotating the exact problem area (rectangle, circle, highlight, arrow, label with values) without hiding information, combining related screenshots (expected vs actual, before/after, role vs role, desktop vs mobile, LTR vs RTL, steps) into one image, verifying the files, and writing the issue's Reference links into the test-case workbook. Mandatory for every confirmed issue.
+description: Use whenever any agent or skill finds a new confirmed bug, failure or defect, or a retest result needs evidence - automatically, without being asked - capturing the original screen at the relevant viewport, annotating a separate copy at the exact problem area (rectangle, circle, highlight, arrow, numbers, label with values) without blurring, masking or covering any information, combining related screenshots (expected vs actual, before/after, role vs role, desktop vs mobile, LTR vs RTL, steps) into one image, verifying the files, and writing the issue's Reference links into the test-case workbook. Mandatory for every confirmed issue.
 ---
 
 # Skill: Screenshot & Annotation (Bug Evidence)
@@ -13,6 +13,7 @@ description: Use whenever any agent or skill finds a new confirmed bug, failure 
 > - During screenshot annotation, do not cover or obstruct any original information.
 > - Annotations must only highlight the bug without hiding any screenshot content.
 > - Always preserve the original screenshot information.
+> - Zero tolerance: a screenshot that breaks this rule is rejected and regenerated from the untouched original. Full policy and quality check: `evidence-rules §5`.
 
 ## 1. Skill Name
 `qa-screenshot-annotation` — Screenshot & Annotation / Bug Evidence
@@ -20,7 +21,7 @@ description: Use whenever any agent or skill finds a new confirmed bug, failure 
 ## 2. Description
 Produces the visual evidence for a confirmed defect, all named per **qa-evidence-naming**:
 - the untouched **original** (`Actual`);
-- an **annotated** copy that pinpoints the problem;
+- an **annotated** copy, built from that original, that pinpoints the problem and keeps every original pixel of information;
 - a **combined** image when one screenshot cannot explain it.
 
 Uploads and links come from **qa-drive-evidence**, the issue record from **qa-issue-management**. This skill writes the test-case workbook rows (`write_refs`).
@@ -56,85 +57,40 @@ SQA-Evidence/Issues/BUG-012/BUG-012_Order_TotalMobile390_Annotated_01.png
 
 **Capture the original** (the page must be in the defective state at that moment):
 1. **Viewport:** use the viewport (and theme, language, role) where the issue occurs. A mobile-only defect is captured at the mobile size, and the viewport goes in Feature.
-2. **Context:** the problem element must be visible, with enough surroundings to recognise the page (title or header, the form or table it belongs to), and without unrelated areas.
+2. **Context:** the problem element must be visible, with enough surroundings to recognise the page (title or header, the form or table it belongs to), and the complete relevant screen stays in the picture.
    - Full page for short pages.
    - A viewport shot when a full page would lose the state (open dropdown, modal, toast) or shrink the defect.
    - On very long pages, a viewport shot of the element in context.
-3. Save `..._Actual_NN.png` untouched. The original is never edited, cropped or re-saved.
+3. Capture everything as the application shows it: no `mask` or privacy option, nothing hidden or replaced on the page first, PNG at the screen's own resolution.
+4. Save `..._Actual_NN.png` untouched. The original is never edited, cropped or re-saved.
+5. Read the position of each problem element in the same page state (needed for the marks below).
 
-**Annotate a copy** (never the original):
-- **Mark the exact area:**
-  - a **rectangle** (default);
-  - a **circle** for a small detail (icon, badge, single value);
-  - a **highlight** (outline + translucent fill) for a text range or region where a frame alone is unclear.
-  - Mark every part of a multi-part defect, e.g. two values that disagree.
-- **Arrow** from the label to each mark.
-- **Label:** what is wrong, with the values (actual vs expected), plus page › component, e.g. `Total 1,234.50 ≠ expected 1,243.50 | /orders/42 › Summary`. Keep it short and developer-friendly.
-- **Never hide information:**
-  - marks are outlines;
-  - the highlight fill is translucent;
-  - the label sits outside the marked area (above or below).
-  - Open the result. If the label covers anything relevant, move it (`labelPos`) or add an annotated close-up (next Sequence).
-
-Playwright example (no extra libraries). It wraps and clamps the label inside the viewport, and draws several marks for one defect:
-```js
-async function annotate(page, targets, text, opts = {}) {     // targets: a locator, or an array of locators (parts of ONE defect)
-  const { shape = 'rect', labelPos = 'auto' } = opts;          // shape 'rect' | 'circle' | 'highlight'; labelPos 'auto' | 'above' | 'below'
-  const boxes = [];
-  for (const t of Array.isArray(targets) ? targets : [targets]) {
-    await t.scrollIntoViewIfNeeded();
-    const b = await t.boundingBox();
-    if (!b) throw new Error('annotate: a target element is not visible');
-    boxes.push(b);
-  }
-  await page.evaluate(({ boxes, text, shape, labelPos }) => {
-    const sx = scrollX, sy = scrollY, vw = document.documentElement.clientWidth, R = '#E11D48';
-    const rs = boxes.map(b => ({ x: b.x + sx - 5, y: b.y + sy - 5, w: b.width + 10, h: b.height + 10 }));
-    const top = Math.min(...rs.map(r => r.y)), bottom = Math.max(...rs.map(r => r.y + r.h)), left = Math.min(...rs.map(r => r.x));
-    const lw = Math.min(440, vw - 16), tw = Math.min(lw, text.length * 7.6 + 16);   // max and estimated label width
-    const lh = Math.ceil((text.length * 7.6) / (lw - 16)) * 18 + 14;          // estimated wrapped height
-    const above = labelPos === 'above' || (labelPos === 'auto' && top - sy > lh + 48);
-    const ly = above ? top - lh - 40 : bottom + 40;
-    const lx = Math.min(Math.max(sx + 8, left), sx + vw - lw - 8);           // keep the label inside the viewport
-    const id = 'qa_m' + Math.random().toString(36).slice(2, 8);
-    const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-    const mark = r => shape === 'circle'
-      ? `<ellipse cx="${r.x + r.w / 2}" cy="${r.y + r.h / 2}" rx="${r.w / 2 + 6}" ry="${r.h / 2 + 6}" fill="none" stroke="${R}" stroke-width="3"/>`
-      : `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="3" stroke="${R}" stroke-width="3" fill="${shape === 'highlight' ? 'rgba(250,204,21,0.28)' : 'none'}"/>`;
-    const line = pts => `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="${R}" stroke-width="3" marker-end="url(#${id})"/>`;
-    const crosses = (x1, y1, x2, y2, self) => rs.some(o => o !== self && Array.from({ length: 41 }, (_, k) => k / 40).some(t => {
-      const x = x1 + (x2 - x1) * t, y = y1 + (y2 - y1) * t; return x > o.x - 2 && x < o.x + o.w + 2 && y > o.y - 2 && y < o.y + o.h + 2; }));
-    const arrow = (r, i) => {
-      const m = Math.min(12, r.w / 2), ay = above ? ly + lh : ly;
-      const ax = Math.min(Math.max(r.x + 16, lx + 16), lx + tw - 16);         // starts on the label
-      const tx = Math.min(Math.max(r.x + m, ax - 120), r.x + r.w - m), ty = above ? r.y - 3 : r.y + r.h + 3;   // ends on the mark's edge
-      if (!crosses(ax, ay, tx, ty, r)) return line([[ax, ay], [tx, ty]]);
-      // another mark is in the way: go round all marks and come in from the side, so no arrow covers a marked value
-      const right = Math.max(...rs.map(o => o.x + o.w)) + 14 + i * 8, left = Math.min(...rs.map(o => o.x)) - 14 - i * 8;
-      const side = right < sx + vw - 4 ? right : left > sx + 4 ? left : null;
-      if (side === null) return line([[ax, ay], [tx, ty]]);
-      const my = r.y + r.h / 2, ex = side === right ? r.x + r.w + 3 : r.x - 3;
-      return line([[Math.min(Math.max(side, lx + 16), lx + tw - 16), ay], [side, ay + (above ? 16 : -16)], [side, my], [ex, my]]);
-    };
-    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    s.setAttribute('class', '__qa_ann');
-    s.setAttribute('width', document.documentElement.scrollWidth); s.setAttribute('height', document.documentElement.scrollHeight);
-    s.style.cssText = 'position:absolute;left:0;top:0;z-index:2147483647;pointer-events:none;overflow:visible';
-    s.innerHTML = `<defs><marker id="${id}" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto"><path d="M0,0L14,7L0,14z" fill="${R}"/></marker></defs>
-      ${rs.map(mark).join('')}${rs.map(arrow).join('')}
-      <foreignObject x="${lx}" y="${ly}" width="${lw}" height="${lh + 60}" style="overflow:visible"><div xmlns="http://www.w3.org/1999/xhtml" style="display:inline-block;max-width:${lw}px;background:${R};color:#fff;font:bold 13px/18px Arial,sans-serif;padding:7px 8px;border-radius:4px;direction:ltr;word-wrap:break-word">${esc(text)}</div></foreignObject>`;
-    document.body.appendChild(s);
-  }, { boxes, text, shape, labelPos });
-}
-const clearAnnotations = page => page.evaluate(() => document.querySelectorAll('.__qa_ann').forEach(e => e.remove()));
-// const dir = 'SQA-Evidence/Issues/BUG-012', base = 'BUG-012_Order_TotalMobile390';
-// await page.screenshot({ path: `${dir}/${base}_Actual_01.png`, fullPage: true });
-// await annotate(page, [page.locator('#total'), page.locator('#lines')], 'Total 1,234.50 ≠ sum of lines 1,243.50 | /orders/42 › Summary', { shape: 'highlight' });
-// await page.screenshot({ path: `${dir}/${base}_Annotated_01.png`, fullPage: true });
-// await clearAnnotations(page);
+**Annotate a copy** (never the original, never a second capture) with this skill's tool, `scripts/evidence_image.py` (Python 3.9+ with Pillow 10.1+). It enforces the preservation policy (evidence-rules §5):
+- the saved original is placed unchanged, at 1:1, on a larger canvas;
+- the label goes into blank space beside the screenshot;
+- outlines, arrows and numbers are drawn only on empty pixels, so they pass behind text, icons and lines;
+- the copy is then compared with the original pixel by pixel. A defective copy is `REJECTED` and deleted.
+```bash
+T=.claude/skills/qa-screenshot-annotation/scripts/evidence_image.py      # or this skill's folder, when it is installed elsewhere
+D=SQA-Evidence/Issues/BUG-012
+python3 $T annotate $D/BUG-012_Order_TotalMobile390_Actual_01.png --scale 3 \
+  --mark 296,512,74,20 --mark 296,460,74,20,circle \
+  --label "Total 1,234.50 ≠ sum of lines 1,243.50 | /orders/42 › Summary"
+# writes BUG-012_Order_TotalMobile390_Annotated_01.png beside it (Retest → RetestAnnotated) and prints ACCEPTED or REJECTED with the reasons
 ```
-- If the browser tool cannot inject an overlay, annotate a **copy** of the saved original with an image tool (e.g. Pillow `ImageDraw.rectangle/ellipse/line/text`).
-- **Non-visual defects** (API, database, log, performance): render the relevant masked request/response, query result, log or waterfall into a page, and annotate that the same way.
+- **Mark the exact area,** one `--mark X,Y,W,H[,shape]` per part of the defect (e.g. two values that disagree):
+  - `rect` (default);
+  - `circle` for a small detail (icon, badge, single value);
+  - `highlight` for a text range or region where one frame is unclear: a double outline, never a fill.
+  - Several marks are numbered 1, 2, 3… automatically, and every mark gets its arrow.
+- **Coordinates** are pixels of the screenshot. From a browser, take the element's box and pass the device pixel ratio as `--scale`:
+  - full-page capture: `const r = el.getBoundingClientRect(); [r.x + scrollX, r.y + scrollY, r.width, r.height]`;
+  - viewport capture: the same without `scrollX` and `scrollY`;
+  - no page evaluation (mobile, desktop): read the box from the saved original, with `--scale 1`.
+- **Label:** what is wrong, with the values (actual vs expected), plus page › component, e.g. `Total 1,234.50 ≠ expected 1,243.50 | /orders/42 › Summary`. Keep it short and developer-friendly.
+- **Photos, maps and busy charts** have no empty space for an outline. The tool leaves them untouched and shows the columns and rows of the mark with red bars in the blank edges. Name the exact element in the label.
+- **Non-visual defects** (API, database, log, performance): render the relevant request/response, query result, log or waterfall into a page, capture it, and annotate it the same way. Its values stay as recorded, without asterisks (evidence-rules §5).
+- **Without Pillow:** ask to install it, or do the same with the session's image tool: a larger canvas, the original at 1:1, the label beside it, thin outlines and arrows through empty areas only. Then run `verify ORIGINAL ANNOTATED --origin X,Y` where Pillow exists, or open both files side by side, go through the quality check, and report that the pixel comparison was not run.
 
 **Combined screenshot** (supplementary; the individual pairs always stay):
 - **When it is required:** whenever the issue can only be understood by looking at more than one screen or state, for example:
@@ -153,33 +109,21 @@ const clearAnnotations = page => page.evaluate(() => document.querySelectorAll('
   - one caption per panel: label (e.g. `Expected`, `Actual`, `1.`) + role / viewport / theme / language + page;
   - one title line: TC ID, Issue ID, actual vs expected.
 - **Layout:** side by side for 2 panels (`row`), stacked for 3+ or wide pages (`column`), in step or comparison order.
-- **Readability:** panels stay at 1:1 scale (no stretching or cropping). Keep dimensions consistent by capturing compared states at the same viewport and zoom, unless the viewport is what is being compared.
-```js
-const fs = require('fs'), path = require('path');
-async function combine(page, files, out, captions = [], title = '', layout = 'row') {   // separate page, not the app tab
-  const ids = new Set([...files, out].map(f => path.basename(f).split('_')[0]));
-  if (ids.size !== 1) throw new Error('combine: all panels and the output must belong to the same issue');
-  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const img = (f, i) => `<figure style="margin:0"><figcaption style="font:bold 15px Arial;color:#E11D48;padding:6px 0">${esc(captions[i] || '')}</figcaption>
-    <img src="data:image/png;base64,${fs.readFileSync(f).toString('base64')}" style="display:block;border:1px solid #999"></figure>`;
-  await page.setViewportSize({ width: 800, height: 600 });
-  await page.setContent(`<body style="margin:0;background:#fff"><div id="c" style="display:inline-block;padding:16px">
-    ${title ? `<div style="font:bold 17px Arial;color:#111;padding-bottom:10px">${esc(title)}</div>` : ''}
-    <div style="display:flex;flex-direction:${layout};gap:24px;align-items:flex-start">${files.map(img).join('')}</div></div></body>`);
-  await page.evaluate(() => Promise.all([...document.images].map(i => i.decode())));
-  await page.locator('#c').screenshot({ path: out });                         // element shot = whole composite at 1:1
-}
-// await combine(page2, [`${dir}/BUG-014_Vendor_Price_Annotated_01.png`, `${dir}/BUG-014_Vendor_Price_Annotated_02.png`],
-//   `${dir}/BUG-014_Vendor_Price_Combined_01.png`,
-//   ['Expected · Admin › /products/12 — price 120.00', 'Actual · Vendor › /products/12 — price 100.00 (after refresh)'],
-//   'TC_014 · BUG-014 · Vendor shows 100.00, expected 120.00 after the admin change');
+- **Readability:** panels stay complete and at 1:1 scale (`combine` checks this pixel by pixel). Keep dimensions consistent by capturing compared states at the same viewport and zoom, unless the viewport is what is being compared.
+```bash
+D=SQA-Evidence/Issues/BUG-014
+python3 $T combine $D/BUG-014_Vendor_Price_Combined_01.png $D/BUG-014_Vendor_Price_Annotated_01.png $D/BUG-014_Vendor_Price_Annotated_02.png \
+  --caption "Expected · Admin › /products/12 — price 120.00" --caption "Actual · Vendor › /products/12 — price 100.00 (after refresh)" \
+  --title "TC_014 · BUG-014 · Vendor shows 100.00, expected 120.00 after the admin change" --layout row
 ```
 
-**Verify** every file:
+**Verify** every file (the quality check of evidence-rules §5):
 - it exists, is larger than 0 bytes and starts with the PNG signature;
-- **open** each annotated and combined image: the mark is on the right element, the label is readable, nothing relevant is hidden, the captions and title are present.
+- the tool printed `ACCEPTED` for it. To repeat the check: `verify ORIGINAL ANNOTATED`, `verify-combined COMBINED PANEL...`;
+- **open** the original: it is sharp, complete, readable, unmasked, and shows the bug. The tool cannot judge this for you;
+- **open** each annotated and combined image: the mark is on the right element, the label is readable, nothing is hidden, the captions and title are present.
 
-If not, recapture or rebuild it with the next Sequence.
+A file that fails is **rejected**: delete the rejected annotated or combined copy and regenerate it from the untouched original under the same name, so the pair keeps its Sequence. When the original itself is defective, recapture it with the next Sequence. Never submit, upload or link a rejected image; if it was already uploaded, upload the new copy and rebuild its Reference link (qa-drive-evidence).
 
 **Hand-off:**
 - the annotated and combined files → **qa-drive-evidence** (upload, verified Drive URLs, then the Reference links);
@@ -254,9 +198,9 @@ def write_refs(xlsx, tc_id, status, actual, bug_id="", files=(), verified_drive=
 2. Get the issue ID: your block, `next_id` when alone, or the existing ID for a retest.
 3. Generate the filenames per qa-evidence-naming (`next_name`); nothing is overwritten.
 4. Set the viewport and state, reproduce, then capture the original.
-5. Annotate (marks, arrows, label), capture the annotated copy, and clear the overlay.
+5. Annotate a copy of the saved original with `evidence_image.py annotate` (marks, arrows, label). `REJECTED` → fix the marks and run it again.
 6. Decide whether a combined image is needed. If yes, capture every panel as its own original + annotated pair, then build and verify the combined image.
-7. Verify all files: they exist, are PNG and are visually correct.
+7. Verify all files with the quality check (evidence-rules §5): `ACCEPTED` by the tool, opened, and visually correct. Reject and regenerate any that fail.
 8. Upload the annotated and combined files and verify them (qa-drive-evidence), giving the verified Drive URLs.
 9. The named writer records the issue (qa-issue-management) and the test-case row (`write_refs`), with the Reference links, and verifies after saving.
 10. Return the issue with its files, links and evidence status (evidence-rules §1 step 10).
@@ -264,7 +208,7 @@ def write_refs(xlsx, tc_id, status, actual, bug_id="", files=(), verified_drive=
 ## 6. Testing Checklist
 - [ ] Original (`_Actual_NN`) captured at the relevant viewport, with context; never edited
 - [ ] Annotated copy beside it with the same Sequence; marks on the exact element(s); arrow; label with actual vs expected and page › component
-- [ ] Annotation hides nothing relevant (opened and checked)
+- [ ] Nothing blurred, masked, covered, cropped or resized: `ACCEPTED` by `evidence_image.py`, then opened and checked (evidence-rules §5)
 - [ ] Combined image when the issue spans several screens or states (one issue only, captioned panels, title line), and none when one image is enough
 - [ ] Filenames per qa-evidence-naming; nothing overwritten
 - [ ] Files verified on disk
@@ -284,7 +228,8 @@ For every confirmed issue:
 - **Fail:** any of these:
   - a missing or edited original;
   - a missing annotated file, or an annotation without a mark, arrow or label;
-  - a label covering the defect;
+  - any original information blurred, masked, redacted, covered, cropped away or made unreadable (evidence-rules §5, zero tolerance);
+  - an annotated copy that was not compared with its original, without saying so;
   - an overwritten file;
   - a multi-screen issue without a combined image, or a combined image mixing issues or without captions;
   - a bad filename;

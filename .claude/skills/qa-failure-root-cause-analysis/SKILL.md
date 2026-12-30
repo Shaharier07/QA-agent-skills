@@ -13,6 +13,7 @@ description: Use when a test, check or application behaviour failed and the caus
 > - During screenshot annotation, do not cover or obstruct any original information.
 > - Annotations must only highlight the bug without hiding any screenshot content.
 > - Always preserve the original screenshot information.
+> - Zero tolerance: a screenshot that breaks this rule is rejected and regenerated from the untouched original. Full policy and quality check: `evidence-rules §5`.
 
 ## 1. Purpose and scope
 Determines **why** something failed, so only real application bugs are reported as bugs, and every other failure goes to the right owner.
@@ -73,7 +74,7 @@ Only rows with category **Actual application bug** and confidence **Confirmed** 
 
 ## 8. Limitations and safety
 - Read-only investigation: never change application code, configuration or data in shared environments to "prove" a cause without authorisation.
-- Mask secrets in logs and network excerpts.
+- Mask nothing in logs, network excerpts or screenshots; values stay as recorded (evidence-rules §4, §5).
 - If the evidence needed (server logs, a database) is not available, the result stays a Hypothesis. Say what access would confirm it.
 
 ## 9. Example

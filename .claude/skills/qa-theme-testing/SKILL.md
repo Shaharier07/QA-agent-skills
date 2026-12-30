@@ -13,6 +13,7 @@ description: Use when an application offers dark and light (or other) themes - e
 > - During screenshot annotation, do not cover or obstruct any original information.
 > - Annotations must only highlight the bug without hiding any screenshot content.
 > - Always preserve the original screenshot information.
+> - Zero tolerance: a screenshot that breaks this rule is rejected and regenerated from the untouched original. Full policy and quality check: `evidence-rules §5`.
 
 ## 1. Skill Name
 `qa-theme-testing` — Dark & Light Mode Testing

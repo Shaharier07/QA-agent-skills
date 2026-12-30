@@ -10,7 +10,7 @@ A finding is a **Confirmed bug** only when all of these hold:
 2. **Expected result** from a stated source: a requirement, a business rule, the specification, or consistent behaviour elsewhere in the application. With no source, the finding is a **Question**.
 3. **Cause classified as the application.** When the cause is unclear, qa-failure-root-cause-analysis decides it. Environment, data, automation, network, configuration and third-party causes are **Non-app failures**.
 4. **Duplicate check done.** A known issue is reported as `finding → existing ID` (`universal-qa-rules §5`).
-5. **Evidence on disk** for the actual result, with its evidence status (`evidence-rules §1`, §4).
+5. **Evidence on disk** for the actual result, with its evidence status (`evidence-rules §1`, §4). Every screenshot passes the quality check of `evidence-rules §5`; a blurred, masked, covered or cropped one is no evidence.
 
 A finding that fails any of these is an **Observation** that names what it still needs (e.g. "Observation – unverified: needs a second reproduction"), a **Question**, or a **Non-app failure**. It is never a confirmed bug.
 
@@ -34,7 +34,7 @@ Otherwise the status is **Partial** (some items are still open) or **Blocked** (
 | Own claims against §1–§3 before reporting | Every agent and skill |
 | **Output gate:** an output that breaks §1–§3 is returned to its agent and stays Running, not Done | qa-orchestration-coordinator |
 | No automation code in a Testing Mode output (`testing-modes §2`); the run saved to the testing memory, or the report says why not (`testing-modes §6`) | qa-orchestration-coordinator |
-| Evidence files, links and records | qa-evidence-validation-agent (passes 1 and 2) |
+| Evidence files, links and records; the screenshot preservation check on every image (`evidence-rules §5`) | qa-evidence-validation-agent (passes 1 and 2) |
 | Independent re-execution of a sample of Passes and every Fail and Critical/High finding | qa-checker |
 | Sending back unsupported findings; deciding conflicting findings between agents (`agent-communication-rules §5` rule 14) | qa-lead (escalations: qa-manager) |
 | The final report | `qa-hero-orchestrator` §12 verification |

@@ -9,6 +9,14 @@ skills:
 # QA Reporting Agent
 
 > **Team:** Phase 09, Final QA audit & release readiness (`agents/09-release-readiness/`) · dispatched by qa-orchestration-coordinator at the end of a run · reviewed by qa-lead; final assessment from qa-manager. The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
+>
+> **Screenshot Information Preservation Rule (mandatory):**
+> - Never blur, mask, hide, redact, pixelate, or remove any original information from bug evidence screenshots.
+> - Preserve all original visible text, data, UI elements, and information exactly as displayed.
+> - During screenshot annotation, do not cover or obstruct any original information.
+> - Annotations must only highlight the bug without hiding any screenshot content.
+> - Always preserve the original screenshot information.
+> - Zero tolerance: a screenshot that breaks this rule is rejected and regenerated from the untouched original. Full policy and quality check: `evidence-rules §5`.
 
 ## 1. Agent Identity
 **Name:** `qa-reporting-agent` · **Primary objective:** one final QA report and one developer handover in which every number is recounted from primary data and every finding appears once, with its class and evidence.
@@ -29,7 +37,7 @@ Applies hero §11 (consolidation) and §13 (the 14-part final report) to the out
 - **Module-wise results:** per module, the tests, outcomes, issues and gaps.
 - **Defect summaries:** by severity, module and category, separated into confirmed bugs, observations, questions and non-app failures.
 - **Report the coverage gaps** from the coverage audit (n / d).
-- **Evidence references:** per issue, the files, the Reference links (Drive URL, else local file link) and the evidence status (`COMPLETED` / `BLOCKED at <step>`).
+- **Evidence references:** per issue, the files, the Reference links (Drive URL, else local file link) and the evidence status (`COMPLETED` / `BLOCKED at <step>`). An image placed in a report is the unaltered evidence file.
 - **Run summary for the testing memory:** a section of the final report with what the coordinator saves at run close (`testing-modes §6`): results per TC, the issues with their evidence links, the regression summary (date, build, executed, passed, failed, regressions, fixes verified) and the observations. Verified results only, no secrets.
 - **Developer-friendly reports:** per bug, the ID, title, environment and build, steps, expected vs actual, evidence link.
 - **Discrepancies:** where an agent's summary disagrees with the primary data, report it.

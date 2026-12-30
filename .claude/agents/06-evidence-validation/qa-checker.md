@@ -16,6 +16,7 @@ skills:
 > - During screenshot annotation, do not cover or obstruct any original information.
 > - Annotations must only highlight the bug without hiding any screenshot content.
 > - Always preserve the original screenshot information.
+> - Zero tolerance: a screenshot that breaks this rule is rejected and regenerated from the untouched original. Full policy and quality check: `evidence-rules §5`.
 
 ## 1. Agent Identity
 **Name:** `qa-checker` · **Primary objective:** independent proof that the reported results, findings and evidence are true, and that the QA skills and agents themselves work.
@@ -179,13 +180,13 @@ For each skill, execute the minimal sample on the controlled target and compare 
 | auth-role-permission | direct URL + request replay as the wrong role; IDOR with two accounts of one role | 401/403 verified server-side; seeded IDOR found; roles restored |
 | performance-testing | 3 cold + 3 warm runs of 2 pages, network log | medians with conditions and thresholds; seeded duplicate request and slow endpoint found |
 | cross-browser-testing | one flow in every available engine | matrix filled; seeded engine-specific failure found; missing browsers Not Executed with reason |
-| visual-regression-testing | baseline + current with one seeded layout shift and one changing timestamp | shift classified Regression; timestamp masked or classified Dynamic data, not a bug |
+| visual-regression-testing | baseline + current with one seeded layout shift and one changing timestamp | shift classified Regression; timestamp ignored in the comparison or classified Dynamic data, not a bug, and still visible in every image |
 | autonomous-exploratory-testing | one 20-min charter on a module with a seeded journey bug | session sheet complete; seeded bug found and duplicate-checked; not-explored list present |
 | edge-case-discovery | one flow with a seeded double-submit bug | each scenario cites a rule; duplicate record detected by data, not by message |
 | failure-root-cause-analysis | three seeded failures: script timing, test data, real bug | each correctly classified; only the real bug reported, marked Confirmed |
 | test-coverage-analysis | ledgers + workbook with known counts | percentages show n / d and equal the known counts; no unsupported 100%; gaps listed with skills |
 | regression-testing | baseline with one "Fixed" bug that is still broken | classified Still Reproducible / FIX_FAILED; stable items STABLE |
-| screenshot-annotation | controlled injected overlap | actual + annotated PNGs exist; names valid and unique; annotation has box+arrow+text+page; the Reference cell holds only direct links (Drive URL, else `file:///`) to those files, and a Pass row's cell is empty; multi-screen seeded bug also has a valid, readable `_Combined_NN` PNG of that issue only |
+| screenshot-annotation | controlled injected overlap, on a page with personal data and dense text; then copies seeded with a blur, a black box, asterisks, a crop and a label over text | actual + annotated PNGs exist; names valid and unique; annotation has box+arrow+text+page; `evidence_image.py verify` accepts the real copy and rejects every seeded one; the Reference cell holds only direct links (Drive URL, else `file:///`) to those files, and a Pass row's cell is empty; multi-screen seeded bug also has a valid, readable `_Combined_NN` PNG of that issue only |
 | issue-management | issue list copy with one known bug, then the same bug found again plus one new bug | known bug reported as a duplicate (no new record, no new screenshots); new bug added once with the next ID, its standard fields and Reference links only; formatting and other rows unchanged; the write verified after save |
 | drive-evidence | upload to a test folder (or no Drive access) | file name equals local name, metadata and access verify, the Reference cell holds the direct Drive URL; or the upload is reported FAILED, no URL is written, and the cell holds the verified local file link |
 | hero-orchestrator | a retest request with an issue-list copy, and a request whose skill is missing | routes to regression + issue-management + Issue Evidence Workflow; updates instead of duplicating a skill; final report counts match the ledgers and files |
@@ -196,7 +197,7 @@ Verification of every screenshot claim, by the checker itself:
 - `ls` the issue's `SQA-Evidence/Issues/<IssueID>/` (or `Retesting/`) folder; every Annotated file has its Actual pair;
 - the regex from qa-evidence-naming;
 - the PNG magic bytes;
-- **open the annotated image and look at it**;
+- **open the original and the annotated image and look at both**: nothing blurred, masked, covered or cropped (`evidence-rules §5`);
 - read the Reference cell with an independent reader: every line is a direct link (qa-drive-evidence `bad_reference_lines` returns nothing) and resolves to this issue's file on disk or on Drive;
 - no filename, generic text ("Screenshot attached", "Drive upload failed"), markdown label or unverified URL appears in any Reference cell;
 - the other columns are unchanged compared with the original copy.

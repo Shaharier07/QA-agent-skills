@@ -13,6 +13,7 @@ description: Use when testing login, logout, sessions, user roles or permissions
 > - During screenshot annotation, do not cover or obstruct any original information.
 > - Annotations must only highlight the bug without hiding any screenshot content.
 > - Always preserve the original screenshot information.
+> - Zero tolerance: a screenshot that breaks this rule is rejected and regenerated from the untouched original. Full policy and quality check: `evidence-rules §5`.
 
 ## 1. Purpose and scope
 Validates authentication, authorization and role-based access control, in the UI **and** on the server.
@@ -54,7 +55,7 @@ Validates authentication, authorization and role-based access control, in the UI
 - Re-test every leak with a fresh session before reporting it.
 
 ## 6. Dependencies
-qa-page-action-coverage (pages and actions per role), qa-api-integration-testing (endpoint inventory, request replay), qa-data-integrity-testing (data shown to each role), qa-screenshot-annotation (evidence, with tokens masked), qa-issue-management (duplicate check).
+qa-page-action-coverage (pages and actions per role), qa-api-integration-testing (endpoint inventory, request replay), qa-data-integrity-testing (data shown to each role), qa-screenshot-annotation (evidence; nothing is masked in an image, evidence-rules §5), qa-issue-management (duplicate check).
 
 ## 7. Output format
 `artifacts/reports/auth-permission-<YYYYMMDD>.md`:
@@ -66,7 +67,7 @@ Issue types: `AuthN`, `AuthZ`, `IDOR`, `PermissionLeak`, `PrivilegeEscalation`, 
 
 ## 8. Limitations and safety
 - Use only authorised test accounts and environments.
-- Mask tokens, cookies and passwords in every output (`Bearer ****abcd`).
+- Tokens, cookies and passwords in the evidence stay as recorded, in text and screenshots; nothing is masked (evidence-rules §4, §5).
 - No brute force, denial of service or exploitation beyond confirming that access is possible.
 - If a probe exposes **real** user data: stop that probe, download nothing, and report it to the user immediately.
 
@@ -77,7 +78,7 @@ Rule: vendors manage only their own products.
   - Expected: 403.
   - Actual: 200, and the product disappears for Vendor B.
 - **Verdict:** `IDOR`, Critical.
-- **Evidence:** a masked request/response, plus a combined screenshot of Vendor B's list before and after.
+- **Evidence:** the request/response as text, as recorded, plus a combined screenshot of Vendor B's list before and after.
 
 ## 10. Quality criteria
 - Every role × resource cell has a result, or a reason it was not tested.

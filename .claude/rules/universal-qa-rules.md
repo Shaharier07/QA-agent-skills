@@ -5,7 +5,7 @@ These rules apply to every QA and testing task in this project: every `qa-*` ski
 The rules are split across five files:
 - **This file:** what every task must respect.
 - **`agent-communication-rules.md`:** how agents are activated and work together.
-- **`evidence-rules.md`:** evidence, issue records and Reference cells.
+- **`evidence-rules.md`:** evidence, the screenshot preservation policy, issue records and Reference cells.
 - **`quality-gates.md`:** when a bug, a result, a task or a release may be called confirmed, passed, complete or ready.
 - **`testing-modes.md`:** which mode a task runs in (testing by default; automation code only on the user's explicit request), and the project's testing memory.
 
@@ -79,3 +79,4 @@ CPU 95% is a hard ceiling, not a target; aim below 80–85%. Parallel limits are
 6. Work only within your assigned responsibility (`agent-communication-rules §5`).
 7. Modify only the files the task needs.
 8. Return structured results (`agent-communication-rules §7`) to whoever assigned the task, including completion and blockers. Never skip an assigned item silently.
+9. **Screenshots keep everything** (`evidence-rules §5`, zero tolerance): All evidence screenshots must preserve 100% of the original visible application information. Blurring, masking, hiding, redacting, pixelating, or covering any screenshot information is strictly prohibited. Annotations must only highlight issues without obstructing original content.

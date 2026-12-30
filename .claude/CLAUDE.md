@@ -14,3 +14,4 @@ This project includes a QA skill and agent system in `.claude/`. Use it for ever
    - `testing-modes.md`
 
    Nothing is called confirmed, passed, complete or ready without the evidence `quality-gates.md` requires.
+6. **Never blur, mask, hide or cover anything in a screenshot** (`rules/evidence-rules.md` §5, zero tolerance, in every session and mode): "All evidence screenshots must preserve 100% of the original visible application information. Blurring, masking, hiding, redacting, pixelating, or covering any screenshot information is strictly prohibited. Annotations must only highlight issues without obstructing original content."

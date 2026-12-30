@@ -13,6 +13,7 @@ description: Use when testing a REST or GraphQL API or the API behind a UI - end
 > - During screenshot annotation, do not cover or obstruct any original information.
 > - Annotations must only highlight the bug without hiding any screenshot content.
 > - Always preserve the original screenshot information.
+> - Zero tolerance: a screenshot that breaks this rule is rejected and regenerated from the untouched original. Full policy and quality check: `evidence-rules §5`.
 
 ## 1. Skill Name
 `qa-api-integration-testing` — API & Integration Testing
@@ -43,9 +44,9 @@ Detect wrong status codes, schema/data errors, auth/authorization holes, poor er
   - **Consistency**: list counts equal totals and pagination metadata is correct. Whether UI values equal API values is judged by **qa-data-integrity-testing** using the responses captured here.
   - **Timings**: record each call's duration in the output; slowness and payload size are judged by **qa-performance-testing**.
 - **GraphQL** (when the API is GraphQL): errors usually arrive as HTTP 200 with an `errors` array, so judge `data` and `errors`, not only the status code. Test required arguments and types, unknown fields, nulls in nested objects and cursor pagination, and record whether introspection and query depth/complexity limits follow the project's policy (observe only; no heavy queries).
-- Use the tokens obtained by real login for each role. Never print secrets or tokens into reports; mask them (`Bearer ****abcd`).
+- Use the tokens obtained by real login for each role. Tokens and other secrets in requests, responses and reports stay as recorded, not masked (evidence-rules §4).
 - Use only test data. No write calls against production without authorisation.
-- Evidence via **qa-screenshot-annotation**: screenshot the UI state related to the call. Where there is no UI, render the request/response (masked) on a page and annotate it. Also attach the HAR or network-log excerpt path in the Actual Result. Issue types: `StatusCode`, `Schema`, `Validation`, `ErrorHandling`, `PaginationMeta`.
+- Evidence via **qa-screenshot-annotation**: screenshot the UI state related to the call. Where there is no UI, render the relevant request/response on a page with its values as recorded, capture it and annotate it (evidence-rules §5: no asterisks or masking). Also attach the HAR or network-log excerpt path in the Actual Result. Issue types: `StatusCode`, `Schema`, `Validation`, `ErrorHandling`, `PaginationMeta`.
 - Excel: update only Actual Result, Execution Status, Bug ID and Screenshot Reference (direct links only, qa-drive-evidence).
 
 ## 5. Execution Steps
@@ -63,14 +64,14 @@ Detect wrong status codes, schema/data errors, auth/authorization holes, poor er
 - [ ] 400/422 with clear messages; no partial writes
 - [ ] 404 for missing resources
 - [ ] UI handles 5xx/timeouts/offline gracefully
-- [ ] Secrets masked in all outputs
+- [ ] Nothing masked in any text output, report or screenshot
 
 ## 7. Expected Results
 Every endpoint returns correct status codes and schema-valid data, returns clear errors, and the UI handles failures gracefully.
 
 ## 8. Pass/Fail Criteria
 - **Pass**: all cases for the endpoint behave as expected.
-- **Fail**: any deviation, with the actual result (method, URL, status, masked response excerpt) + evidence.
+- **Fail**: any deviation, with the actual result (method, URL, status, response excerpt) + evidence.
 - **Blocked**: an endpoint requires an unavailable role/data/service (reason required).
 
 ## 9. Required Inputs and Outputs
@@ -78,5 +79,5 @@ Every endpoint returns correct status codes and schema-valid data, returns clear
 
 **Outputs**:
 - `artifacts/reports/api-<YYYYMMDD>.md`: | TC ID | Method | Endpoint | Role | Case | Expected | Actual | Time ms | Status | Bug ID | Screenshot |
-- `artifacts/reports/network-<TC_ID>.json` (masked) for failures
+- `artifacts/reports/network-<TC_ID>.json` (as recorded) for failures
 - Excel rows updated; evidence per **qa-screenshot-annotation**

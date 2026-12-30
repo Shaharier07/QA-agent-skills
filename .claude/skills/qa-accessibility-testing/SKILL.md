@@ -13,6 +13,7 @@ description: Use when checking whether an application is usable by people with d
 > - During screenshot annotation, do not cover or obstruct any original information.
 > - Annotations must only highlight the bug without hiding any screenshot content.
 > - Always preserve the original screenshot information.
+> - Zero tolerance: a screenshot that breaks this rule is rejected and regenerated from the untouched original. Full policy and quality check: `evidence-rules §5`.
 
 ## 1. Purpose and scope
 Evaluates accessibility against WCAG. The default target is **WCAG 2.2 level AA**; use the project's own target (e.g. 2.1 AA, AAA, EN 301 549) when one is given.

@@ -85,7 +85,7 @@ Grouped by when a task needs the skill. The folders stay flat: Claude Code disco
 | **08 Visual & UI** | `qa-visual-regression-testing` | Baseline vs current comparison; baseline management | Needs stable pages; not alongside changes to them |
 |  | `qa-ui-ux-testing` | Visual consistency, overlap, assets, component states (loading/empty/error) on single screens | Parallel |
 | **09 Performance** | `qa-performance-testing` | Page and API timings, Web Vitals, request hygiene, assets, the app's resource growth | Alone on the machine |
-| **10 Evidence & documentation** | `qa-screenshot-annotation` | Capture, annotate, combine screenshots; test-case workbook rows (`write_refs`) | Parallel, per issue |
+| **10 Evidence & documentation** | `qa-screenshot-annotation` | Capture, annotate, combine and verify screenshots with nothing blurred, masked or covered (evidence-rules §5); test-case workbook rows (`write_refs`) | Parallel, per issue |
 |  | `qa-evidence-naming` | Evidence filenames and the `SQA-Evidence/` folders (single source of truth) | Parallel |
 |  | `qa-drive-evidence` | Drive upload, verification and access; the Reference-cell link rule | Parallel, per issue |
 | **11 Defect management & RCA** | `qa-issue-management` | Issue list (workbook, Google Sheet or tracker): duplicate detection, new issues, status updates, the standard issue output | Reads in parallel; one writer at a time |
@@ -125,10 +125,12 @@ Select by what the task needs, not by skill names. Do not run a skill just becau
 | Coverage / "what's untested" | test-coverage-analysis |
 | Which testing methods or techniques, in what order; a test strategy for a feature, module, build or release | testing-methodology-strategist |
 | Languages, themes, viewports | rtl-language / theme / responsive |
-| Screenshot evidence, naming, Drive, Excel | screenshot-annotation, evidence-naming, drive-evidence, issue-management |
+| **Any screenshot captured, annotated, combined or compared as evidence**, in any task (bug, retest, before/after, exploratory, visual, Excel test cases) | always screenshot-annotation + evidence-naming (+ drive-evidence for uploads and links, + issue-management for issue records) |
 | More than one agent, browser or worker, or a heavy run (full crawl, viewport/theme/language/browser matrix, performance measurement) | cpu-resource-guard, from the start |
 
 **Evidence:** every confirmed finding goes through the *Issue Evidence Workflow* (evidence-rules §1), whichever skill found it; failure-root-cause-analysis comes first when the cause is not obvious.
+
+**Screenshots:** no other skill, agent or ad-hoc tool captures or annotates evidence in its own way. Whichever skill needs a screenshot, `qa-screenshot-annotation` is selected with it, and the preservation policy applies (evidence-rules §5, zero tolerance): nothing is blurred, masked, hidden, redacted, pixelated or covered, and a defective image is rejected and regenerated.
 
 ## 7. Global rules (in `.claude/rules/`)
 The shared rules live in `.claude/rules/`, and Claude Code loads them automatically into every session and agent in the project. If they are not in your context (for example, because the skills were installed without that folder), read them before testing. Other files cite them by file and section, e.g. `evidence-rules §1`.
@@ -136,7 +138,7 @@ The shared rules live in `.claude/rules/`, and Claude Code loads them automatica
 | File | Holds |
 |---|---|
 | `universal-qa-rules.md` | Project context first; no Pass without execution; complete coverage; quality validation; no duplicate issues; retesting; safety; resources; project and platform independence; conduct of every agent and skill |
-| `evidence-rules.md` | The Issue Evidence Workflow (10 steps, owners, evidence status); Excel, issue files and Drive, including the Reference column rule; minimum bug content; evidence beyond screenshots |
+| `evidence-rules.md` | The Issue Evidence Workflow (10 steps, owners, evidence status); Excel, issue files and Drive, including the Reference column rule; minimum bug content; evidence beyond screenshots; the screenshot preservation policy and its quality check (§5) |
 | `quality-gates.md` | When a bug is confirmed, a result passed, a task complete and a release ready; who enforces each gate |
 | `agent-communication-rules.md` | Activation and dispatch; the communication workflow; phases; team rules; results path; standard agent output; terms |
 | `testing-modes.md` | The four modes (testing by default; automation code generation, review and execution only on the user's explicit request) and the test execution memory |
@@ -195,6 +197,7 @@ Answer each with evidence; any "no" means the task is not complete. Say what is 
 - [ ] Existing issues read before adding any; duplicates skipped
 - [ ] Every bug reproduced, root cause classified where unclear, evidence captured (annotated, combined where useful)
 - [ ] Every confirmed issue went through the Issue Evidence Workflow (evidence-rules §1): evidence status `COMPLETED`, or `BLOCKED at <step>` with the blocker reported
+- [ ] Every screenshot passed the quality check of evidence-rules §5: nothing blurred, masked, hidden, covered, cropped or resized
 - [ ] Filenames valid per qa-evidence-naming; Reference cells hold only verified direct links (Drive URL, else local file link), none fabricated
 - [ ] New issues in the correct worksheet; existing records changed only as allowed
 - [ ] Coverage computed with stated denominators; gaps listed

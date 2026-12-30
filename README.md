@@ -115,7 +115,7 @@ The skills are project-independent:
 | **08 Visual & UI** | `qa-visual-regression-testing` | Baseline vs current comparison under identical conditions; regression vs expected change vs dynamic data |
 |  | `qa-ui-ux-testing` | Visual consistency, overlap, broken images and icons, loading/empty/error states on single screens |
 | **09 Performance** | `qa-performance-testing` | Page loads and Web Vitals, API timings, duplicate/N+1 requests, asset sizes, the app's memory growth; no uncontrolled load |
-| **10 Evidence & documentation** | `qa-screenshot-annotation` | **Required for every issue, automatically**: original plus annotated PNG (rectangle, circle or highlight, arrow, label with values), combined PNG when one image cannot explain the bug (one issue per image), test-case rows with Reference links |
+| **10 Evidence & documentation** | `qa-screenshot-annotation` | **Required for every issue, automatically**: original plus a separate annotated PNG (rectangle, circle or highlight, arrow, numbers, label with values) with nothing blurred, masked or covered, checked pixel by pixel by its tool `scripts/evidence_image.py`, combined PNG when one image cannot explain the bug (one issue per image), test-case rows with Reference links |
 |  | `qa-evidence-naming` | Single source of truth for evidence filenames and the `SQA-Evidence/` folders |
 |  | `qa-drive-evidence` | Uploads annotated and combined images to the designated Drive folder and verifies name, size and access; owns the Reference-cell rule (Drive URL → local file link → empty, never invented) |
 | **11 Defect management & RCA** | `qa-issue-management` | Issue list (workbook, Google Sheet or tracker): right worksheet, duplicate detection (a duplicate gets no new record or screenshots), new issues with the 16-item standard issue output, authorised retest updates |
@@ -128,6 +128,7 @@ Every skill and agent follows the shared rules in `.claude/rules/`:
 - never skip a test silently;
 - every failure includes the actual result and evidence;
 - nothing is called confirmed, passed, complete or ready without the evidence the quality gates require;
+- evidence screenshots keep 100% of the original information: nothing is blurred, masked, hidden, redacted or covered;
 - existing Excel data is preserved;
 - production data is never changed without authorisation;
 - automation code is generated only when you explicitly ask for it;
@@ -141,7 +142,7 @@ Claude Code loads these files automatically into every session and agent in the 
 |---|---|
 | `universal-qa-rules.md` | Project context first, no Pass without execution, coverage, quality validation, no duplicate issues, retesting, safety (incl. load testing), resources, project and platform independence (web, mobile, desktop, API), conduct of every agent |
 | `agent-communication-rules.md` | Activation and dispatch (only the coordinator starts agents), the communication workflow, the phases, team rules 1–16 (incl. conflicting findings and approval checkpoints), results path, standard 12-part output, terms (severity, priority, statuses) |
-| `evidence-rules.md` | The Issue Evidence Workflow, Excel and Drive rules, the Reference column rule, minimum bug content, evidence beyond screenshots |
+| `evidence-rules.md` | The Issue Evidence Workflow, Excel and Drive rules, the Reference column rule, minimum bug content, evidence beyond screenshots, the screenshot preservation policy and its quality check (§5) |
 | `quality-gates.md` | When a bug is confirmed, a result passed, a task complete and a release ready; who enforces each gate; phase entry and exit criteria |
 | `testing-modes.md` | Testing Mode (the default) and the three automation modes, used only on your explicit request; what Testing Mode never does (no Playwright, Cypress or Selenium code, scripts, feature files or step definitions); the steps of automation code generation; the test execution memory (`project-memory/<project-id>/`) |
 
@@ -212,6 +213,8 @@ SQA-Evidence/Issues/BUG-002/BUG-002_Vendor_Order_Combined_01.png
 SQA-Evidence/Retesting/BUG-001/BUG-001_Admin_Login_Retest_01.png
 ```
 - EvidenceType: `Actual`, `Annotated`, `Combined`, `Retest`, `RetestAnnotated`. Originals are never edited; annotations are separate files.
+- **Screenshot preservation (zero tolerance, `evidence-rules §5`):** nothing in an evidence image is ever blurred, masked, redacted, covered, cropped away or resized, including names, emails, phone numbers and amounts. The label sits beside the screenshot, and outlines and arrows use only its empty areas. A defective image is rejected and regenerated from the untouched original. Text evidence (logs, request excerpts, reports) follows the same principle: every value as recorded, passwords, tokens and keys included.
+- Because evidence and reports show everything, including working credentials, keep `SQA-Evidence/`, `artifacts/` and the Drive folder out of version control and limited to the people who may see that data. Prefer test accounts.
 - A **combined screenshot** (annotated panels side by side / in sequence, each captioned, with a title line) is added when a bug spans several screens or states: multi-step flows, before/after, Admin vs Vendor, UI vs API, viewport/theme/language comparisons.
 - Viewport, language or theme go at the end of Feature (`CheckoutMobile375`, `InvoiceArabicDark`).
 - Files are never overwritten; a repeat takes the next Sequence.
@@ -266,6 +269,7 @@ claude --agent qa-checker                     # validate the skills and agents a
 ```bash
 python3 scripts/validate_qa_system.py                  # static check of the whole system
 python3 scripts/validate_qa_system.py --write-mapping  # also regenerates docs/AGENT-SKILL-MAPPING.md
+python3 scripts/test_evidence_image.py                 # tests the annotate, combine and verify tool (needs Pillow)
 ```
 The validator checks:
 - frontmatter, the 10 agent sections and the phase folders;
@@ -273,6 +277,7 @@ The validator checks:
 - cross-references and rule-section references;
 - the ownership matrix and the routing and change-type tables;
 - the activation, parallel and approval lines;
+- the screenshot preservation policy: the permanent rule word for word, the note in every evidence-related skill and agent, and no wording that allows masking, in images or text;
 - the testing modes: the automation agents gated by mode, the mode in step 1 and in every brief, every rules file listed, the testing-memory writer;
 - the docs and the README.
 
@@ -282,6 +287,7 @@ Set `QA_BANNED_TERMS` to list project names that must never appear in an agent. 
 - **Since that report:** the agent team, the rules layer, the phase organisation and the docs were added. They pass the static validator, and Claude Code discovers all 33 agents in their phase folders and all 26 skills. They have not yet been run against a real application; `claude --agent qa-checker` (system validation mode) does that once a target URL and test accounts are available.
 - **Issue Evidence Workflow (2026-12-24):** it passed code tests:
   - the Python helpers for Reference links, the issue list and test-case rows (45 checks);
-  - the Playwright annotate and combine helpers in headless Chromium (10 checks).
+  - the Playwright annotate and combine helpers in headless Chromium (10 checks), since replaced by `evidence_image.py`.
 
   No live Drive upload or application run has been done yet.
+- **Screenshot preservation (2026-12-30):** `evidence_image.py` passes its 23 tests, including the rejection of blurred, pixelated, boxed, overlaid, asterisked, cropped, resized and covered copies. Its output was also inspected on pages rendered in headless Chromium (desktop and mobile). It has not yet been used in a live agent run.

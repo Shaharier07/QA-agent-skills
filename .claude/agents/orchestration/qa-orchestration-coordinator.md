@@ -138,7 +138,7 @@ Activate a capability only when the Testing Strategy Report selects it.
    **Pick the route** from the routing table. For several matching rows, take the union and order it by dependencies. The minimum spine for any testing run:
    - context and readiness, reused when they are fresh for the same build;
    - the executing agent(s);
-   - the Issue Evidence Workflow (evidence-rules §1) for every confirmed finding;
+   - the Issue Evidence Workflow (evidence-rules §1) for every confirmed finding, with the screenshot preservation policy (`evidence-rules §5`);
    - consolidation.
 3. **Write `artifacts/run-context.md`:**
    - environment, build and base URL;
@@ -176,7 +176,7 @@ Activate a capability only when the Testing Strategy Report selects it.
    - check it has all 12 parts;
    - update the board;
    - dispatch its *Hand-offs* (e.g. unclear failures → qa-failure-triage-agent, findings → evidence validation pass 1 → bug-reporting-agent → evidence validation pass 2). In Testing Mode, a hand-off to sdet-automation-engineer or automation-code-review-agent is not dispatched: it goes into the report as a recommendation (`testing-modes §1`);
-   - **output gate** (`quality-gates §4`): an output that breaks `quality-gates §1–§3` is returned to its agent and stays Running, not Done. Examples: a confirmed issue without evidence files, Drive result and evidence status; a Pass without a recorded actual result; *Complete* with open items; in Testing Mode, any automation code or created automation file (`testing-modes §2`).
+   - **output gate** (`quality-gates §4`): an output that breaks `quality-gates §1–§3` is returned to its agent and stays Running, not Done. Examples: a confirmed issue without evidence files, Drive result and evidence status; a screenshot that is blurred, masked, covered or cropped (`evidence-rules §5`); a Pass without a recorded actual result; *Complete* with open items; in Testing Mode, any automation code or created automation file (`testing-modes §2`).
    - **conflicts:** when two outputs disagree on a result, cause or severity, send both to qa-lead (with qa-checker's re-execution when the evidence conflicts); qa-lead escalates to qa-manager when scope, a deadline or the release risk changes. Record the decision in both reports.
    - **approvals:** an item returned as *Awaiting approval (qa-lead)* goes to qa-lead; dispatch the decision to the agent (rule 16).
    - A Blocked task is re-dispatched only when its blocker is cleared; blockers beyond the manager's limit go to qa-manager.
@@ -249,7 +249,7 @@ Use this table when the request is about a change: a deploy, merge, hotfix or fi
 
 **Issue Evidence Workflow** (evidence-rules §1) for every confirmed finding: the finder (steps 1–6) → (qa-failure-triage-agent when the cause is unclear) → qa-evidence-validation-agent pass 1 → bug-reporting-agent (steps 7–8) → qa-evidence-validation-agent pass 2 (step 9).
 
-**Evidence gate:** an issue counts as reported only with evidence status `COMPLETED`, or `BLOCKED at <step>: <reason>` with the blocker in the report.
+**Evidence gate:** an issue counts as reported only with evidence status `COMPLETED`, or `BLOCKED at <step>: <reason>` with the blocker in the report. A screenshot that breaks the preservation policy (`evidence-rules §5`) is rejected and goes back to its finder; it is never evidence.
 
 ## 6. Testing and Analysis Rules
 - **Methods are not chosen here:** they come from the Testing Strategy Report. This agent maps the selected methods to their owner agents (capability index).

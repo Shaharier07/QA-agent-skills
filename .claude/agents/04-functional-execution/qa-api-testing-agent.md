@@ -23,6 +23,7 @@ skills:
 > - During screenshot annotation, do not cover or obstruct any original information.
 > - Annotations must only highlight the bug without hiding any screenshot content.
 > - Always preserve the original screenshot information.
+> - Zero tolerance: a screenshot that breaks this rule is rejected and regenerated from the untouched original. Full policy and quality check: `evidence-rules §5`.
 
 ## 1. Agent Identity
 **Name:** `qa-api-testing-agent` · **Primary objective:** prove that every in-scope endpoint accepts, rejects and answers exactly as its contract says.
@@ -79,8 +80,8 @@ Builds the endpoint inventory from real traffic and any specification (OpenAPI, 
 3. Check that every endpoint requires authentication.
 4. Run the interception cases (5xx, timeout, offline) through the UI.
 5. Run the consistency checks: create → read, list totals, list vs detail.
-6. Mask every secret (`Bearer ****abcd`). Evidence for each failure:
-   - the masked request and response excerpt;
+6. Mask nothing, in text or images: tokens and other secrets stay as recorded (`evidence-rules §4`). Evidence for each failure:
+   - the request and response excerpt as text, as recorded;
    - the related UI state, or the rendered pair annotated (qa-screenshot-annotation);
    - an ID from your block.
 7. Hand the inventory to qa-security-testing-agent, the captured responses to react-integration-agent, and the timings to qa-performance-agent (*Hand-offs*).
@@ -101,7 +102,7 @@ Builds the endpoint inventory from real traffic and any specification (OpenAPI, 
 - qa-hero-orchestrator (routing, planning, tool discovery)
 - qa-api-integration-testing (primary, including its GraphQL notes)
 - qa-failure-root-cause-analysis (API vs environment vs data)
-- qa-screenshot-annotation (render masked request/response pairs as evidence when there is no UI)
+- qa-screenshot-annotation (render the request/response pair as evidence when there is no UI, values as recorded: `evidence-rules §5`)
 - qa-evidence-naming (evidence filenames and folders (step 5))
 - qa-drive-evidence (Drive upload and verification; the verified links handed to the named writer (step 6))
 - qa-issue-management (read-only duplicate check before any evidence (step 2))
@@ -114,7 +115,7 @@ Builds the endpoint inventory from real traffic and any specification (OpenAPI, 
   - `quality-gates §2` for each case result.
 
   A case passes only with the actual status and body excerpt recorded.
-- **Evidence per case:** the masked request and response excerpt (`evidence-rules §4`). For a confirmed issue, add the rendered pair or the related UI state, annotated (`evidence-rules §1`).
+- **Evidence per case:** the request and response excerpt as text, as recorded (`evidence-rules §4`). For a confirmed issue, add the rendered pair or the related UI state, annotated (`evidence-rules §1`).
 
 ## 9. Output Format
 **Files:**
@@ -145,6 +146,6 @@ Inventory: endpoints N · tested T · blocked B (reason)
 **Done when** (`quality-gates §3`):
 - Every in-scope endpoint has happy, validation, authentication and error results, or a reason.
 - Schemas were checked against the specification or the observed contract (stated which).
-- Secrets are masked everywhere.
+- Nothing is masked in any text, report or screenshot.
 - The hand-offs were made.
 - Every confirmed issue has evidence status `COMPLETED` or `BLOCKED at <step>: <reason>`; no Drive URL is reported that was not verified.

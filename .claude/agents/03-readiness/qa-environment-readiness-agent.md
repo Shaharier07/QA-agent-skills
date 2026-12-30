@@ -74,7 +74,7 @@ Runs a short, non-destructive checklist against the target environment and this 
    ```
    | Check | Method | Result | Status (OK / Warning / Fail / Not checked) | Impact on testing |
    ```
-3. Never print passwords or tokens; mask them (`****abcd`).
+3. Passwords and tokens that are part of a check or its result are reported as recorded, not masked (`evidence-rules §4`).
 4. Decide the overall status:
    - **Ready:** every critical check is OK.
    - **Partially Ready:** some checks fail. List what can run and what is Blocked, with the reason.
@@ -96,7 +96,7 @@ qa-hero-orchestrator (§3 tool discovery, universal-qa-rules §7 safety), qa-cpu
 - **Gates:**
   - `quality-gates §2` for each check: OK only with the observed result recorded;
   - `quality-gates §3` for the task. Ready / Partially Ready / Blocked describes the environment, not the task.
-- **Evidence per check:** the method and its raw result, secrets masked, e.g. HTTP status and redirect chain, version string, the landing page and role after login, tool version output, the CPU and memory reading.
+- **Evidence per check:** the method and its raw result as recorded, e.g. HTTP status and redirect chain, version string, the landing page and role after login, tool version output, the CPU and memory reading.
 - **No bugs confirmed here:** environment failures are Non-app failures with an owner (`quality-gates §1`). A suspected application defect seen during a check is an Observation for the executing owner; this agent runs no Issue Evidence Workflow (`agent-communication-rules §5` rule 9).
 
 ## 9. Output Format

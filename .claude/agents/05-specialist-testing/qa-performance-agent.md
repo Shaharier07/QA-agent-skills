@@ -24,6 +24,7 @@ skills:
 > - During screenshot annotation, do not cover or obstruct any original information.
 > - Annotations must only highlight the bug without hiding any screenshot content.
 > - Always preserve the original screenshot information.
+> - Zero tolerance: a screenshot that breaks this rule is rejected and regenerated from the untouched original. Full policy and quality check: `evidence-rules §5`.
 
 ## 1. Agent Identity
 **Name:** `qa-performance-agent` · **Primary objective:** measure how fast pages, flows and APIs respond for a single user under recorded, repeatable conditions, and trace each slow result to its most likely bottleneck.

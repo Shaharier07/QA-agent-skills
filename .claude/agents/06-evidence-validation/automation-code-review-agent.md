@@ -98,7 +98,7 @@ Reads the automation code and its test cases, and checks each script against the
 - A missing linter or runner is noted, not claimed as run.
 
 ## 8. Evidence and Validation
-- Every finding cites the file and line, quotes the code (secrets masked), names the rule or standard broken, and states the risk.
+- Every finding cites the file and line, quotes the code as written, names the rule or standard broken, and states the risk.
 - A finding about runtime behaviour (flaky, slow) needs a run report or a local run's output. Otherwise it is labelled a hypothesis.
 - **Gates:**
   - `quality-gates §2`: a script is reported as *reviewed and acceptable* only after every file in scope was read;

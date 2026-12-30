@@ -13,6 +13,7 @@ description: Use when issue screenshots (annotated or combined) must be uploaded
 > - During screenshot annotation, do not cover or obstruct any original information.
 > - Annotations must only highlight the bug without hiding any screenshot content.
 > - Always preserve the original screenshot information.
+> - Zero tolerance: a screenshot that breaks this rule is rejected and regenerated from the untouched original. Full policy and quality check: `evidence-rules §5`.
 
 ## 1. Role
 Evidence storage and reference management:
@@ -26,6 +27,7 @@ Evidence storage and reference management:
   - Never pick a folder yourself. If none was given, ask; until then, uploads are `BLOCKED – no Drive folder`.
   - Organisation: one subfolder per Issue ID inside that folder. Reuse it if it exists; search before creating.
   - The Drive file name is **exactly** the local filename.
+- **Only accepted images are uploaded:** each passed the quality check of evidence-rules §5. Upload the PNG file itself, byte for byte: no conversion, compression, resizing or preview copy.
 - **Success only when confirmed:** an upload counts only after the upload call returned a file ID **and** the metadata check (§4) passed. Never build, guess, shorten or reuse a URL for a file you did not verify. Never report an upload as successful before that.
 - **Direct link:** `https://drive.google.com/file/d/<fileId>/view`, built from the verified file ID (or Drive's own `webViewLink` when it has that form). Never a folder link, a smart chip, an @-mention or a link label.
 - **Access:** check who can open the file (`get_file_permissions`) against the intended readers recorded in run-context.md (e.g. the team's domain, named people).

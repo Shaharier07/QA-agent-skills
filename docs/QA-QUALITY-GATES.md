@@ -40,7 +40,7 @@ A finding is a **Confirmed bug** only when all five conditions hold:
 2. **Expected result from a stated source:** a requirement, a rule, the specification, or consistent behaviour elsewhere.
 3. **Cause classified as the application.**
 4. **Duplicate check done.**
-5. **Evidence on disk,** with an evidence status.
+5. **Evidence on disk,** with an evidence status. Every screenshot passes the quality check of `evidence-rules §5`: nothing blurred, masked, hidden, covered or cropped.
 
 Otherwise the finding is one of these:
 - an *Observation*, naming what it still needs;
@@ -88,7 +88,7 @@ flowchart TD
 | Its own claims, before reporting | Every agent and skill |
 | Output gate: a non-compliant output goes back to its agent, and the task stays Running | qa-orchestration-coordinator |
 | No automation code in a Testing Mode output; the run saved to the testing memory, or the report says why not (`testing-modes §2`, `testing-modes §6`) | qa-orchestration-coordinator |
-| Evidence files, links and records | qa-evidence-validation-agent (passes 1 and 2) |
+| Evidence files, links and records; the screenshot preservation check (`evidence-rules §5`) | qa-evidence-validation-agent (passes 1 and 2) |
 | Independent re-execution | qa-checker |
 | Unsupported findings sent back; conflicting findings decided | qa-lead (escalations: qa-manager) |
 | The final report | `qa-hero-orchestrator` §12 |

@@ -13,6 +13,7 @@ description: Use when naming, renaming, storing or validating any QA screenshot 
 > - During screenshot annotation, do not cover or obstruct any original information.
 > - Annotations must only highlight the bug without hiding any screenshot content.
 > - Always preserve the original screenshot information.
+> - Zero tolerance: a screenshot that breaks this rule is rejected and regenerated from the untouched original. Full policy and quality check: `evidence-rules §5`.
 
 ## 1. Role
 Evidence file management. This skill is the **single source of truth** for evidence filenames and folders; every other qa-* skill uses it.
@@ -26,7 +27,7 @@ Evidence file management. This skill is the **single source of truth** for evide
 | IssueID | Exactly as in the issue list (letters, digits, hyphens). New issue without a tracker scheme: `BUG-NNN`, the next number after the highest ID already in the issue list. Use the **original** issue ID for retest evidence; `RET-NNN` only when the workbook gives retests their own ID. | `BUG-001`, `BUG-0142`, `JIRA-88` |
 | Module | One PascalCase segment, `[A-Za-z0-9]+` | `Admin`, `Vendor`, `Pos` |
 | Feature | One PascalCase segment. Put viewport, language or theme context at its end when it matters. | `Login`, `OrderTotal`, `CheckoutMobile375`, `InvoiceArabicDark` |
-| EvidenceType | `Actual` (the original, untouched capture), `Annotated` (copy with marks), `Combined` (several screenshots in one image), `Retest` (untouched capture during retest), `RetestAnnotated` (annotated retest copy) | |
+| EvidenceType | `Actual` (the original, untouched capture; `BUG-001_original.png` in other schemes), `Annotated` (separate copy with marks; `BUG-001_annotated.png` in other schemes), `Combined` (several screenshots in one image), `Retest` (untouched capture during retest), `RetestAnnotated` (annotated retest copy) | |
 | Sequence | Two digits from `01`. An annotated file uses the same number as the actual file it marks (`Actual_01` ↔ `Annotated_01`). | `01`, `02` |
 
 Viewport tokens for Feature: `Mobile375`, `Mobile390`, `Tablet`, `Laptop`, `Desktop`.
@@ -54,7 +55,7 @@ SQA-Evidence/
 Create folders when missing. The same filenames are used on Google Drive (see qa-drive-evidence).
 
 ## 4. Rules
-- Every filename is unique. **Never overwrite**: if the name exists, take the next free Sequence.
+- Every filename is unique. **Never overwrite**: if the name exists, take the next free Sequence. The one exception is an annotated or combined copy rejected by the quality check (evidence-rules §5): it is deleted and regenerated under the same name.
 - No spaces, underscores inside a part, or special characters; no generic names (`screenshot1.png`, `image2.png`, `final.png`).
 - Original, annotated and combined files stay separate and distinguishable by EvidenceType.
 - Filenames identify the files on disk, on Drive (identical name) and in the bug register and reports. An Excel or issue-file **Reference cell holds the files' direct links, not their names** (qa-drive-evidence).

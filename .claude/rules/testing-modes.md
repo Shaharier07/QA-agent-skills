@@ -97,7 +97,7 @@ Every run that executes tests, in any mode, is saved to a persistent, project-sp
 
 | File | Holds |
 |---|---|
-| `project-context.md` | Project name and ID, application, environments and URLs, modules and features, roles (names only), tools, known limitations, and the links to the latest Project Context Report |
+| `project-context.md` | Project name and ID, application, environments and URLs, modules and features, roles (names only), tools, known limitations, the links to the latest Project Context Report, and the permanent screenshot rule (rule 9 below) |
 | `test-execution-history.md` | One record per TC ID: project ID, module, feature, description, expected result, latest status and actual result, issue (new or existing ID), reproduction steps for failures, evidence references, environment (build, browser or device, role name), execution date, and the history of earlier executions and retests |
 | `known-issues.md` | One record per issue found or referenced: ID, title, module, severity, status, first found, retest verdicts with dates, evidence references, and where the issue record lives |
 | `regression-history.md` | One entry per regression or retest run: date, build, scope, executed, passed, failed, blocked, regressions, fixes verified |
@@ -125,9 +125,10 @@ Every run that executes tests, in any mode, is saved to a persistent, project-sp
    - what was executed in this run, with its status (`quality-gates §2`) and finding class (`quality-gates §1`);
    - observations are stored as observations, never as bugs;
    - nothing planned, assumed or copied is stored as a result.
-5. **No secrets:** never store passwords, tokens, keys, cookies or personal data. Mask secrets as in `evidence-rules §4`.
+5. **No secrets:** never store passwords, tokens, keys, cookies or personal data in the memory files. Leave them out; the evidence and reports the memory links to keep them as recorded (`evidence-rules §4`).
 6. **Evidence by reference:** evidence is stored as links (Drive URLs or local file links, `evidence-rules §2`), never as copies.
 7. **Memory is never a result:** it informs the next run (scope, priorities, retests, regression history). Every status is still executed in its own run (`quality-gates §2`).
 8. **When it cannot be saved** (no write access, an unidentified project, a read-only environment):
    - the final report says plainly `Testing memory: NOT SAVED – <reason>`;
    - it lists what would have been saved.
+9. **The permanent screenshot rule is part of every project's memory.** `project-context.md` (or the project's own equivalent) carries it word for word. Add it when it is missing, and never remove it: "All evidence screenshots must preserve 100% of the original visible application information. Blurring, masking, hiding, redacting, pixelating, or covering any screenshot information is strictly prohibited. Annotations must only highlight issues without obstructing original content." (`evidence-rules §5`)

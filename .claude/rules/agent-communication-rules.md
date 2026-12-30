@@ -87,7 +87,7 @@ The agents live in phase folders under `.claude/agents/`.
    - report an assumption as a confirmed bug (`quality-gates §1`);
    - claim 100% coverage without the denominators.
 8. **Resources:** browsers, workers and parallel starts follow qa-cpu-resource-guard; the coordinator holds the run-level limit.
-9. **Evidence is part of finding.** Every agent that discovers issues runs `evidence-rules §1` steps 1–6 and 10 for each confirmed issue, automatically, with qa-screenshot-annotation, qa-evidence-naming, qa-drive-evidence and qa-issue-management (read-only) preloaded. A finding without its evidence and evidence status is not finished. Agents that do not execute against the application hand suspected issues to an executing agent.
+9. **Evidence is part of finding.** Every agent that discovers issues runs `evidence-rules §1` steps 1–6 and 10 for each confirmed issue, automatically, with qa-screenshot-annotation, qa-evidence-naming, qa-drive-evidence and qa-issue-management (read-only) preloaded. Its screenshots follow the preservation policy (`evidence-rules §5`). A finding without its evidence and evidence status is not finished. Agents that do not execute against the application hand suspected issues to an executing agent.
 10. **One issue, one ID** across all agents and files. Use the ID blocks in `run-context.md` for new issues and the existing ID for known ones.
 11. **No duplicate test cases or scripts.** Existing test cases are checked before new ones are written (qa-test-analyst) or automated (sdet-automation-engineer, only in Automation Code Generation Mode: `testing-modes §3`).
 12. **Retests keep old and new apart.** A retest verdict concerns the original issue only. A different defect found during a retest is a new finding with its own ID, linked to the original.
@@ -137,7 +137,7 @@ Every agent's report file and final message use these 12 parts, in this order. W
 ## 5. Actions Performed  what was actually done, in order
 ## 6. Execution Results  Executed / Passed / Failed / Blocked / Not Executed + the agent's own tables (or its deliverable)
 ## 7. Issues Found       Confirmed bugs (new, each with the standard issue output of qa-issue-management §3) · Existing issues (finding → ID) · Reopened · Observations · Questions · Non-app failures (category)
-## 8. Evidence References per issue: files under SQA-Evidence/ · Reference links (Drive URL, else local file link) · evidence status · logs · network excerpts (secrets masked)
+## 8. Evidence References per issue: files under SQA-Evidence/ · Reference links (Drive URL, else local file link) · evidence status · logs · network excerpts (values as recorded, nothing masked)
 ## 9. Blockers           blocker · impact · who can unblock it
 ## 10. Skills Used       skill → what it was used for, including the evidence and issue-reporting skills
 ## 11. Coverage Gaps     in-scope items not covered, and why
