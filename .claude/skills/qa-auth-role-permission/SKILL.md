@@ -46,7 +46,7 @@ Validates authentication, authorization and role-based access control, in the UI
    - Behaviour with several tabs and concurrent logins matches the rules.
 9. **Privilege escalation.** Adding protected fields to your own requests (e.g. `role`, `is_admin`, `tenant_id`, `price` in a profile or order update) is rejected or ignored. A low role cannot reach higher-role endpoints by changing paths or IDs.
 10. **Permission change.** An admin grants or revokes a permission, or changes a user's role. The affected session reflects it as the rules say (immediately, at the next request, or at next login). Cached menus must not keep the old access.
-11. **Restore** every role and permission you changed.
+11. **Restore** every role and permission you changed. After a failure, capture the failing state first. Test accounts stay (`test-data-retention §8`).
 
 ## 5. Validation rules
 - A Deny must be enforced server-side. A 200 with an empty page can still leak data; read the response body.
@@ -67,7 +67,7 @@ Issue types: `AuthN`, `AuthZ`, `IDOR`, `PermissionLeak`, `PrivilegeEscalation`, 
 
 ## 8. Limitations and safety
 - Use only authorised test accounts and environments.
-- Tokens, cookies and passwords in the evidence stay as recorded, in text and screenshots; nothing is masked (evidence-rules §4, §5).
+- Nothing is masked in the evidence (evidence-rules §4, §5). In text, tokens, cookies and passwords are named by their registry variable (`test-data-retention §6`).
 - No brute force, denial of service or exploitation beyond confirming that access is possible.
 - If a probe exposes **real** user data: stop that probe, download nothing, and report it to the user immediately.
 

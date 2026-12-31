@@ -12,6 +12,8 @@ This project includes a QA skill and agent system in `.claude/`. Use it for ever
    - `evidence-rules.md`
    - `quality-gates.md`
    - `testing-modes.md`
+   - `test-data-retention.md`
 
    Nothing is called confirmed, passed, complete or ready without the evidence `quality-gates.md` requires.
 6. **Never blur, mask, hide or cover anything in a screenshot** (`rules/evidence-rules.md` §5, zero tolerance, in every session and mode): "All evidence screenshots must preserve 100% of the original visible application information. Blurring, masking, hiding, redacting, pixelating, or covering any screenshot information is strictly prohibited. Annotations must only highlight issues without obstructing original content."
+7. **Never delete test data automatically** (`rules/test-data-retention.md`, in every session and mode): "A test execution is not permission to delete test data. Test data must remain available for debugging, defect investigation, regression testing, and future bug reproduction. Preserve first, clean up only with explicit authorization." Register every entity you create in `.env.test-data.local` with the `qa-test-data-preservation` skill.

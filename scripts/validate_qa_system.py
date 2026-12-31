@@ -46,9 +46,9 @@ EVIDENCE_SKILLS = ["qa-screenshot-annotation", "qa-evidence-naming", "qa-drive-e
 APPROVAL = ("Ask qa-lead before", "Ask the user before", "Escalate to qa-manager", "Ask qa-manager before")
 DOC_FILES = ["QA-AGENT-ARCHITECTURE.md", "QA-EXECUTION-WORKFLOW.md", "AGENT-SKILL-MAPPING.md", "QA-QUALITY-GATES.md",
              "QA-ORCHESTRATION-GUIDE.md"]
-RULE_FILES = ("universal-qa-rules", "agent-communication-rules", "evidence-rules", "quality-gates", "testing-modes")
+RULE_FILES = ("universal-qa-rules", "agent-communication-rules", "evidence-rules", "quality-gates", "testing-modes", "test-data-retention")
 # A new rules file: add it here and to RULE_REF. Its name must not start with "qa-" (those are checked as skills/agents).
-RULE_REF = r"(universal-qa-rules|agent-communication-rules|evidence-rules|quality-gates|testing-modes)(?:\.md)?`? §(\d+)"
+RULE_REF = r"(universal-qa-rules|agent-communication-rules|evidence-rules|quality-gates|testing-modes|test-data-retention)(?:\.md)?`? §(\d+)"
 AUTO_AGENTS = ("sdet-automation-engineer", "automation-code-review-agent")
 
 
@@ -395,7 +395,8 @@ for where, txt in [("CLAUDE.md", CLAUDE_MD)] + [("rules/" + r, RULES.get(r, ""))
         P.append(f"{where}: the permanent screenshot rule is missing or reworded")
 if "## 5. Screenshot preservation policy (zero tolerance)" not in RULES.get("evidence-rules", ""):
     P.append("rules/evidence-rules: missing §5 Screenshot preservation policy")
-NO_NOTE = {"qa-hero-orchestrator", "qa-testing-methodology-strategist", "qa-cpu-resource-guard", "qa-test-coverage-analysis"}
+NO_NOTE = {"qa-hero-orchestrator", "qa-testing-methodology-strategist", "qa-cpu-resource-guard", "qa-test-coverage-analysis",
+           "qa-test-data-preservation"}  # these capture no screenshots
 need_note = [("skill " + n, t) for n, t in skills.items() if n not in NO_NOTE]
 need_note += [("agent " + n, t) for n, t in agents.items() if "qa-screenshot-annotation" in fm(t)[0].get("skills", [])
               or n in ("qa-checker", "qa-failure-triage-agent", "qa-reporting-agent")]
@@ -414,6 +415,52 @@ for name, t in alltexts:                                   # wording that would 
               r"If the label covers anything relevant"):
         if re.search(b, t):
             P.append(f"{name}: wording that allows masking evidence or covering a screenshot /{b}/")
+
+# ---------------------------------------------------------------- test data retention policy
+KEEP = ("A test execution is not permission to delete test data. Test data must remain available for debugging, defect investigation, "
+        "regression testing, and future bug reproduction. Preserve first, clean up only with explicit authorization.")
+TD, TDR = "qa-test-data-preservation", RULES.get("test-data-retention", "")
+for where, txt in (("rules/test-data-retention", TDR), ("rules/universal-qa-rules", RULES.get("universal-qa-rules", "")), ("CLAUDE.md", CLAUDE_MD)):
+    if KEEP not in txt:
+        P.append(f"{where}: the permanent test-data rule is missing or reworded")
+for need in ("## 1. No automatic deletion", "## 2. What may still be cleaned up", "## 3. Registry", "## 4. Statuses", "## 5. When a test fails",
+             "## 6. Credentials", "## 7. Deletion", "**A person approved it explicitly,**", "**No registry, no creation.**"):
+    if need not in TDR:
+        P.append(f"rules/test-data-retention: missing '{need}'")
+tool = SK / TD / "scripts/test_data_registry.py"
+if not tool.exists() or not (SK / TD / "scripts/scan_cleanup.py").exists():
+    P.append(f"{TD}: a tool in scripts/ is missing")
+else:
+    in_tool = set(re.findall(r'"([A-Z_]{6,})"', read(tool).split("STATUSES = (", 1)[-1].split(")", 1)[0]))
+    in_rule = set(re.findall(r"^\| `([A-Z_]+)` \|", TDR.split("## 4. Statuses", 1)[-1].split("\n## ", 1)[0], re.M))
+    if in_tool != in_rule or len(in_rule) != 7:
+        P.append(f"test-data statuses differ between the rule and the tool: {sorted(in_tool ^ in_rule)}")
+USES_DATA = DISCOVERING + ["qa-orchestration-coordinator", "qa-test-planning-agent", "qa-test-data-agent", "qa-environment-readiness-agent",
+                           "qa-evidence-validation-agent", "automation-code-review-agent", "qa-failure-triage-agent", "bug-reporting-agent"]
+for name in USES_DATA:
+    if TD not in fm(agents.get(name, ""))[0].get("skills", []):
+        P.append(f"agent {name}: {TD} not preloaded")
+    if "test-data-retention §" not in agents.get(name, ""):
+        P.append(f"agent {name}: no step or rule that cites test-data-retention")
+for name in DISCOVERING:
+    if "> **Test data (mandatory, automatic):**" not in agents.get(name, ""):
+        P.append(f"agent {name}: no mandatory test-data note under the Team line")
+if "| **Any test data created, used, changed, or asked to be deleted**" not in hero:
+    P.append(f"hero §6: no route from test data to {TD}")
+for need in ("run `init`", "delete nothing (test-data-retention)", "deleted without an approval", "the user approves the listed entities"):
+    if need not in agents.get("qa-orchestration-coordinator", ""):
+        P.append(f"coordinator: test-data step missing '{need}'")
+if ".env.test-data.local" not in read(REPO / ".gitignore"):
+    P.append(".gitignore: the test-data registry is not ignored")
+for name, t in alltexts:                                   # wording that would bring back automatic cleanup, or credentials in reports
+    if name == "docs/QA-REORGANIZATION-REPORT.md":         # history of an earlier change
+        continue
+    for b in (r"never leave data behind", r"remove self-created records", r"[Rr]estore or clean up", r"authorised cleanup", r"[Dd]ata (left behind|is restored)",
+              r"\bcleanup of what the test created", r"[Cc]lean(ing|s)? up (only )?(the )?(QA-created|authorised|created|its) ", r"restore them afterwards",
+              r"(delete|remove)s? (the )?(test|created) (users?|accounts?|data|records?) (after|at the end of) (the |each |every )?(test|run|suite)",
+              r"([Ss]ecrets|[Tt]okens|[Pp]asswords)[^.;\n]{0,40} (stay|are reported|are shown) as recorded", r"passwords, tokens and keys included"):
+        if re.search(b, t):
+            P.append(f"{name}: wording that allows automatic cleanup or written-out credentials /{b}/")
 
 # ---------------------------------------------------------------- testing modes and testing memory
 TM = RULES.get("testing-modes", "")

@@ -8,7 +8,7 @@ skills:
 ---
 # QA Reporting Agent
 
-> **Team:** Phase 09, Final QA audit & release readiness (`agents/09-release-readiness/`) · dispatched by qa-orchestration-coordinator at the end of a run · reviewed by qa-lead; final assessment from qa-manager. The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
+> **Team:** Phase 09, Final QA audit & release readiness (`agents/09-release-readiness/`) · dispatched by qa-orchestration-coordinator at the end of a run · reviewed by qa-lead; final assessment from qa-manager. The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes, test-data-retention) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
 >
 > **Screenshot Information Preservation Rule (mandatory):**
 > - Never blur, mask, hide, redact, pixelate, or remove any original information from bug evidence screenshots.

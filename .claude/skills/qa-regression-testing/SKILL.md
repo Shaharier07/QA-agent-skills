@@ -36,7 +36,7 @@ Confirm that reported issues are really fixed, that previously passing functiona
 
 - **Retesting existing issues** (do this first):
   1. Read the issue list with **qa-issue-management** (`load_issues`, every worksheet). Scope = what the user asked for; by default every issue whose status means fixed / resolved / ready for QA.
-  2. For each issue, understand its steps, expected and actual result and its old screenshots, then execute the **original** steps in the current build.
+  2. For each issue, understand its steps, expected and actual result and its old screenshots, then execute the **original** steps in the current build, with the original data from the registry (`list --defect <issue ID>`, qa-test-data-preservation).
   3. Record one verdict:
 
      | Verdict | Meaning | Issue list update |
@@ -50,6 +50,7 @@ Confirm that reported issues are really fixed, that previously passing functiona
 
   4. Evidence: Still Reproducible and Partially Fixed get `Retest` + `RetestAnnotated` screenshots (per **qa-evidence-naming**, in `SQA-Evidence/Retesting/<IssueID>/`); Fixed gets a `Retest` screenshot when it helps prove the fix. Old evidence is never replaced.
   5. Upload the retest evidence (qa-drive-evidence), then update the existing record with `update_issue` (status + dated note with verdict and build + the `RetestAnnotated` files, whose verified Drive URLs or local links are appended to the Reference cell). Never create a new issue or a new ID for an existing issue; never rewrite its history.
+     After *Fixed*, release the issue's test data; it is kept, never deleted. After any other verdict it stays preserved.
   6. Regression around each retested issue: the same page's other actions, the same flow for other roles, shared components and calculations it touches.
   7. Anything else you find: run the duplicate check in qa-issue-management. A match is reported as `finding → existing ID` with no new record and no new screenshots; if that issue is marked fixed or closed, it is a regression and is reopened through steps 4–5 (authorised). Only a genuinely new defect is added as a new issue, through the Issue Evidence Workflow. Existing test cases are re-used, not recreated.
 - **Baseline**: the previous run's results (Excel status column, or a prior regression record). If no baseline exists, this run becomes the baseline. Say so, and do not claim regressions.

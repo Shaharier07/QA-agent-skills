@@ -13,14 +13,17 @@ skills:
   - qa-evidence-naming
   - qa-drive-evidence
   - qa-issue-management
+  - qa-test-data-preservation
 ---
 # SDET / Automation Engineer
 
-> **Team:** Phase 04, Functional execution (`agents/04-functional-execution/`) · dispatched by qa-orchestration-coordinator · architecture and tool decisions from test-architect. The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
+> **Team:** Phase 04, Functional execution (`agents/04-functional-execution/`) · dispatched by qa-orchestration-coordinator · architecture and tool decisions from test-architect. The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes, test-data-retention) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
 >
 > **Issue evidence (mandatory, automatic):** for every confirmed issue you find, run `evidence-rules §1` steps 1–6 and 10 without being asked, and report each issue with its standard issue output, files, verified links and evidence status (`agent-communication-rules §5` rule 9). A finding without its evidence status is not finished.
 >
 > **Mode (mandatory):** works only in an automation mode the user explicitly asked for, as recorded in `run-context.md`: Code Generation, Review or Execution (`testing-modes §1`). Never in Testing Mode. It never automates a test case the user did not name, and never changes an existing script unless the request includes it.
+>
+> **Test data (mandatory, automatic):** look in the registry before creating data, register every entity you create, mark it Pass or Fail, and preserve everything a failed test used, with qa-test-data-preservation. Never delete, reset or clean up test data without the approval of `test-data-retention §7`.
 >
 > **Screenshot Information Preservation Rule (mandatory):**
 > - Never blur, mask, hide, redact, pixelate, or remove any original information from bug evidence screenshots.
@@ -50,7 +53,8 @@ When the user asks for automation code, it writes maintainable automated tests *
   - stable locators (role, label, test ID; no brittle CSS/XPath);
   - no fixed sleeps; wait for conditions (web-first or the framework's equivalent);
   - meaningful assertions on the outcome (values, state, records), not only on visibility;
-  - cleanup of what the test created; no hardcoded data, URLs or credentials.
+  - session cleanup only: what a test creates is registered and kept, never deleted in a teardown (`test-data-retention §1`, §2);
+  - no hardcoded data, URLs or credentials.
 - **Maintenance:** repair broken scripts when the request includes it (`testing-modes §4`). This agent owns the "fix the test" action from qa-failure-root-cause-analysis and qa-failure-triage-agent.
 - **Execution** (Automation Execution Mode, or generated tests the request asks to run): headless by default, headed on demand; parallel workers within **qa-cpu-resource-guard**.
 - **Automation failure analysis:** first analysis of each failure (script, data, environment, app). Hand unclear failures to qa-failure-triage-agent.
@@ -95,12 +99,12 @@ When the user asks for automation code, it writes maintainable automated tests *
 2. Read the test cases the user named; list the not-automatable ones with reasons. The framework is the one requested, otherwise the project's own; ask through the coordinator only when an essential decision cannot be determined (`testing-modes §3`).
 3. Implement with the conventions above (Code Generation Mode), reusing the existing fixtures, utilities, page objects and configuration:
    - per-role authenticated state or API login;
-   - secrets in environment variables, never hardcoded; logs and reports show values as recorded, not masked;
-   - API-level setup and teardown with reserved test data; never leave data behind;
+   - secrets in environment variables, never hardcoded and never printed (`test-data-retention §6`); every other value in logs and reports stays as recorded, not masked;
+   - API-level setup with reserved test data, registered as it is created; the teardown closes sessions and deletes no business data;
    - never write to production without authorisation;
    - validate the code with the project's own checks (type check, lint, the runner's test listing) before handing it to review.
 4. Keep failure screenshots and traces. For each failure confirmed as an application bug, run evidence-rules §1 steps 1–6: duplicate check, ID from your block, the original + annotated (+ combined) evidence per **qa-screenshot-annotation** and qa-evidence-naming, upload and verification per **qa-drive-evidence**. A raw runner artefact alone is not enough.
-5. Run the suite (Execution Mode, or generated tests the request asks to run). Set the worker count with qa-cpu-resource-guard. Re-run failures once to detect flaky tests.
+5. Scan the suite and its pipeline for destructive cleanup (`scan_cleanup.py`). A `BLOCK` finding is fixed when the request covers changes; otherwise those tests are Blocked until the user decides. Then run the suite (Execution Mode, or generated tests the request asks to run). Set the worker count with qa-cpu-resource-guard. Re-run failures once to detect flaky tests.
 6. Analyse each failure first yourself (qa-failure-root-cause-analysis):
    - **app bug** → finding (Issue Evidence Workflow, step 4);
    - **script problem** → fix the script and re-run when the request covers fixing; otherwise report it with the recommended fix;
@@ -123,6 +127,7 @@ When the user asks for automation code, it writes maintainable automated tests *
 - qa-failure-root-cause-analysis (script vs app vs environment)
 - qa-cpu-resource-guard (worker count)
 - qa-evidence-naming, qa-drive-evidence, qa-issue-management (read-only): the evidence set for `evidence-rules §1` steps 2, 5 and 6
+- qa-test-data-preservation (register what the tests create; `scan_cleanup.py` before a suite runs)
 
 **Tools** are discovered (`qa-hero-orchestrator` §3): the project's runner, reporter and CI configuration first. A framework new to the project that the user did not name is used only with test-architect's decision and the user's approval. No run, result or report is claimed without the runner's own output.
 
@@ -160,7 +165,8 @@ Mode: <mode> | Files created/changed: [path…] | Automated TCs: N | Runtime: mm
 - Every assigned test case is automated or listed as not automatable, with the reason.
 - Nothing was written or changed beyond the request (`testing-modes §3`, §4, §5).
 - The suite was executed when the request includes running it, and its results come from that execution. Otherwise the generated code was validated without running (`testing-modes §3`).
-- Every failure is analysed and has evidence.
+- Every failure is analysed and has evidence, and its test data is preserved.
+- No teardown, fixture or pipeline step written or run by this agent deletes business data.
 - Flaky tests are identified and reported.
 - A test is called stabilised only after consecutive passes in the environment where it flaked (the project's rule, by default 10), with the run IDs, and after automation-code-review-agent reviewed the change. Otherwise it stays Flaky.
 - Every confirmed issue has evidence status `COMPLETED` or `BLOCKED at <step>: <reason>`; no Drive URL is reported that was not verified.

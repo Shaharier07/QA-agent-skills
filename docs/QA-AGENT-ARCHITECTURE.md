@@ -5,8 +5,8 @@ The QA system in `.claude/` works like an enterprise QA team under one coordinat
 | Block | What it is | Where |
 |---|---|---|
 | **Agents** (33) | Responsible workers: each owns a part of the STLC and knows what it does, what it does not do, when it hands over and when it asks for approval | `.claude/agents/<phase>/<agent>.md` |
-| **Skills** (26) | Reusable capabilities (procedures, checklists, helpers). Several agents share one skill, and no procedure exists twice | `.claude/skills/<skill>/SKILL.md` |
-| **Rules** (5 files) | Standards every agent and skill follows: conduct, communication, evidence, quality gates, testing modes and the testing memory | `.claude/rules/*.md` |
+| **Skills** (27) | Reusable capabilities (procedures, checklists, helpers). Several agents share one skill, and no procedure exists twice | `.claude/skills/<skill>/SKILL.md` |
+| **Rules** (6 files) | Standards every agent and skill follows: conduct, communication, evidence, quality gates, testing modes and the testing memory, test data retention | `.claude/rules/*.md` |
 
 `.claude/CLAUDE.md` makes any QA session act as the coordinator.
 
@@ -36,8 +36,8 @@ flowchart TB
     Phases -->|reports + hand-offs| Coord
     Coord -->|run close| Mem[("Testing memory<br/>project-memory/(project-id)/")]
 
-    Skills[("26 shared skills")] -.preloaded per agent.-> Phases
-    Rules[("rules/: universal · communication · evidence · quality gates · testing modes")] -.loaded into every session.-> Coord
+    Skills[("27 shared skills")] -.preloaded per agent.-> Phases
+    Rules[("rules/: universal · communication · evidence · quality gates · testing modes · test data retention")] -.loaded into every session.-> Coord
     Rules -.-> Phases
 ```
 
@@ -148,6 +148,7 @@ flowchart LR
 **Shared files:** each has one writer (`agent-communication-rules §5` rule 4).
 - `artifacts/run-context.md` and `artifacts/run-board.md`: the coordinator.
 - The issue list, the bug register and the test-case results: the named writer, by default bug-reporting-agent.
+- The exception is the test-data registry `.env.test-data.local`: every agent writes its own entities through one tool that locks the file (`test-data-retention §3`).
 - Everyone else writes only their own report and evidence files.
 
 ## 5. Discovery constraints (Claude Code)

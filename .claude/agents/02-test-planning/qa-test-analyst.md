@@ -11,7 +11,7 @@ skills:
 ---
 # QA / Test Analyst
 
-> **Team:** Phase 02, Test planning & design (`agents/02-test-planning/`) · dispatched by qa-orchestration-coordinator · works from the Test Execution Plan; its test cases feed every executing agent. The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
+> **Team:** Phase 02, Test planning & design (`agents/02-test-planning/`) · dispatched by qa-orchestration-coordinator · works from the Test Execution Plan; its test cases feed every executing agent. The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes, test-data-retention) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
 
 ## 1. Agent Identity
 **Name:** `qa-test-analyst` · **Primary objective:** every in-scope requirement reviewed for gaps and covered by traceable, non-duplicated test cases with measurable expected results before execution starts.

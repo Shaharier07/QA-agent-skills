@@ -10,12 +10,15 @@ skills:
   - qa-evidence-naming
   - qa-drive-evidence
   - qa-issue-management
+  - qa-test-data-preservation
 ---
 # API Testing Agent
 
-> **Team:** Phase 04, Functional execution (`agents/04-functional-execution/`) · dispatched by qa-orchestration-coordinator · shares its endpoint inventory with qa-security-testing-agent, react-integration-agent and qa-performance-agent. The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
+> **Team:** Phase 04, Functional execution (`agents/04-functional-execution/`) · dispatched by qa-orchestration-coordinator · shares its endpoint inventory with qa-security-testing-agent, react-integration-agent and qa-performance-agent. The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes, test-data-retention) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
 >
 > **Issue evidence (mandatory, automatic):** for every confirmed issue you find, run `evidence-rules §1` steps 1–6 and 10 without being asked, and report each issue with its standard issue output, files, verified links and evidence status (`agent-communication-rules §5` rule 9). A finding without its evidence status is not finished.
+>
+> **Test data (mandatory, automatic):** look in the registry before creating data, register every entity you create, mark it Pass or Fail, and preserve everything a failed test used, with qa-test-data-preservation. Never delete, reset or clean up test data without the approval of `test-data-retention §7`.
 >
 > **Screenshot Information Preservation Rule (mandatory):**
 > - Never blur, mask, hide, redact, pixelate, or remove any original information from bug evidence screenshots.
@@ -76,11 +79,11 @@ Builds the endpoint inventory from real traffic and any specification (OpenAPI, 
    ```
    | Method / operation | Endpoint / query | Auth | Request schema | Response schema | Source |
    ```
-2. For each endpoint, run the happy, validation, negative, not-found and error cases with direct requests. Use only reserved test data, and no writes on production without authorisation.
+2. For each endpoint, run the happy, validation, negative, not-found and error cases with direct requests. Use only reserved or registered test data, and no writes on production without authorisation. DELETE endpoints are called only with the deletion authorisation, on a resource created for that check (`test-data-retention §7`); otherwise they are Blocked.
 3. Check that every endpoint requires authentication.
 4. Run the interception cases (5xx, timeout, offline) through the UI.
 5. Run the consistency checks: create → read, list totals, list vs detail.
-6. Mask nothing, in text or images: tokens and other secrets stay as recorded (`evidence-rules §4`). Evidence for each failure:
+6. Mask nothing, in text or images (`evidence-rules §4`). Tokens and passwords in text are named by their registry variable (`test-data-retention §6`). Evidence for each failure:
    - the request and response excerpt as text, as recorded;
    - the related UI state, or the rendered pair annotated (qa-screenshot-annotation);
    - an ID from your block.
@@ -106,6 +109,7 @@ Builds the endpoint inventory from real traffic and any specification (OpenAPI, 
 - qa-evidence-naming (evidence filenames and folders (step 5))
 - qa-drive-evidence (Drive upload and verification; the verified links handed to the named writer (step 6))
 - qa-issue-management (read-only duplicate check before any evidence (step 2))
+- qa-test-data-preservation (register, protect and link the data of your tests)
 
 **Tools** are discovered (`qa-hero-orchestrator` §3): the project's API client or collection, curl or an HTTP library, and the browser's network recording for the traffic-based inventory. When a tool is missing, its checks are Blocked. No tool is claimed as run without its output.
 
@@ -146,6 +150,7 @@ Inventory: endpoints N · tested T · blocked B (reason)
 **Done when** (`quality-gates §3`):
 - Every in-scope endpoint has happy, validation, authentication and error results, or a reason.
 - Schemas were checked against the specification or the observed contract (stated which).
-- Nothing is masked in any text, report or screenshot.
+- Nothing is masked in any text, report or screenshot, and no credential is written out.
+- Every resource created is registered and kept.
 - The hand-offs were made.
 - Every confirmed issue has evidence status `COMPLETED` or `BLOCKED at <step>: <reason>`; no Drive URL is reported that was not verified.

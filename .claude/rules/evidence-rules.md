@@ -10,15 +10,15 @@ Every confirmed issue is backed by evidence that a reader can open, and every is
 
 | # | Step | Done by |
 |---|---|---|
-| 1 | **Validate:** reproduce; classify the cause (qa-failure-root-cause-analysis when unclear). A non-app failure leaves the workflow. | finder |
+| 1 | **Validate:** preserve the failed test's data first (`test-data-retention §5`); reproduce; classify the cause (qa-failure-root-cause-analysis when unclear). A non-app failure leaves the workflow. | finder |
 | 2 | **Duplicate check** against the issue list (`find_duplicates`, read-only; open the candidates' evidence). A duplicate stops here: `finding → existing ID`, no record, no screenshots. | finder |
-| 3 | **Issue ID** from the finder's block in `artifacts/run-context.md` (alone: `next_id`). | finder |
+| 3 | **Issue ID** from the finder's block in `artifacts/run-context.md` (alone: `next_id`). Link the preserved test data to it. | finder |
 | 4 | **Screenshots:** the original at the relevant viewport and state, an annotated copy, and a combined image when one image cannot explain the issue (qa-screenshot-annotation). Each passes the quality check of §5, or is rejected and regenerated. | finder |
 | 5 | **Names and folders** per qa-evidence-naming; nothing overwritten. | finder |
 | 6 | **Drive upload** of the annotated and combined images to the designated folder; verify name, folder, size and access (qa-drive-evidence). | finder |
 | 7 | **Reference column:** the issue's direct links only (§2) in the issue record and the test-case row. | named writer |
 | 8 | **Issue record** with the standard fields (qa-issue-management `add_issue`; test-case row `write_refs`), verified after saving. | named writer |
-| 9 | **Completeness check:** files exist and belong to the issue, screenshots pass §5, annotations correct, every link opens the right file, Reference cells hold only links. | qa-evidence-validation-agent |
+| 9 | **Completeness check:** files exist and belong to the issue, screenshots pass §5, annotations correct, every link opens the right file, Reference cells hold only links, the test data is preserved and linked. | qa-evidence-validation-agent |
 | 10 | **Return** the issue with its standard issue output (qa-issue-management §3) and its evidence status. | finder (files, links) · writer (record) |
 
 - **Evidence status** per issue: `COMPLETED` (all steps verified) or `BLOCKED at <step>: <reason>` (e.g. `BLOCKED at upload: Drive connector not authorised`). An issue is *evidence-complete* only when `COMPLETED`.
@@ -45,7 +45,7 @@ Owners: qa-issue-management, qa-screenshot-annotation, qa-drive-evidence.
 
 ## 3. Minimum bug content
 Every confirmed bug carries at least the following, inside the standard issue output (qa-issue-management §3):
-- **Reproduction:** exact steps from a stated starting state, and the test data used.
+- **Reproduction:** exact steps from a stated starting state, and the test data used, by registry name, ID and environment (`test-data-retention §5`).
 - **Results:**
   - the expected result, and where it comes from (requirement, rule, specification, consistent behaviour elsewhere);
   - the actual result, as observed values rather than impressions.
@@ -59,7 +59,7 @@ Every confirmed bug carries at least the following, inside the standard issue ou
 - **Reproducibility:** Always, or Intermittent with the attempt count (e.g. 3 of 5), or Once (then it stays an Observation, `quality-gates §1`).
 
 ## 4. Evidence beyond screenshots
-Keep the evidence that proves the actual result, wherever it applies. Record every value exactly as it appears. Nothing is masked, in text or in images: not passwords, tokens or keys, and not personal data (§5).
+Keep the evidence that proves the actual result, wherever it applies. Record every value exactly as it appears. Nothing is masked, in text or in images, personal data included (§5). In text, a password, token or key is named by its registry variable, which leads to the exact value; it is neither written out nor replaced by asterisks (`test-data-retention §6`).
 - **API:** the request (method, endpoint, relevant headers, body) and the response (status, relevant body).
 - **Storage:** the read-only query and its result (qa-database-validation-agent).
 - **Performance:** the measurements, the conditions and the tool used.
@@ -103,4 +103,4 @@ It covers everything visible, including names, email addresses, phone numbers, I
 
 One wrong answer **rejects** the image. Regenerate the annotated copy from the untouched original; when the original itself is defective, capture it again. Defective evidence is never submitted, and never accepted silently. No agent can waive this policy, qa-lead and qa-manager included.
 
-**Text evidence follows the same principle.** Logs, request and response excerpts, query results and reports show every value as recorded, passwords, tokens and keys included, without asterisks or placeholders. The same holds when text evidence is rendered into a page to be captured.
+**Text evidence follows the same principle.** Logs, request and response excerpts, query results and reports show every value as recorded, without asterisks or placeholders. Passwords, tokens and keys are named by their registry variable (`test-data-retention §6`). The same holds when text evidence is rendered into a page to be captured.

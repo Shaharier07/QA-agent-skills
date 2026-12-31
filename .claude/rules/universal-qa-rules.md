@@ -2,12 +2,13 @@
 
 These rules apply to every QA and testing task in this project: every `qa-*` skill, every agent in `.claude/agents/`, and a main session doing QA work. Each rule names the skill that owns its details.
 
-The rules are split across five files:
+The rules are split across six files:
 - **This file:** what every task must respect.
 - **`agent-communication-rules.md`:** how agents are activated and work together.
 - **`evidence-rules.md`:** evidence, the screenshot preservation policy, issue records and Reference cells.
 - **`quality-gates.md`:** when a bug, a result, a task or a release may be called confirmed, passed, complete or ready.
 - **`testing-modes.md`:** which mode a task runs in (testing by default; automation code only on the user's explicit request), and the project's testing memory.
+- **`test-data-retention.md`:** test data is never deleted automatically; the registry, the statuses, and the approval a deletion needs.
 
 Other files cite a rule by file and number, e.g. `universal-qa-rules §7`.
 
@@ -44,7 +45,7 @@ Retest existing issues first, using their original steps. Preserve IDs and histo
 ## 7. Safety
 - **Destructive actions and production writes:** none without written authorisation.
   - Use only authorised accounts and environments.
-  - Use self-created test data, restored afterwards.
+  - Use self-created test data, registered and kept (§11).
 - **Shared settings:** changing a setting others depend on (a global rate, a feature flag, configuration other users or agents rely on) needs explicit authorisation for that setting.
   - Record the original value and restore it afterwards.
   - Run those tests sequentially (`qa-hero-orchestrator` §8).
@@ -80,3 +81,11 @@ CPU 95% is a hard ceiling, not a target; aim below 80–85%. Parallel limits are
 7. Modify only the files the task needs.
 8. Return structured results (`agent-communication-rules §7`) to whoever assigned the task, including completion and blockers. Never skip an assigned item silently.
 9. **Screenshots keep everything** (`evidence-rules §5`, zero tolerance): All evidence screenshots must preserve 100% of the original visible application information. Blurring, masking, hiding, redacting, pixelating, or covering any screenshot information is strictly prohibited. Annotations must only highlight issues without obstructing original content.
+
+## 11. Test data is kept (owner: qa-test-data-preservation)
+A test execution is not permission to delete test data. Test data must remain available for debugging, defect investigation, regression testing, and future bug reproduction. Preserve first, clean up only with explicit authorization.
+
+The full policy is `test-data-retention`. It is global: it applies to every agent, skill, script and pipeline, in every mode.
+- Every entity testing creates is registered in the test-data registry before it is used (`test-data-retention §3`).
+- The data of a failed test is preserved unchanged (`test-data-retention §5`).
+- Only a person can approve a deletion (`test-data-retention §7`).

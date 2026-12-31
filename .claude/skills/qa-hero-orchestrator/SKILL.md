@@ -76,6 +76,7 @@ Grouped by when a task needs the skill. The folders stay flat: Claude Code disco
 |  | `qa-edge-case-discovery` | Scenario-level edge cases from business rules: interruptions, repetition, invalid transitions, time | Parallel, on reserved data |
 |  | `qa-calculation-testing` | Independent expected values: totals, tax, discount, commission, rounding, dates, currency | Parallel, on reserved data |
 | **05 Test data & database** | `qa-data-integrity-testing` | Data correct everywhere: cross-panel/role sync, UI ↔ API ↔ export, relations, duplicates, concurrency | Sequenced around the write it checks |
+|  | `qa-test-data-preservation` | The registry of every entity testing creates (`.env.test-data.local`), its statuses, protection after a failure, the link to the defect, approved deletions only, destructive cleanup in automation | Around every test that uses data; parallel writers are safe |
 | **06 Accessibility & security** | `qa-accessibility-testing` | WCAG: keyboard, focus, names and labels, contrast, ARIA, reflow | Parallel |
 |  | `qa-auth-role-permission` | Login, sessions, roles, permissions, direct URL/API access, IDOR, escalation | Parallel on its own accounts; never alongside permission changes |
 | **07 Cross-browser, responsive & localization** | `qa-cross-browser-testing` | Supported-browser compatibility matrix | Parallel within the CPU limit |
@@ -126,6 +127,7 @@ Select by what the task needs, not by skill names. Do not run a skill just becau
 | Which testing methods or techniques, in what order; a test strategy for a feature, module, build or release | testing-methodology-strategist |
 | Languages, themes, viewports | rtl-language / theme / responsive |
 | **Any screenshot captured, annotated, combined or compared as evidence**, in any task (bug, retest, before/after, exploratory, visual, Excel test cases) | always screenshot-annotation + evidence-naming (+ drive-evidence for uploads and links, + issue-management for issue records) |
+| **Any test data created, used, changed, or asked to be deleted**, and any automation with a teardown | always test-data-preservation (`test-data-retention`) |
 | More than one agent, browser or worker, or a heavy run (full crawl, viewport/theme/language/browser matrix, performance measurement) | cpu-resource-guard, from the start |
 
 **Evidence:** every confirmed finding goes through the *Issue Evidence Workflow* (evidence-rules §1), whichever skill found it; failure-root-cause-analysis comes first when the cause is not obvious.
@@ -142,6 +144,7 @@ The shared rules live in `.claude/rules/`, and Claude Code loads them automatica
 | `quality-gates.md` | When a bug is confirmed, a result passed, a task complete and a release ready; who enforces each gate |
 | `agent-communication-rules.md` | Activation and dispatch; the communication workflow; phases; team rules; results path; standard agent output; terms |
 | `testing-modes.md` | The four modes (testing by default; automation code generation, review and execution only on the user's explicit request) and the test execution memory |
+| `test-data-retention.md` | No automatic deletion of test data; harmless vs destructive cleanup; the registry and its statuses; what happens when a test fails; credentials; the approval a deletion needs |
 
 ## 8. Execution planning and parallel execution
 Before testing, turn the strategist's Execution Sequence (§6) into the plan, shared with every agent (see below). Its dependencies and parallel groups are kept unless a rule in this section forbids them:
@@ -159,9 +162,9 @@ Before testing, turn the strategist's Execution Sequence (§6) into the plan, sh
 
 **Parallel execution rules:**
 - **One owner per module × test type.** No two agents test the same thing.
-- **One writer per shared file, one at a time.** One named writer per run registers issues and writes the issue workbook, the test-case workbook during execution, and the bug register: bug-reporting-agent when agents are dispatched, or you when you work alone. The coordinator names the writer of each shared file, per phase, in `artifacts/run-context.md` (e.g. qa-test-analyst writes the test-case workbook while designing cases, then hands it to the named writer for execution results). Other agents put their test-case results (status, actual result, Bug ID, evidence filenames, verified Drive URLs) and findings in their own report files under `artifacts/reports/`, and the writer applies them. This prevents ID collisions and overwritten files.
+- **One writer per shared file, one at a time.** One named writer per run registers issues and writes the issue workbook, the test-case workbook during execution, and the bug register: bug-reporting-agent when agents are dispatched, or you when you work alone. The coordinator names the writer of each shared file, per phase, in `artifacts/run-context.md` (e.g. qa-test-analyst writes the test-case workbook while designing cases, then hands it to the named writer for execution results). The test-data registry is the one exception: every agent writes its own entities, through a tool that locks the file (`test-data-retention §3`). Other agents put their test-case results (status, actual result, Bug ID, evidence filenames, verified Drive URLs) and findings in their own report files under `artifacts/reports/`, and the writer applies them. This prevents ID collisions and overwritten files.
 - **Issue IDs in parallel runs.** Evidence is named with its issue ID before the writer registers the issue (qa-screenshot-annotation), so the coordinator reserves a block of the next free IDs for each agent that may report findings (qa-issue-management `next_id` at the start of the run) and lists the blocks in `artifacts/run-context.md`. An agent uses IDs only from its own block; a finding that duplicates a known issue takes the existing ID as the test-case row's Bug ID and gets no new evidence. Unused reserved IDs are listed in the final report and never reused by another agent.
-- **Shared context:** `artifacts/run-context.md` holds the environment, build, accounts per role (names only, never passwords), the plan, the owners, the named writers, the test-data registry, the issue-ID blocks, and the **authorisations**: application writes, issue-list updates, shared settings, security-test scope, read-only database access, the Drive evidence folder, the intended evidence readers and what sharing is allowed. Anything not recorded there is not authorised. The coordinator (or you, when working alone) writes it; every agent reads it before starting and does not edit it.
+- **Shared context:** `artifacts/run-context.md` holds the environment, build, accounts per role (names only, never passwords), the plan, the owners, the named writers, the test-data registry, the issue-ID blocks, and the **authorisations**: application writes, issue-list updates, shared settings, deletions (`test-data-retention §7`), security-test scope, read-only database access, the Drive evidence folder, the intended evidence readers and what sharing is allowed. Anything not recorded there is not authorised. The coordinator (or you, when working alone) writes it; every agent reads it before starting and does not edit it.
 - **Consolidate** all agent outputs (§11) before the final report.
 
 ## 9. Resource management
@@ -201,6 +204,7 @@ Answer each with evidence; any "no" means the task is not complete. Say what is 
 - [ ] Filenames valid per qa-evidence-naming; Reference cells hold only verified direct links (Drive URL, else local file link), none fabricated
 - [ ] New issues in the correct worksheet; existing records changed only as allowed
 - [ ] Coverage computed with stated denominators; gaps listed
+- [ ] Every entity created is registered; the data of every failure is preserved and linked; nothing deleted without the user's approval; `verify` and `leaks` exit with 0 (qa-test-data-preservation)
 - [ ] CPU stayed within the limit (resource log)
 - [ ] Blocked, untested and out-of-scope areas listed
 - [ ] Mode respected: no automation code in Testing Mode (`testing-modes §2`)
@@ -228,6 +232,7 @@ Answer each with evidence; any "no" means the task is not complete. Say what is 
 - Observations / questions / environment, automation, test-data, third-party failures (category, next action)
 ## 10. Evidence
 - Local folder: SQA-Evidence/ / per issue: files, Reference links, evidence status [ID – filename – Drive URL or local link – COMPLETED / BLOCKED at <step>]
+- Test data: created / reused / preserved [registry name – status – defect] / deletions requested, approved, done
 ## 11. Excel Updates
 - Workbook / worksheets / issues added / issues updated
 ## 12. Coverage Gaps

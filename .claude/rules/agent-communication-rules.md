@@ -77,8 +77,9 @@ The agents live in phase folders under `.claude/agents/`.
    - `run-context.md` and the run board → the coordinator;
    - the issue workbook, the test-case workbook and the bug register → the named writer (default bug-reporting-agent);
    - the testing memory → the coordinator, at run close (`testing-modes §6`).
+   - the test-data registry is the exception: every agent writes its own entities, only through the registry tool, which locks the file (`test-data-retention §3`).
    - Everyone else writes only their own report file and their own evidence files.
-5. **Test data:** use the datasets reserved for you in the qa-test-data-agent registry. Never change another agent's data.
+5. **Test data:** use the datasets reserved for you by qa-test-data-agent. Never change another agent's data. Register what you create, preserve what a failed test used, and delete nothing (`test-data-retention`).
 6. **Results path:** §6.
 7. **Honest reporting.** Never:
    - invent results or evidence;
@@ -137,7 +138,7 @@ Every agent's report file and final message use these 12 parts, in this order. W
 ## 5. Actions Performed  what was actually done, in order
 ## 6. Execution Results  Executed / Passed / Failed / Blocked / Not Executed + the agent's own tables (or its deliverable)
 ## 7. Issues Found       Confirmed bugs (new, each with the standard issue output of qa-issue-management §3) · Existing issues (finding → ID) · Reopened · Observations · Questions · Non-app failures (category)
-## 8. Evidence References per issue: files under SQA-Evidence/ · Reference links (Drive URL, else local file link) · evidence status · logs · network excerpts (values as recorded, nothing masked)
+## 8. Evidence References per issue: files under SQA-Evidence/ · Reference links (Drive URL, else local file link) · evidence status · logs · network excerpts (values as recorded, nothing masked; credentials named by variable) · test data (registry names, status)
 ## 9. Blockers           blocker · impact · who can unblock it
 ## 10. Skills Used       skill → what it was used for, including the evidence and issue-reporting skills
 ## 11. Coverage Gaps     in-scope items not covered, and why
@@ -155,4 +156,5 @@ Every agent's report file and final message use these 12 parts, in this order. W
 | Retest verdict | Fixed / Still Reproducible / Partially Fixed / Cannot Verify |
 | Completion | Complete / Partial / Blocked |
 | Evidence status | COMPLETED / BLOCKED at <step>: <reason> |
+| Test data status | the seven statuses of `test-data-retention §4` |
 | Readiness | Ready / Ready with risks / Not ready |

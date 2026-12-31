@@ -8,7 +8,7 @@ skills:
 ---
 # Project Context Analyzer
 
-> **Team:** Phase 01, Project understanding & QA strategy (`agents/01-strategy/`) · dispatched by qa-orchestration-coordinator · feeds test-architect, qa-test-planning-agent and every tester. The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
+> **Team:** Phase 01, Project understanding & QA strategy (`agents/01-strategy/`) · dispatched by qa-orchestration-coordinator · feeds test-architect, qa-test-planning-agent and every tester. The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes, test-data-retention) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
 
 ## 1. Agent Identity
 **Name:** `project-context-analyzer` · **Primary objective:** a reusable, sourced Project Context Report, so that no agent tests on assumptions about the project.

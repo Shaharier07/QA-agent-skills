@@ -116,3 +116,20 @@ sequenceDiagram
     M-->>M: readiness assessment (quality-gates §5)
 ```
 Small runs skip the steps they do not need (`agent-communication-rules §6`).
+
+## 6. Test data lifecycle
+**Normative text:** `.claude/rules/test-data-retention.md`. The steps and tools are in `qa-test-data-preservation`.
+```mermaid
+flowchart TD
+    I["Coordinator: init the registry"] -->|not usable| Stop["Create no data · Blocked"]
+    I --> L["Look in the registry"] -->|a free entity fits| Rs["Reserve and reuse it"] --> X
+    L -->|nothing fits| C["Register → create in the app →<br/>read the real ID back · ACTIVE"] --> X["Run the test"]
+    X -->|Pass| K["Kept · ACTIVE"]
+    X -->|Fail| F["FAILED_TEST_DATA →<br/>PRESERVED_FOR_REPRODUCTION<br/>with every related entity"]
+    F --> D["Evidence, reproduction summary,<br/>linked to the defect"] --> T["Triage, retest on the same data"]
+    T -->|Fixed, or no defect| K
+    T -->|still open| F
+    K -.->|only when someone asks| Q["PENDING_APPROVAL_FOR_DELETION<br/>dependencies checked"]
+    Q -->|no approval| K
+    Q -->|a person approves| Ap["APPROVED_FOR_DELETION<br/>checked again, deleted in the app"] --> Z["DELETED_WITH_AUDIT<br/>the entry stays"]
+```

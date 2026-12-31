@@ -4,3 +4,4 @@ artifacts/
 *.bak_*
 .claude/settings.local.json
 SQA-Evidence/
+.env.test-data.local*

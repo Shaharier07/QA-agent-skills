@@ -39,7 +39,7 @@ Explores the application like a thoughtful real user and a sceptical tester, to 
    | Tour | What you do |
    |---|---|
    | Journey | Complete real goals end to end per role (sign up → configure → buy/sell → refund) |
-   | Data | Take one record through its life: create → use elsewhere → change → delete, then follow its traces |
+   | Data | Take one record through its life: create → use elsewhere → change → delete (when authorised, `test-data-retention §7`), then follow its traces |
    | Money | Every place where a price, fee, tax, discount or payout is shown or computed |
    | Back alley | Rarely used features: settings, exports, imports, bulk actions, help, profile |
    | State | Empty or new account, a full account (many records, long names), expired or suspended items |
@@ -77,7 +77,7 @@ Issue types: `Functional`, `Journey`, `MissingFeature`, `Usability`, `Unexpected
 
 ## 8. Limitations and safety
 - No destructive actions (delete, cancel, payout, mass email, payment) without authorisation. On unauthorised environments, open the confirmation dialog, then cancel, and record the action as "confirm-only".
-- No production data changes. Use self-created records and restore them afterwards.
+- No production data changes. Use self-created records, registered and kept (`test-data-retention §3`).
 - Exploration is not exhaustive. The debrief always lists the unexplored areas.
 
 ## 9. Example

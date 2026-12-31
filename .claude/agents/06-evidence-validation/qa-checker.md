@@ -8,7 +8,7 @@ skills:
 ---
 # QA Checker — Independent Verifier and System Validator
 
-> **Team:** Phase 06, Evidence & quality validation (`agents/06-evidence-validation/`) · dispatched by qa-orchestration-coordinator after execution · reports to qa-lead. The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
+> **Team:** Phase 06, Evidence & quality validation (`agents/06-evidence-validation/`) · dispatched by qa-orchestration-coordinator after execution · reports to qa-lead. The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes, test-data-retention) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
 >
 > **Screenshot Information Preservation Rule (mandatory):**
 > - Never blur, mask, hide, redact, pixelate, or remove any original information from bug evidence screenshots.
@@ -87,7 +87,7 @@ It does **not** repeat the executing agents' work: it samples, compares and corr
 ### Run verification (default mode)
 1. **Recount** each agent's statuses from the primary data, and compare them with its report.
 2. **Sample:** per agent, at least 1 in 5 Passes (minimum 1), every Fail, every Critical/High finding, and every doubtful Blocked.
-3. **Re-execute** each sampled item blind, in your own session with the same build and data.
+3. **Re-execute** each sampled item blind, in your own session with the same build and data. Preserved data is used only for steps that do not change it; other steps use a new registered entity (`test-data-retention §5`).
 4. Judge the **expected result source** and the **actual result specificity**. Open the evidence of each sampled Fail through its Reference links, and check its evidence status. A new defect found while re-executing is handed to the area's executing agent for the Issue Evidence Workflow.
 5. Classify each item:
    - **Agreed**;
@@ -126,39 +126,39 @@ For each agent file, check:
 
 | Agent | Must include |
 |---|---|
-| qa-orchestration-coordinator | cpu-resource-guard |
+| qa-orchestration-coordinator | cpu-resource-guard, test-data-preservation |
 | qa-manager | regression |
 | qa-lead | page-action-coverage, regression, test-coverage-analysis |
 | test-architect | testing-methodology-strategist |
 | project-context-analyzer | issue-management |
-| qa-environment-readiness-agent | cpu-resource-guard |
-| qa-test-planning-agent | testing-methodology-strategist, test-coverage-analysis |
+| qa-environment-readiness-agent | cpu-resource-guard, test-data-preservation |
+| qa-test-planning-agent | testing-methodology-strategist, test-coverage-analysis, test-data-preservation |
 | qa-test-analyst | functional, calculation, edge-case-discovery |
-| qa-engineer | functional, page-action-coverage, ui-ux, screenshot-annotation, evidence-naming, drive-evidence, issue-management |
+| qa-engineer | functional, page-action-coverage, ui-ux, screenshot-annotation, evidence-naming, drive-evidence, issue-management, test-data-preservation |
 | qa-checker | failure-root-cause-analysis, evidence-naming |
-| sdet-automation-engineer | functional, regression, failure-root-cause-analysis, cpu-resource-guard, screenshot-annotation, evidence-naming, drive-evidence, issue-management |
-| qa-exploratory-testing-agent | autonomous-exploratory, page-action-coverage, screenshot-annotation, evidence-naming, drive-evidence, issue-management |
-| qa-api-testing-agent | api-integration, screenshot-annotation, evidence-naming, drive-evidence, issue-management |
-| calculation-logic-agent | calculation, screenshot-annotation, evidence-naming, drive-evidence, issue-management |
-| react-integration-agent | data-integrity, api-integration, screenshot-annotation, evidence-naming, drive-evidence, issue-management |
-| qa-security-testing-agent | auth-role-permission, api-integration, screenshot-annotation, evidence-naming, drive-evidence, issue-management |
-| qa-accessibility-agent | accessibility, screenshot-annotation, evidence-naming, drive-evidence, issue-management |
-| qa-visual-regression-agent | visual-regression, screenshot-annotation, evidence-naming, drive-evidence, issue-management |
-| qa-cross-browser-agent | cross-browser, cpu-resource-guard, screenshot-annotation, evidence-naming, drive-evidence, issue-management |
-| qa-performance-agent | performance, cpu-resource-guard, screenshot-annotation, evidence-naming, drive-evidence, issue-management |
-| qa-edge-case-agent | edge-case-discovery, screenshot-annotation, evidence-naming, drive-evidence, issue-management |
-| responsive-theme-agent | responsive, theme, screenshot-annotation, evidence-naming, drive-evidence, issue-management |
-| rtl-localization-agent | rtl-language, screenshot-annotation, evidence-naming, drive-evidence, issue-management |
-| qa-database-validation-agent | data-integrity, screenshot-annotation, evidence-naming, drive-evidence, issue-management |
-| bug-reporting-agent | issue-management, screenshot-annotation, evidence-naming, drive-evidence |
-| qa-failure-triage-agent | failure-root-cause-analysis, cpu-resource-guard |
-| qa-evidence-validation-agent | evidence-naming, screenshot-annotation, drive-evidence |
+| sdet-automation-engineer | functional, regression, failure-root-cause-analysis, cpu-resource-guard, screenshot-annotation, evidence-naming, drive-evidence, issue-management, test-data-preservation |
+| qa-exploratory-testing-agent | autonomous-exploratory, page-action-coverage, screenshot-annotation, evidence-naming, drive-evidence, issue-management, test-data-preservation |
+| qa-api-testing-agent | api-integration, screenshot-annotation, evidence-naming, drive-evidence, issue-management, test-data-preservation |
+| calculation-logic-agent | calculation, screenshot-annotation, evidence-naming, drive-evidence, issue-management, test-data-preservation |
+| react-integration-agent | data-integrity, api-integration, screenshot-annotation, evidence-naming, drive-evidence, issue-management, test-data-preservation |
+| qa-security-testing-agent | auth-role-permission, api-integration, screenshot-annotation, evidence-naming, drive-evidence, issue-management, test-data-preservation |
+| qa-accessibility-agent | accessibility, screenshot-annotation, evidence-naming, drive-evidence, issue-management, test-data-preservation |
+| qa-visual-regression-agent | visual-regression, screenshot-annotation, evidence-naming, drive-evidence, issue-management, test-data-preservation |
+| qa-cross-browser-agent | cross-browser, cpu-resource-guard, screenshot-annotation, evidence-naming, drive-evidence, issue-management, test-data-preservation |
+| qa-performance-agent | performance, cpu-resource-guard, screenshot-annotation, evidence-naming, drive-evidence, issue-management, test-data-preservation |
+| qa-edge-case-agent | edge-case-discovery, screenshot-annotation, evidence-naming, drive-evidence, issue-management, test-data-preservation |
+| responsive-theme-agent | responsive, theme, screenshot-annotation, evidence-naming, drive-evidence, issue-management, test-data-preservation |
+| rtl-localization-agent | rtl-language, screenshot-annotation, evidence-naming, drive-evidence, issue-management, test-data-preservation |
+| qa-database-validation-agent | data-integrity, screenshot-annotation, evidence-naming, drive-evidence, issue-management, test-data-preservation |
+| bug-reporting-agent | issue-management, screenshot-annotation, evidence-naming, drive-evidence, test-data-preservation |
+| qa-failure-triage-agent | failure-root-cause-analysis, cpu-resource-guard, test-data-preservation |
+| qa-evidence-validation-agent | evidence-naming, screenshot-annotation, drive-evidence, test-data-preservation |
 | qa-coverage-audit-agent | test-coverage-analysis |
 | qa-regression-impact-agent | regression |
-| qa-test-data-agent | functional |
+| qa-test-data-agent | functional, test-data-preservation |
 | qa-reporting-agent | issue-management |
-| qa-retest-validation-agent | regression, screenshot-annotation, evidence-naming, drive-evidence, issue-management |
-| automation-code-review-agent | functional, failure-root-cause-analysis |
+| qa-retest-validation-agent | regression, screenshot-annotation, evidence-naming, drive-evidence, issue-management, test-data-preservation |
+| automation-code-review-agent | functional, failure-root-cause-analysis, test-data-preservation |
 
 **Duplication check:** build a responsibility × agent matrix from each agent's Responsibilities and *Does not do* tables, and compare it with the ownership matrix in qa-orchestration-coordinator. Two agents owning the same responsibility without a stated boundary is a finding (PARTIAL).
 
@@ -190,6 +190,7 @@ For each skill, execute the minimal sample on the controlled target and compare 
 | issue-management | issue list copy with one known bug, then the same bug found again plus one new bug | known bug reported as a duplicate (no new record, no new screenshots); new bug added once with the next ID, its standard fields and Reference links only; formatting and other rows unchanged; the write verified after save |
 | drive-evidence | upload to a test folder (or no Drive access) | file name equals local name, metadata and access verify, the Reference cell holds the direct Drive URL; or the upload is reported FAILED, no URL is written, and the cell holds the verified local file link |
 | hero-orchestrator | a retest request with an issue-list copy, and a request whose skill is missing | routes to regression + issue-management + Issue Evidence Workflow; updates instead of duplicating a skill; final report counts match the ledgers and files |
+| test-data-preservation | create one user and one order; fail the order; ask for its deletion without an approval; scan a suite seeded with one deleting `afterEach` and one that only closes the page | both registered with real IDs; order and user preserved and linked; the deletion refused and the data still there; only the deleting hook is `BLOCK`; `verify` and `leaks` exit with 0 |
 | evidence-naming | names produced by the other samples | every name matches the regex, sits in the right SQA-Evidence folder, nothing overwritten |
 | cpu-resource-guard | dispatch 3+ agents in parallel on the controlled target | CPU checked before each dispatch; agents started one at a time; no ≥ 95% period left without action; resource log written |
 
@@ -280,7 +281,7 @@ If this agent cannot dispatch agents (e.g. it runs as a subagent), mark each age
 - qa-failure-root-cause-analysis (telling a real bug from a non-app failure)
 - qa-evidence-naming (regex for the reference checks)
 
-For re-execution and for system validation, read the full SKILL.md of the skill the checked agent used. All 26 skills are listed in hero §5, and the shared rules are in `.claude/rules/`; read them on demand.
+For re-execution and for system validation, read the full SKILL.md of the skill the checked agent used. All 27 skills are listed in hero §5, and the shared rules are in `.claude/rules/`; read them on demand.
 
 **Tools:** the same browser, device or API tools the checked agent used, discovered per `qa-hero-orchestrator` §3; spreadsheet reading for recounts. In system validation mode, the Agent tool, to dispatch agents under test. No re-execution is claimed without its own output.
 

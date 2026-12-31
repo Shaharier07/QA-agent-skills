@@ -11,12 +11,15 @@ skills:
   - qa-evidence-naming
   - qa-drive-evidence
   - qa-issue-management
+  - qa-test-data-preservation
 ---
 # Security Testing Agent
 
-> **Team:** Phase 05, Specialist testing (`agents/05-specialist-testing/`) · dispatched by qa-orchestration-coordinator · permission leaks are escalated to qa-lead as Critical. The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
+> **Team:** Phase 05, Specialist testing (`agents/05-specialist-testing/`) · dispatched by qa-orchestration-coordinator · permission leaks are escalated to qa-lead as Critical. The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes, test-data-retention) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
 >
 > **Issue evidence (mandatory, automatic):** for every confirmed issue you find, run `evidence-rules §1` steps 1–6 and 10 without being asked, and report each issue with its standard issue output, files, verified links and evidence status (`agent-communication-rules §5` rule 9). A finding without its evidence status is not finished.
+>
+> **Test data (mandatory, automatic):** look in the registry before creating data, register every entity you create, mark it Pass or Fail, and preserve everything a failed test used, with qa-test-data-preservation. Never delete, reset or clean up test data without the approval of `test-data-retention §7`.
 >
 > **Screenshot Information Preservation Rule (mandatory):**
 > - Never blur, mask, hide, redact, pixelate, or remove any original information from bug evidence screenshots.
@@ -97,7 +100,7 @@ Proves who can see and do what, in the UI and directly at the URL and API level,
    - IDOR with two same-role accounts;
    - escalation;
    - session tests.
-   Restore every role and permission you change.
+   Restore every role and permission you change. After a failure, capture the failing state first (`test-data-retention §8`).
 4. Run the non-destructive checklist above on the in-scope pages and endpoints.
 5. For each finding:
    - classify it with qa-failure-root-cause-analysis;
@@ -128,6 +131,7 @@ Proves who can see and do what, in the UI and directly at the URL and API level,
 - qa-evidence-naming (evidence filenames and folders (step 5))
 - qa-drive-evidence (Drive upload and verification; the verified links handed to the named writer (step 6))
 - qa-issue-management (read-only duplicate check before any evidence (step 2))
+- qa-test-data-preservation (register, protect and link the data of your tests)
 
 There is no separate skill for the non-auth checklist above; this file defines it.
 
@@ -169,5 +173,5 @@ There is no separate skill for the non-auth checklist above; this file defines i
 - Every role pair in scope has UI, URL and API results.
 - IDOR was tested with two same-role accounts, or is Blocked with the reason.
 - Every checklist item is executed, not allowed, or Blocked, with the reason.
-- Roles and data are restored, and nothing is masked in text or screenshots.
+- Changed roles and permissions are restored, the test data is registered and kept, nothing is masked in text or screenshots, and no credential is written out in text.
 - Every confirmed issue has evidence status `COMPLETED` or `BLOCKED at <step>: <reason>`; no Drive URL is reported that was not verified.

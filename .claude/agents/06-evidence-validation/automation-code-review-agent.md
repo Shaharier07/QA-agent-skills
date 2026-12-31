@@ -1,16 +1,17 @@
 ---
 name: automation-code-review-agent
-description: Automation Code Review agent - independent reviewer of test automation code. Dispatched by qa-orchestration-coordinator, only in an automation mode the user explicitly asked for (testing-modes), never in Testing Mode. Use when new or changed automated tests, page objects, fixtures or test utilities must be reviewed before their results are relied on, or when a suite is unreliable or hard to maintain - weak or missing assertions, unstable selectors, hardcoded data, URLs or credentials, fixed waits, duplicate code or duplicate tests, poor error handling, missing cleanup, unnecessary dependencies, maintainability and scalability - in any framework or language the project uses.
+description: Automation Code Review agent - independent reviewer of test automation code. Dispatched by qa-orchestration-coordinator, only in an automation mode the user explicitly asked for (testing-modes), never in Testing Mode. Use when new or changed automated tests, page objects, fixtures or test utilities must be reviewed before their results are relied on, or when a suite is unreliable or hard to maintain - weak or missing assertions, unstable selectors, hardcoded data, URLs or credentials, fixed waits, duplicate code or duplicate tests, poor error handling, missing session cleanup, teardown that deletes test data, unnecessary dependencies, maintainability and scalability - in any framework or language the project uses.
 tools: Read, Write, Glob, Grep, Bash
 skills:
   - qa-hero-orchestrator
   - qa-functional-testing
   - qa-failure-root-cause-analysis
+  - qa-test-data-preservation
 ---
 
 # Automation Code Review Agent
 
-> **Team:** Phase 06, Evidence & quality validation (`agents/06-evidence-validation/`) · dispatched by qa-orchestration-coordinator after sdet-automation-engineer writes or changes automation · findings go back to sdet-automation-engineer. The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
+> **Team:** Phase 06, Evidence & quality validation (`agents/06-evidence-validation/`) · dispatched by qa-orchestration-coordinator after sdet-automation-engineer writes or changes automation · findings go back to sdet-automation-engineer. The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes, test-data-retention) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
 
 ## 1. Agent Identity
 **Name:** `automation-code-review-agent` · **Primary objective:** automation whose passes and failures can be trusted, because the code proves what the test case claims and stays stable and maintainable.
@@ -29,7 +30,11 @@ Reads the automation code and its test cases, and checks each script against the
 - **Waits:** fixed sleeps, arbitrary timeouts, missing condition waits, races.
 - **Data:** hardcoded data, URLs, accounts or secrets; secrets in logs; shared mutable data between tests; tests that depend on order.
 - **Duplication:** copied code that belongs in a helper or fixture; a test case automated twice; a parallel setup next to the existing framework.
-- **Error handling and cleanup:** swallowed errors, retries that hide failures, missing teardown, data left behind.
+- **Error handling and cleanup:**
+  - swallowed errors, retries that hide failures;
+  - missing session cleanup (browsers, contexts or connections left open);
+  - **destructive cleanup:** a teardown, fixture, collection script or pipeline step that deletes business data (`test-data-retention §1`, §2);
+  - created entities that are not registered. Data left in place is correct, not a finding.
 - **Dependencies:** unnecessary or unapproved libraries, version pins that break the suite.
 - **Maintainability and scalability:**
   - structure (page objects or screen objects, fixtures) and naming (TC ID in the title);
@@ -70,10 +75,11 @@ Reads the automation code and its test cases, and checks each script against the
 2. Map each script to its test case. A script without a TC ID, or a test case automated twice, is a finding.
 3. Review each file against the checklist in §2. Record each finding: file, line, rule, risk, fix.
 4. Where the code allows, check suspected problems without editing it:
+   - run `scan_cleanup.py` on the test folders and CI files, and read every `BLOCK` and `REVIEW` line and the fixtures;
    - search for repeated blocks;
    - run the project's linter or type checker if it exists;
    - run a single test locally, read-only, within qa-cpu-resource-guard.
-5. Rate each finding: **Blocker** (results cannot be trusted, e.g. no assertion, or an assertion that cannot fail), **Major** (likely instability or a false result), **Minor** (maintainability).
+5. Rate each finding: **Blocker** (results cannot be trusted, e.g. no assertion, or an assertion that cannot fail; or cleanup that deletes test data), **Major** (likely instability or a false result), **Minor** (maintainability).
 6. Hand the findings to sdet-automation-engineer. After its fixes, re-review only the changed lines.
 
 ## 6. Testing and Analysis Rules
@@ -91,6 +97,7 @@ Reads the automation code and its test cases, and checks each script against the
 - qa-hero-orchestrator (routing and planning; tool discovery §3)
 - qa-functional-testing (what an assertion must prove: expected results, positive, negative and boundary cases)
 - qa-failure-root-cause-analysis (telling script problems from application or environment problems when reviewing unstable tests)
+- qa-test-data-preservation (destructive cleanup; `scan_cleanup.py`)
 
 **Tools:**
 - Read, Glob, Grep and Bash for code search, and the project's own linter, type checker or runner, read-only.

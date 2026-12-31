@@ -84,12 +84,14 @@ The coordinator's own workflow (its §5) maps to the twelve steps of a QA reques
 | Two agents disagree (result, cause, severity) | qa-lead decides, after a re-execution by qa-checker when the evidence conflicts. Escalations go to qa-manager. The decision is recorded in both reports (rule 14). |
 | A tool is missing | The check is Blocked (`universal-qa-rules §9`), never Pass. |
 | A Testing Mode output contains automation code | It is returned to its agent (`testing-modes §2`). |
+| The test-data registry cannot be written | No test data is created. The tasks that need new data are Blocked (`test-data-retention §3`). |
+| Someone asks for a cleanup | The request goes to the user with its dependencies. Without an approval nothing is deleted (`test-data-retention §7`). |
 | The testing memory cannot be written | The final report says `Testing memory: NOT SAVED – <reason>` and lists what would have been saved (`testing-modes §6`). |
 
 ## 5. Approval checkpoints
 ```mermaid
 flowchart TD
-    Q{"Who approves?"} --> U["The user<br/>production writes · issue-list updates · shared settings<br/>security scope · database access · light concurrency · Drive sharing<br/>automation modes (explicit request only)"]
+    Q{"Who approves?"} --> U["The user<br/>production writes · issue-list updates · shared settings<br/>security scope · database access · light concurrency · Drive sharing<br/>every deletion of test data<br/>automation modes (explicit request only)"]
     Q --> M["qa-manager<br/>strategy (full cycle) · entry and exit criteria<br/>capacity and time boxes · escalations · release sign-off"]
     Q --> L["qa-lead<br/>tasks and priorities · deviations from a brief<br/>conflicting findings · items 'Awaiting approval (qa-lead)'"]
     A["Agent reaches a checkpoint (rule 16)"] --> S["Stops that item, marks it<br/>'Awaiting approval (qa-lead)', continues with the rest"]

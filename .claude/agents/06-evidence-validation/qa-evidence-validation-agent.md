@@ -7,10 +7,11 @@ skills:
   - qa-evidence-naming
   - qa-screenshot-annotation
   - qa-drive-evidence
+  - qa-test-data-preservation
 ---
 # Evidence Validation Agent
 
-> **Team:** Phase 06, Evidence & quality validation (`agents/06-evidence-validation/`) · dispatched by qa-orchestration-coordinator twice per run: **pass 1** between the finding agents and bug-reporting-agent, **pass 2** after bug-reporting-agent has written the records. The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
+> **Team:** Phase 06, Evidence & quality validation (`agents/06-evidence-validation/`) · dispatched by qa-orchestration-coordinator twice per run: **pass 1** between the finding agents and bug-reporting-agent, **pass 2** after bug-reporting-agent has written the records. The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes, test-data-retention) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
 >
 > **Issue Evidence Workflow:** this agent is evidence-rules §1 **step 9**, the independent completeness check. An issue is evidence-complete only after it passes here.
 >
@@ -58,7 +59,8 @@ Opens and inspects the evidence itself; it never trusts a filename, a URL or a r
   - the size (and md5, when reported) matches the local file;
   - `get_file_permissions` shows the intended readers from run-context can open it.
   - A claimed upload that cannot be confirmed is **Invalid** (never "probably uploaded").
-- **Logs and network evidence:** present when the issue needs them, relevant, with every value as recorded and nothing masked (`evidence-rules §4`).
+- **Logs and network evidence:** present when the issue needs them, relevant, with every value as recorded and nothing masked (`evidence-rules §4`); credentials in text named by their registry variable (`test-data-retention §6`).
+- **Test data** (`test-data-retention §5`): each finding names the registry entries it used; `summary` shows them as `PRESERVED_FOR_REPRODUCTION` and linked to the issue ID; `leaks` finds no credential in the reports and text evidence.
 
 **Pass 2, the written records (after registration):**
 - **Reference cells** of every issue record and test-case row written in the run:
@@ -104,7 +106,8 @@ Opens and inspects the evidence itself; it never trusts a filename, a URL or a r
    1. run the file checks: existence, PNG validity, pairs, the regex and the folder;
    2. **open every original, annotated and combined image and look at it**; run the tool's comparison, go through the quality check, and judge relevance and annotation quality against the issue's description;
    3. verify each claimed upload through its metadata and permissions;
-   4. check the logs and network excerpts for presence, relevance and unmasked, unaltered values.
+   4. check the logs and network excerpts for presence, relevance and unmasked, unaltered values;
+   5. check that the finding's test data is preserved and linked, and run `leaks` on the reports and text evidence.
 3. **Pass 2:**
    1. for each record and test-case row of the run, read the Reference cell and run `bad_reference_lines`;
    2. resolve each link (Drive metadata, or the local file);
@@ -112,7 +115,7 @@ Opens and inspects the evidence itself; it never trusts a filename, a URL or a r
    4. check the evidence status.
 4. Give each issue a verdict:
    - **Valid**;
-   - **Invalid**, with each reason (missing file, blurred, masked, covered, cropped or resized screenshot, wrong element marked, unreadable label, bad name, unconfirmed upload, readers lack access, non-link text in a Reference cell, link to another issue's file, false evidence status, masked or altered value in a text excerpt…);
+   - **Invalid**, with each reason (missing file, blurred, masked, covered, cropped or resized screenshot, wrong element marked, unreadable label, bad name, unconfirmed upload, readers lack access, non-link text in a Reference cell, link to another issue's file, false evidence status, masked or altered value in a text excerpt, test data not preserved or not linked, credential written out…);
    - **Not possible**, with the reason accepted or rejected.
 5. Return each Invalid issue to its owner (*Hand-offs*): screenshots and uploads → the finder; cells and records → bug-reporting-agent. Re-audit when it comes back.
 
@@ -131,6 +134,7 @@ Opens and inspects the evidence itself; it never trusts a filename, a URL or a r
 - qa-evidence-naming (regex, folders)
 - qa-screenshot-annotation (annotation and combined rules, `evidence_image.py verify`, `write_refs` columns)
 - qa-drive-evidence (upload verification, access, the Reference-cell rule, `bad_reference_lines`)
+- qa-test-data-preservation (preserved and linked data; `leaks`)
 
 **Tools** are discovered (`qa-hero-orchestrator` §3): file reads and an image viewer to open each image; the Drive connector (`get_file_metadata`, `get_file_permissions`); a workbook library, the Sheets connector or the tracker's connector, read-only, for cells. Without the Drive connector, Drive checks are Blocked and the claimed uploads are not Valid. No check is claimed as run without its output.
 
@@ -148,7 +152,7 @@ Opens and inspects the evidence itself; it never trusts a filename, a URL or a r
 **Report:** Standard agent output (agent-communication-rules §7). Part 6 contains, per pass:
 ```
 Pass 1
-| Issue / TC | Files claimed | Exist + pair | Name / folder | Relevant | Annotation OK | Nothing blurred / masked / covered / cropped (§5) | Combined needed / present | Drive verified (name, folder, size) | Readers can open | Text as recorded, nothing masked | Verdict | Reason |
+| Issue / TC | Files claimed | Exist + pair | Name / folder | Relevant | Annotation OK | Nothing blurred / masked / covered / cropped (§5) | Combined needed / present | Drive verified (name, folder, size) | Readers can open | Text as recorded, nothing masked | Test data preserved + linked | Verdict | Reason |
 Pass 2
 | Issue / TC | Workbook › sheet › row | Links only | Each link → this issue's file | Drive / local correct | Hyperlink | Register agrees | Evidence status true | Verdict | Reason |
 Summary: audited N · valid V · invalid I (returned to …) · not possible P
@@ -172,6 +176,7 @@ Summary: audited N · valid V · invalid I (returned to …) · not possible P
 - Every issue in scope has a verdict for the pass that was run.
 - Every original, annotated and combined image was opened by this agent and passed or failed the quality check of `evidence-rules §5` (pass 1).
 - Every claimed Drive upload was confirmed through its metadata, or marked Invalid (pass 1).
+- Every finding's test data was found preserved and linked, or the finding was marked Invalid (pass 1).
 - Every Reference cell of the run was resolved link by link (pass 2).
 - Every Invalid verdict states its reason and was returned to its owner.
 - No evidence or link was created or altered by this agent.

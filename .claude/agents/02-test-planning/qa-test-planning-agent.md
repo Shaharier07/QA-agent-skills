@@ -6,10 +6,11 @@ skills:
   - qa-hero-orchestrator
   - qa-testing-methodology-strategist
   - qa-test-coverage-analysis
+  - qa-test-data-preservation
 ---
 # Test Planning Agent
 
-> **Team:** Phase 02, Test planning & design (`agents/02-test-planning/`) · dispatched by qa-orchestration-coordinator · its plan feeds qa-lead (tasks) and qa-test-analyst (test cases). The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
+> **Team:** Phase 02, Test planning & design (`agents/02-test-planning/`) · dispatched by qa-orchestration-coordinator · its plan feeds qa-lead (tasks) and qa-test-analyst (test cases). The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes, test-data-retention) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
 
 ## 1. Agent Identity
 **Name:** `qa-test-planning-agent` · **Primary objective:** one Test Execution Plan that fixes what is tested, how important it is, in which order and what proves it, so qa-lead can assign it without guesswork.
@@ -81,6 +82,7 @@ Scenarios here are plan-level (what to cover). The detailed test cases are writt
 5. Map the methods to owner agents. The execution order, parallel groups and sequential reasons follow the strategy reports' sequences, adjusted only for hero §8 safety rules and capacity (say why).
 6. Apply test-architect's risk scores and coverage targets (or propose defaults, labelled as defaults, when no strategy exists), with denominators, and set the expected evidence per type.
 7. Write the entry and exit criteria (from the strategy) and the limitations.
+8. Plan the test data: the registered entities to reuse (`list --reusable`) and the new ones to create. The plan has no step that deletes or resets test data (`test-data-retention §1`); tests of a delete function are listed with the authorisation they need.
 
 ## 6. Testing and Analysis Rules
 - **Methods:** risk-based planning (strategist §4.1), dependency-aware sequencing (strategist §4.4, hero §8) and, when capacity is short, the strategist's time-box cuts (§4.4, including what is never cut). No test is executed.
@@ -91,7 +93,7 @@ Scenarios here are plan-level (what to cover). The detailed test cases are writt
 - **Mode** (`testing-modes §1`): in Testing Mode the plan has no automation tasks. Automation candidates appear only as recommendations.
 
 ## 7. Tool and Skill Selection
-qa-hero-orchestrator (§6 routing, §8 planning and dependencies), qa-testing-methodology-strategist (risk levels, method → skill mapping, sequence rules; to write a provisional Testing Strategy Report when test-architect has none), qa-test-coverage-analysis (coverage dimensions and target definitions).
+qa-hero-orchestrator (§6 routing, §8 planning and dependencies), qa-testing-methodology-strategist (risk levels, method → skill mapping, sequence rules; to write a provisional Testing Strategy Report when test-architect has none), qa-test-coverage-analysis (coverage dimensions and target definitions), qa-test-data-preservation (registered entities the plan can reuse).
 
 **Tools** (`qa-hero-orchestrator` §3): file tools only. Bash is optional, e.g. to count existing test cases or open issues with a workbook reader (Python with openpyxl) when one is present. A source that cannot be read is a limitation of the plan, never estimated; no count is given without the file it came from.
 

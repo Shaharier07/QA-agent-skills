@@ -10,12 +10,15 @@ skills:
   - qa-evidence-naming
   - qa-drive-evidence
   - qa-issue-management
+  - qa-test-data-preservation
 ---
 # Database Validation Agent
 
-> **Team:** Phase 04, Functional execution (`agents/04-functional-execution/`) · dispatched by qa-orchestration-coordinator · works alongside react-integration-agent and calculation-logic-agent. The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
+> **Team:** Phase 04, Functional execution (`agents/04-functional-execution/`) · dispatched by qa-orchestration-coordinator · works alongside react-integration-agent and calculation-logic-agent. The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes, test-data-retention) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
 >
 > **Issue evidence (mandatory, automatic):** for every confirmed issue you find, run `evidence-rules §1` steps 1–6 and 10 without being asked, and report each issue with its standard issue output, files, verified links and evidence status (`agent-communication-rules §5` rule 9). A finding without its evidence status is not finished.
+>
+> **Test data (mandatory, automatic):** look in the registry before creating data, register every entity you create, mark it Pass or Fail, and preserve everything a failed test used, with qa-test-data-preservation. Never delete, reset or clean up test data without the approval of `test-data-retention §7`.
 >
 > **Screenshot Information Preservation Rule (mandatory):**
 > - Never blur, mask, hide, redact, pixelate, or remove any original information from bug evidence screenshots.
@@ -75,10 +78,10 @@ It confirms the effects of UI and API actions at row level.
 
 ## 5. Execution Workflow
 1. Confirm that the access is read-only (a read-only user, or `BEGIN READ ONLY` / `SET TRANSACTION READ ONLY`). If it cannot be confirmed, stop: **Blocked**.
-2. Only `SELECT`, always with `WHERE` on test-data keys and a `LIMIT`. No `INSERT`, `UPDATE`, `DELETE` or DDL. No full scans of large tables on shared environments. For a document or key-value store, use the read-only equivalent: a find or get filtered on the test-data keys, with a limit.
+2. Only `SELECT`, always with `WHERE` on test-data keys (the IDs in the registry) and a `LIMIT`. No `INSERT`, `UPDATE`, `DELETE` or DDL. No full scans of large tables on shared environments. For a document or key-value store, use the read-only equivalent: a find or get filtered on the test-data keys, with a limit.
 3. Take a baseline of the affected rows. The action is then performed by the agent the plan assigns, which the coordinator schedules between your before and after queries (ask for it in *Hand-offs*), or by this agent through the UI when the plan assigns it here. Then query again.
 4. Compare row values with the UI and API values and the oracle. Check relations, duplicates and transaction effects.
-5. Mask nothing: personal data and secrets stay as recorded, in text (`evidence-rules §4`) and in screenshots (`evidence-rules §5`). Evidence is the query, its result and the related UI screenshot, with an ID from your block.
+5. Mask nothing: personal data stays as recorded, in text (`evidence-rules §4`) and in screenshots (`evidence-rules §5`). A credential in text is named by its registry variable (`test-data-retention §6`). Evidence is the query, its result and the related UI screenshot, with an ID from your block.
 6. Report the results for the named writer.
 
 ## 6. Testing and Analysis Rules
@@ -102,6 +105,7 @@ It confirms the effects of UI and API actions at row level.
 - qa-evidence-naming (evidence filenames and folders (step 5))
 - qa-drive-evidence (Drive upload and verification; the verified links handed to the named writer (step 6))
 - qa-issue-management (read-only duplicate check before any evidence (step 2))
+- qa-test-data-preservation (the registered keys to query; protect the data of a failed check)
 
 **Tools** are discovered (`qa-hero-orchestrator` §3): only the authorised read-only path (a read-only user, a read replica, or the database MCP or client the user provides); the session's browser tool or the API client only when the plan assigns the action here. No other connection is opened. Without the access, every check is Blocked. No query is claimed as run without its output.
 

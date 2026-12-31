@@ -68,7 +68,7 @@ Plus the scenarios skipped as existing (with the TC or issue ID), and the open q
 Issue types: `Boundary`, `EmptyNull`, `Combination`, `DuplicateSubmit`, `InterruptedFlow`, `NetworkFailure`, `InvalidTransition`, `TimeEdge`, `BusinessRule`.
 
 ## 8. Limitations and safety
-- Writes only on authorised environments, with self-created records. Restore or clean up afterwards.
+- Writes only on authorised environments, with self-created records, registered and kept (`test-data-retention §3`). Restore changed shared settings.
 - Never test payment edge cases with real payment methods. Use sandbox or test cards only, or mark the case Blocked.
 - Network and interruption tests affect only your own browser session, never the server or other users.
 

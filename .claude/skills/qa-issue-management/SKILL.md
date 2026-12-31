@@ -65,6 +65,8 @@ Every new issue carries these 16 items:
 | 7 | Expected result | 15 | Excel / issue-file Reference (the links written) |
 | 8 | Actual result | 16 | Evidence verification status (`COMPLETED` / `BLOCKED at <step>: <reason>`) |
 
+Items 5 and 6 name the test data by its registry names, environment and IDs (the `summary` of qa-test-data-preservation). Credentials are named by variable, never written out (`test-data-retention §6`).
+
 They are written into the workbook only where it has a matching column (matched by header name, case and spacing ignored). All 16 always appear in the bug register and the report. Columns the workbook lacks are **not** added, except the one Reference column (when none exists) and `Retest Notes` for retest history.
 
 ## 4. Code (Python + openpyxl)

@@ -29,7 +29,7 @@ The coordinator classifies the request **before any task starts**. A main sessio
 **Allowed:**
 - executing tests with the session's browser or device tool, including its page-evaluate calls (a browser MCP may run Playwright underneath). This is the only way the UI is driven in Testing Mode: the project's own framework is never driven through written code, saved or not;
 - API requests through the project's API client, an existing collection run as requests, or one-off commands such as curl; read-only database queries; all as the other rules allow;
-- the skills' own helpers: Excel, annotation, evidence naming, Drive, CPU readings.
+- the skills' own helpers: Excel, annotation, evidence naming, Drive, the test-data registry, CPU readings.
 
 **Not allowed,** by any agent or skill:
 1. generating Playwright, Cypress, Selenium or any other automation code;
@@ -63,7 +63,7 @@ Only after an explicit request (§1). Code generation does not use the Testing S
      - otherwise the project's existing one;
      - ask only when an essential decision cannot be determined from the project (e.g. no framework exists and none was named). A framework new to the project that the user did not name needs test-architect's decision and the user's approval.
   4. Generate the code in the requested style (e.g. plain specs, or BDD feature files with step definitions), in the project's own test folder.
-  5. Reuse the existing fixtures, utilities, page objects and configuration. Never build a parallel setup.
+  5. Reuse the existing fixtures, utilities, page objects and configuration. Never build a parallel setup. A teardown closes sessions only; what a test creates is registered and kept (`test-data-retention §2`).
   6. Avoid duplicates: search the suite for each TC ID and flow before writing.
   7. Validate the generated code with the project's own checks: type check, lint, the runner's test listing. Run the tests only when the request includes running them, or `run-context.md` records the user's authorisation.
   8. automation-code-review-agent reviews the code, and sdet-automation-engineer fixes its findings.
@@ -84,6 +84,7 @@ Only after an explicit request (§1). Code generation does not use the Testing S
 
 ## 5. Automation Execution Mode
 - sdet-automation-engineer runs the existing scripts or suite the user named, within qa-cpu-resource-guard, and analyses the failures. qa-failure-triage-agent takes the unclear or bulk failures.
+- **Cleanup check first:** a suite whose teardown, fixtures or pipeline delete test data is not run until the user decides (`test-data-retention §1`). It is reported with its recommended fix.
 - **No new scripts:** a broken or flaky script is reported with its recommended fix. It is changed only when the request includes fixing it, and then §4 applies.
 - Application bugs found this way go through the Issue Evidence Workflow (`evidence-rules §1`).
 - A code review is not part of this mode. When one is needed, the report recommends it (Automation Review Mode).
@@ -98,7 +99,7 @@ Every run that executes tests, in any mode, is saved to a persistent, project-sp
 | File | Holds |
 |---|---|
 | `project-context.md` | Project name and ID, application, environments and URLs, modules and features, roles (names only), tools, known limitations, the links to the latest Project Context Report, and the permanent screenshot rule (rule 9 below) |
-| `test-execution-history.md` | One record per TC ID: project ID, module, feature, description, expected result, latest status and actual result, issue (new or existing ID), reproduction steps for failures, evidence references, environment (build, browser or device, role name), execution date, and the history of earlier executions and retests |
+| `test-execution-history.md` | One record per TC ID: project ID, module, feature, description, expected result, latest status and actual result, issue (new or existing ID), reproduction steps for failures, test data (registry names), evidence references, environment (build, browser or device, role name), execution date, and the history of earlier executions and retests |
 | `known-issues.md` | One record per issue found or referenced: ID, title, module, severity, status, first found, retest verdicts with dates, evidence references, and where the issue record lives |
 | `regression-history.md` | One entry per regression or retest run: date, build, scope, executed, passed, failed, blocked, regressions, fixes verified |
 | `testing-observations.md` | Observations, questions, non-app failures, environment notes and known limitations, each labelled with its class |
@@ -125,7 +126,7 @@ Every run that executes tests, in any mode, is saved to a persistent, project-sp
    - what was executed in this run, with its status (`quality-gates §2`) and finding class (`quality-gates §1`);
    - observations are stored as observations, never as bugs;
    - nothing planned, assumed or copied is stored as a result.
-5. **No secrets:** never store passwords, tokens, keys, cookies or personal data in the memory files. Leave them out; the evidence and reports the memory links to keep them as recorded (`evidence-rules §4`).
+5. **No secrets:** never store passwords, tokens, keys, cookies or personal data in the memory files. Leave them out. Credentials are in the test-data registry only (`test-data-retention §6`).
 6. **Evidence by reference:** evidence is stored as links (Drive URLs or local file links, `evidence-rules §2`), never as copies.
 7. **Memory is never a result:** it informs the next run (scope, priorities, retests, regression history). Every status is still executed in its own run (`quality-gates §2`).
 8. **When it cannot be saved** (no write access, an unidentified project, a read-only environment):

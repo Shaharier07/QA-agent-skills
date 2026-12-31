@@ -10,7 +10,7 @@ A finding is a **Confirmed bug** only when all of these hold:
 2. **Expected result** from a stated source: a requirement, a business rule, the specification, or consistent behaviour elsewhere in the application. With no source, the finding is a **Question**.
 3. **Cause classified as the application.** When the cause is unclear, qa-failure-root-cause-analysis decides it. Environment, data, automation, network, configuration and third-party causes are **Non-app failures**.
 4. **Duplicate check done.** A known issue is reported as `finding → existing ID` (`universal-qa-rules §5`).
-5. **Evidence on disk** for the actual result, with its evidence status (`evidence-rules §1`, §4). Every screenshot passes the quality check of `evidence-rules §5`; a blurred, masked, covered or cropped one is no evidence.
+5. **Evidence on disk** for the actual result, with its evidence status (`evidence-rules §1`, §4). Every screenshot passes the quality check of `evidence-rules §5`; a blurred, masked, covered or cropped one is no evidence. The test data behind it is preserved and linked (`test-data-retention §5`).
 
 A finding that fails any of these is an **Observation** that names what it still needs (e.g. "Observation – unverified: needs a second reproduction"), a **Question**, or a **Non-app failure**. It is never a confirmed bug.
 
@@ -24,7 +24,8 @@ A finding that fails any of these is an **Observation** that names what it still
 An agent or skill reports **Complete** only when:
 1. every assigned item has a status that meets §2;
 2. every confirmed bug meets §1, with evidence status `COMPLETED` or `BLOCKED at <step>: <reason>`;
-3. the report has all parts of the standard output (`agent-communication-rules §7`), and every coverage figure has its denominator.
+3. the report has all parts of the standard output (`agent-communication-rules §7`), and every coverage figure has its denominator;
+4. every entity it created is registered, the data of every failure is preserved, and nothing was deleted without an approval (`test-data-retention`).
 
 Otherwise the status is **Partial** (some items are still open) or **Blocked** (the work cannot continue), with the open items listed. "Testing is complete" is said to the user only under the same conditions.
 
@@ -34,6 +35,7 @@ Otherwise the status is **Partial** (some items are still open) or **Blocked** (
 | Own claims against §1–§3 before reporting | Every agent and skill |
 | **Output gate:** an output that breaks §1–§3 is returned to its agent and stays Running, not Done | qa-orchestration-coordinator |
 | No automation code in a Testing Mode output (`testing-modes §2`); the run saved to the testing memory, or the report says why not (`testing-modes §6`) | qa-orchestration-coordinator |
+| Test data registered, preserved and not deleted; no credential written out (`test-data-retention`) | qa-orchestration-coordinator (`verify`, `leaks`), qa-evidence-validation-agent (per finding) |
 | Evidence files, links and records; the screenshot preservation check on every image (`evidence-rules §5`) | qa-evidence-validation-agent (passes 1 and 2) |
 | Independent re-execution of a sample of Passes and every Fail and Critical/High finding | qa-checker |
 | Sending back unsupported findings; deciding conflicting findings between agents (`agent-communication-rules §5` rule 14) | qa-lead (escalations: qa-manager) |
@@ -63,9 +65,9 @@ The phases are the agent folders (`agent-communication-rules §3`).
 | Phase | Entry | Exit |
 |---|---|---|
 | 01 Strategy | Request understood; missing essentials asked for once | Testing Strategy Report (or its short form). Full cycle: approved by qa-manager. |
-| 02 Planning & design | The Testing Strategy Report | Test Execution Plan; test cases without duplicates; data reserved per agent |
-| 03 Readiness | The plan and the data | *Ready*, or *Partially Ready* with the limits named; the authorisations recorded in `run-context.md` |
-| 04–05 Execution | Phase 03 exit | Every assigned item has a status that meets §2; every confirmed finding entered the Issue Evidence Workflow (`evidence-rules §1`) |
+| 02 Planning & design | The Testing Strategy Report | Test Execution Plan; test cases without duplicates; data registered and reserved per agent |
+| 03 Readiness | The plan and the data | *Ready*, or *Partially Ready* with the limits named; the authorisations recorded in `run-context.md`; the test-data registry usable |
+| 04–05 Execution | Phase 03 exit | Every assigned item has a status that meets §2; every confirmed finding entered the Issue Evidence Workflow (`evidence-rules §1`); the data of every failure preserved |
 | 06 Evidence & quality | Findings with their evidence | Evidence validation pass 1 done; qa-checker's sample re-executed (§4) |
 | 07 Defect triage | Validated findings | Unclear causes triaged; every confirmed bug registered with its evidence status (§1) |
 | 08 Regression & retesting | A fix build or a change | Retest verdicts for the issues in scope; the selected regression scope executed |

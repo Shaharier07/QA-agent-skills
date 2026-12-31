@@ -19,8 +19,8 @@ There is no framework and no application in this repo: only agents, skills and r
 │   ├── 07-defect-triage/           failure triage & RCA, bug reporting
 │   ├── 08-regression-retesting/    change impact, retesting
 │   └── 09-release-readiness/       coverage audit, final report
-├── skills/                         26 skills (reusable capabilities), flat: <skill>/SKILL.md
-└── rules/                          the shared rules every agent and skill follows (5 files)
+├── skills/                         27 skills (reusable capabilities), flat: <skill>/SKILL.md
+└── rules/                          the shared rules every agent and skill follows (6 files)
 docs/                               architecture, workflow, mapping, quality gates, orchestration guide
 scripts/validate_qa_system.py       static validator; also regenerates docs/AGENT-SKILL-MAPPING.md
 ```
@@ -52,7 +52,7 @@ scripts/validate_qa_system.py       static validator; also regenerates docs/AGEN
 | [`docs/QA-ORCHESTRATION-GUIDE.md`](docs/QA-ORCHESTRATION-GUIDE.md) | How the coordinator works, delegation, failure handling, approval checkpoints |
 
 ## Recommended workflow
-1. **Start the coordinator** (see *Usage*) and give it the request, the URL or build, accounts per role and your authorisations (writes, issue-list updates, Drive folder). It tests by default; say so explicitly when you want automation code.
+1. **Start the coordinator** (see *Usage*) and give it the request, the URL or build, accounts per role and your authorisations (writes, issue-list updates, tests of delete functions, Drive folder). It tests by default; say so explicitly when you want automation code.
 2. **It decides before testing:**
    - project context;
    - a Testing Strategy Report (methods, order and owner per method);
@@ -72,7 +72,7 @@ scripts/validate_qa_system.py       static validator; also regenerates docs/AGEN
    - blockers;
    - a readiness assessment (*Ready* / *Ready with risks* / *Not ready*).
 
-## Skills (26)
+## Skills (27)
 
 **`qa-hero-orchestrator` is the top-level skill: every QA task starts with it.** It:
 - understands the task and the project;
@@ -106,6 +106,7 @@ The skills are project-independent:
 |  | `qa-edge-case-discovery` | Scenario-level edge cases from business rules: repetition, double submit, interruptions, network loss, invalid transitions, time |
 |  | `qa-calculation-testing` | Independent expected values: subtotal, discount, VAT/tax, commission, grand total, rounding, dates, currency |
 | **05 Test data & database** | `qa-data-integrity-testing` | Data correct everywhere: cross-panel/role sync (live, refresh, re-login), UI = API = export, relations, missing/duplicate records, concurrency |
+|  | `qa-test-data-preservation` | **Nothing is deleted after a test**: every user, order or document that testing creates is registered in `.env.test-data.local` by its tool `scripts/test_data_registry.py`; a failure preserves the data and links it to the defect; a deletion needs a person's approval and an audit entry; `scripts/scan_cleanup.py` finds teardown code that deletes business data |
 | **06 Accessibility & security** | `qa-accessibility-testing` | WCAG 2.2 AA (or the project's target): keyboard, focus, names and labels, contrast, ARIA widgets, reflow |
 |  | `qa-auth-role-permission` | Login, logout, sessions, role × resource matrix, direct URL/API access, IDOR, privilege escalation, permission changes |
 | **07 Cross-browser, responsive & localization** | `qa-cross-browser-testing` | Supported-browser compatibility matrix: rendering, forms, JS, files, storage; engine fidelity stated |
@@ -131,6 +132,8 @@ Every skill and agent follows the shared rules in `.claude/rules/`:
 - evidence screenshots keep 100% of the original information: nothing is blurred, masked, hidden, redacted or covered;
 - existing Excel data is preserved;
 - production data is never changed without authorisation;
+- test data is registered and kept after every test, and deleted only when a person approves it;
+- passwords, tokens and keys are named by their variable in reports, never written out;
 - automation code is generated only when you explicitly ask for it;
 - every executed run is saved to the project's testing memory.
 
@@ -145,6 +148,7 @@ Claude Code loads these files automatically into every session and agent in the 
 | `evidence-rules.md` | The Issue Evidence Workflow, Excel and Drive rules, the Reference column rule, minimum bug content, evidence beyond screenshots, the screenshot preservation policy and its quality check (§5) |
 | `quality-gates.md` | When a bug is confirmed, a result passed, a task complete and a release ready; who enforces each gate; phase entry and exit criteria |
 | `testing-modes.md` | Testing Mode (the default) and the three automation modes, used only on your explicit request; what Testing Mode never does (no Playwright, Cypress or Selenium code, scripts, feature files or step definitions); the steps of automation code generation; the test execution memory (`project-memory/<project-id>/`) |
+| `test-data-retention.md` | No automatic deletion of test data; harmless vs destructive cleanup; the registry and its seven statuses; what happens when a test fails; credentials; the approval a deletion needs; who does what per phase |
 
 `.claude/CLAUDE.md` makes a normal session act as the coordinator for QA work: it starts with the hero skill, decides the methods with `qa-testing-methodology-strategist`, and starts only the agents the task needs.
 
@@ -161,7 +165,7 @@ A QA team organised by STLC phase. **`qa-orchestration-coordinator` is the entry
 | | `qa-lead` | Daily execution: tasks and owners, priorities, progress, quality decisions (conflicting and unsupported findings), approvals, findings review, readiness recommendation |
 | **02 Test planning** | `qa-test-planning-agent` | Test Execution Plan: scope, scenarios, risk priority, types, order, coverage targets, evidence |
 | | `qa-test-analyst` | Requirement review (missing acceptance criteria, ambiguity, conflicts, rule gaps, questions) and test-case generation (positive, negative, boundary, edge, integration, roles), traceability |
-| | `qa-test-data-agent` | Test data: datasets, reservations per agent, authorised cleanup |
+| | `qa-test-data-agent` | Test data: datasets, reservations per agent, deletions a person approved |
 | **03 Readiness** | `qa-environment-readiness-agent` | URLs, credentials, clients, tools, API, data, configuration → Ready / Partially Ready / Blocked |
 | **04 Functional execution** | `qa-engineer` | Manual functional testing: test cases, pages, workflows, navigation and actions, forms, state and persistence; smoke on new builds |
 | | `qa-exploratory-testing-agent` | Unscripted exploration, page and action discovery, untested features |
@@ -180,7 +184,7 @@ A QA team organised by STLC phase. **`qa-orchestration-coordinator` is the entry
 | | `qa-performance-agent` | Page and API timings, Web Vitals, request hygiene (no load testing) |
 | **06 Evidence & quality validation** | `qa-evidence-validation-agent` | Evidence audit in two passes: files, relevance, annotation, names, Drive uploads; then Reference links, records, evidence statuses |
 | | `qa-checker` | Independent verification of results (false PASS / false FAIL); validation of the agent and skill system |
-| | `automation-code-review-agent` | Independent review of automation code: assertions, locators, waits, hardcoded data, duplication, cleanup, dependencies, maintainability |
+| | `automation-code-review-agent` | Independent review of automation code: assertions, locators, waits, hardcoded data, duplication, destructive cleanup, dependencies, maintainability |
 | **07 Defect triage & RCA** | `qa-failure-triage-agent` | Failure classification with evidence (or *Unknown – insufficient evidence*, never a bug by default); flaky-test diagnosis across runs |
 | | `bug-reporting-agent` | Issue records (the single writer): final dedupe, steps, severity and priority, Reference links, standard issue output |
 | **08 Regression & retesting** | `qa-regression-impact-agent` | Change → impacted modules → targeted regression scope |
@@ -213,8 +217,8 @@ SQA-Evidence/Issues/BUG-002/BUG-002_Vendor_Order_Combined_01.png
 SQA-Evidence/Retesting/BUG-001/BUG-001_Admin_Login_Retest_01.png
 ```
 - EvidenceType: `Actual`, `Annotated`, `Combined`, `Retest`, `RetestAnnotated`. Originals are never edited; annotations are separate files.
-- **Screenshot preservation (zero tolerance, `evidence-rules §5`):** nothing in an evidence image is ever blurred, masked, redacted, covered, cropped away or resized, including names, emails, phone numbers and amounts. The label sits beside the screenshot, and outlines and arrows use only its empty areas. A defective image is rejected and regenerated from the untouched original. Text evidence (logs, request excerpts, reports) follows the same principle: every value as recorded, passwords, tokens and keys included.
-- Because evidence and reports show everything, including working credentials, keep `SQA-Evidence/`, `artifacts/` and the Drive folder out of version control and limited to the people who may see that data. Prefer test accounts.
+- **Screenshot preservation (zero tolerance, `evidence-rules §5`):** nothing in an evidence image is ever blurred, masked, redacted, covered, cropped away or resized, including names, emails, phone numbers and amounts. The label sits beside the screenshot, and outlines and arrows use only its empty areas. A defective image is rejected and regenerated from the untouched original. Text evidence (logs, request excerpts, reports) follows the same principle: every value as recorded. Only passwords, tokens and keys are named by their variable (`test-data-retention §6`).
+- Because evidence and reports show everything else, personal data included, and a screenshot can show a credential, keep `SQA-Evidence/`, `artifacts/` and the Drive folder out of version control and limited to the people who may see that data. Prefer test accounts.
 - A **combined screenshot** (annotated panels side by side / in sequence, each captioned, with a title line) is added when a bug spans several screens or states: multi-step flows, before/after, Admin vs Vendor, UI vs API, viewport/theme/language comparisons.
 - Viewport, language or theme go at the end of Feature (`CheckoutMobile375`, `InvoiceArabicDark`).
 - Files are never overwritten; a repeat takes the next Sequence.
@@ -235,6 +239,11 @@ SQA-Evidence/Retesting/BUG-001/BUG-001_Admin_Login_Retest_01.png
   3. If neither is accessible, empty.
   - Never filenames, descriptions, "Screenshot attached", "Drive upload failed", markdown labels or unverified URLs. Every link is checked before the workbook is saved.
 - Excel allows one hyperlink per cell: the first link is the cell's hyperlink, and every link stays visible as text. A local `file:///` link opens only on a machine (or share) that has that path.
+
+**Test data** (`test-data-retention`): CREATE → SAVE TO ENV → VERIFY → TEST → PRESERVE → REUSE.
+- **Registry:** `.env.test-data.local` in the root of the project under test, one block per entity (`QA_TEST_USER_001_ID=…`). It is ignored by git, readable only by its owner, and written only by the tool, so parallel agents cannot overwrite each other. The project's `.env` is never touched.
+- **Statuses:** `CREATED` → `ACTIVE` → (`FAILED_TEST_DATA` → `PRESERVED_FOR_REPRODUCTION`) and, only on request, `PENDING_APPROVAL_FOR_DELETION` → `APPROVED_FOR_DELETION` → `DELETED_WITH_AUDIT`.
+- **Moving to another machine:** the registry holds working test credentials and is not in git. Hand it over through your own secure channel, or the preserved data cannot be used there.
 
 Test-case Excel columns: Test Case ID, Module, Feature Name, Test Case Description, Test Data, Test Steps, Expected Result, Actual Result, Execution Status (Pass/Fail/Blocked/Not Executed), Priority, Bug ID, Screenshot Reference (direct links only).
 
@@ -262,6 +271,7 @@ claude --agent qa-checker                     # validate the skills and agents a
 **Requirements:**
 - **Browser:** the agents expect a browser tool, e.g. a browser MCP, which may run Playwright underneath. In Testing Mode they never write scripts to drive a browser; without a browser tool, the browser checks are Blocked.
 - **Excel:** Python with `openpyxl`, or Node with `exceljs`, for the Excel updates.
+- **Test data:** Python 3.8 or later for the registry tool (standard library only). Without it, no test data is created.
 - **Drive:** uploads need a connected and authorised Google Drive (a connector, or a configured `rclone`). Without it, uploads are reported as FAILED, no URL is written, and the Reference column gets the verified local file links instead.
 
 ## Validation
@@ -270,6 +280,7 @@ claude --agent qa-checker                     # validate the skills and agents a
 python3 scripts/validate_qa_system.py                  # static check of the whole system
 python3 scripts/validate_qa_system.py --write-mapping  # also regenerates docs/AGENT-SKILL-MAPPING.md
 python3 scripts/test_evidence_image.py                 # tests the annotate, combine and verify tool (needs Pillow)
+python3 scripts/test_test_data_preservation.py         # tests the test-data registry and the cleanup scanner
 ```
 The validator checks:
 - frontmatter, the 10 agent sections and the phase folders;
@@ -278,13 +289,14 @@ The validator checks:
 - the ownership matrix and the routing and change-type tables;
 - the activation, parallel and approval lines;
 - the screenshot preservation policy: the permanent rule word for word, the note in every evidence-related skill and agent, and no wording that allows masking, in images or text;
+- the test-data policy: the permanent rule word for word, the skill in every agent that uses test data, the same statuses in rule and tool, and no wording that allows automatic cleanup or written-out credentials;
 - the testing modes: the automation agents gated by mode, the mode in step 1 and in every brief, every rules file listed, the testing-memory writer;
 - the docs and the README.
 
 Set `QA_BANNED_TERMS` to list project names that must never appear in an agent. The validator never runs a test against an application.
 
 **Status:** see [`validation/validation-report-20261208.md`](validation/validation-report-20261208.md). The independent checker validated the configuration and the evidence and Excel code paths, and the defects it found have been fixed. Runs against a real application and live agent runs are still **pending**: they need a target URL and Admin/Vendor credentials. Until then the system is **NOT READY**.
-- **Since that report:** the agent team, the rules layer, the phase organisation and the docs were added. They pass the static validator, and Claude Code discovers all 33 agents in their phase folders and all 26 skills. They have not yet been run against a real application; `claude --agent qa-checker` (system validation mode) does that once a target URL and test accounts are available.
+- **Since that report:** the agent team, the rules layer, the phase organisation and the docs were added. They pass the static validator, and Claude Code discovers all 33 agents in their phase folders and the skills. They have not yet been run against a real application; `claude --agent qa-checker` (system validation mode) does that once a target URL and test accounts are available.
 - **Issue Evidence Workflow (2026-12-24):** it passed code tests:
   - the Python helpers for Reference links, the issue list and test-case rows (45 checks);
   - the Playwright annotate and combine helpers in headless Chromium (10 checks), since replaced by `evidence_image.py`.

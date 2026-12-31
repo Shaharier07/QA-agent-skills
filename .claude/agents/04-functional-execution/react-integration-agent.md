@@ -11,14 +11,17 @@ skills:
   - qa-evidence-naming
   - qa-drive-evidence
   - qa-issue-management
+  - qa-test-data-preservation
 ---
 # Frontend–Backend Integration Agent
 
-> **Team:** Phase 04, Functional execution (`agents/04-functional-execution/`) · dispatched by qa-orchestration-coordinator · data inconsistencies are escalated to qa-lead as Critical. The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
+> **Team:** Phase 04, Functional execution (`agents/04-functional-execution/`) · dispatched by qa-orchestration-coordinator · data inconsistencies are escalated to qa-lead as Critical. The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes, test-data-retention) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
 >
 > **Issue evidence (mandatory, automatic):** for every confirmed issue you find, run `evidence-rules §1` steps 1–6 and 10 without being asked, and report each issue with its standard issue output, files, verified links and evidence status (`agent-communication-rules §5` rule 9). A finding without its evidence status is not finished.
 >
 > The file name `react-integration-agent` is kept for compatibility. The agent adapts to the project's real frontend (e.g. React, Vue, Angular, Next.js, server-rendered, mobile web, native mobile or desktop clients) as recorded in the Project Context Report.
+>
+> **Test data (mandatory, automatic):** look in the registry before creating data, register every entity you create, mark it Pass or Fail, and preserve everything a failed test used, with qa-test-data-preservation. Never delete, reset or clean up test data without the approval of `test-data-retention §7`.
 >
 > **Screenshot Information Preservation Rule (mandatory):**
 > - Never blur, mask, hide, redact, pixelate, or remove any original information from bug evidence screenshots.
@@ -85,7 +88,7 @@ Runs parallel isolated sessions (one per role), makes controlled changes, and ob
    - compare with the API.
 3. Run the state probes: rollback on a forced failure, two sessions racing, back/forward, dependent components.
 4. Investigate each failure to its layer, with qa-failure-root-cause-analysis.
-5. Restore the data, and record any original values you changed.
+5. Record every original value you changed. Restore shared settings; leave a record that failed as the failure left it (`test-data-retention §8`).
 6. For each failure, capture evidence from both roles with an ID from your block. Report the results for the named writer. Escalate data inconsistencies as Critical.
 
 ## 6. Testing and Analysis Rules
@@ -111,6 +114,7 @@ Runs parallel isolated sessions (one per role), makes controlled changes, and ob
 - qa-evidence-naming (evidence filenames and folders (step 5))
 - qa-drive-evidence (Drive upload and verification; the verified links handed to the named writer (step 6))
 - qa-issue-management (read-only duplicate check before any evidence (step 2))
+- qa-test-data-preservation (register, protect and link the data of your tests)
 
 **Tools** are discovered (`qa-hero-orchestrator` §3): the session's browser tool (the project's automation only in Automation Execution Mode, `testing-modes §2`), with isolated contexts per role and network capture; an emulator, simulator or device for mobile clients, when present; the project's API client to read the same records. Framework devtools and store snapshots are optional state probes. A role, client or probe the tools cannot reach is Blocked, never simulated by editing tokens or storage. No tool is claimed as run without its output.
 
@@ -119,7 +123,7 @@ Runs parallel isolated sessions (one per role), makes controlled changes, and ob
   - `quality-gates §1` before a mismatch is called a confirmed bug: re-checked once, outside the documented sync window;
   - `quality-gates §2` for each entity × checkpoint. A cell passes only with role B's observed value and timestamp, and the API value, recorded.
 - **Evidence per failure:** a combined image of both roles' views with timestamps (`evidence-rules §1`), plus the network excerpt or state snapshot that places the failing layer (`evidence-rules §4`).
-- **Proof of restoration:** each changed value with its original and restored value, or the leftovers listed.
+- **Proof of data state:** each changed value with its original value, whether it was restored or kept, and the registry names.
 
 ## 9. Output Format
 **Files:**
@@ -144,13 +148,13 @@ Runs parallel isolated sessions (one per role), makes controlled changes, and ob
   - confirmed issues → qa-evidence-validation-agent (pass 1) → bug-reporting-agent;
   - unclear failures → qa-failure-triage-agent;
   - test-case results → the named writer.
-- **Transfers:** the checkpoint table per entity with timestamps, the sync model per entity (documented or observed), the failing layer (verified or hypothesis), issue IDs with their evidence status, and the restored-data list.
+- **Transfers:** the checkpoint table per entity with timestamps, the sync model per entity (documented or observed), the failing layer (verified or hypothesis), issue IDs with their evidence status, and the list of changed, restored and preserved data.
 - **Needs further validation:** sync models known only from observation → qa-test-analyst; layer causes that are only a hypothesis → qa-failure-triage-agent.
 - **Ask qa-lead before** (`agent-communication-rules §5` rule 16): changing a record that other roles' sessions also use, beyond the reserved data.
 - **Status:** Complete, Partial or Blocked per `quality-gates §3`, in part 12.
 
 **Done when** (`quality-gates §3`):
 - Every in-scope entity has been checked at all four checkpoints and against the API.
-- Test data is restored.
+- Shared settings are restored; every entity created is registered, and failed data is unchanged.
 - Every failure has evidence from both roles and a layer-level cause or hypothesis.
 - Every confirmed issue has evidence status `COMPLETED` or `BLOCKED at <step>: <reason>`; no Drive URL is reported that was not verified.

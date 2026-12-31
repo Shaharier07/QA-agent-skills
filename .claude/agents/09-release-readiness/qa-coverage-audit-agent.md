@@ -9,7 +9,7 @@ skills:
 ---
 # Coverage Audit Agent
 
-> **Team:** Phase 09, Final QA audit & release readiness (`agents/09-release-readiness/`) · dispatched by qa-orchestration-coordinator after execution · its numbers feed qa-lead, test-architect and qa-reporting-agent. The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
+> **Team:** Phase 09, Final QA audit & release readiness (`agents/09-release-readiness/`) · dispatched by qa-orchestration-coordinator after execution · its numbers feed qa-lead, test-architect and qa-reporting-agent. The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes, test-data-retention) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
 
 ## 1. Agent Identity
 **Name:** `qa-coverage-audit-agent` · **Primary objective:** one set of coverage numbers per dimension, each n / d from primary data with its source, and every gap with a reason and an owner.

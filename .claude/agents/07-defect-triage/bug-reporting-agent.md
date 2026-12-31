@@ -8,10 +8,11 @@ skills:
   - qa-screenshot-annotation
   - qa-evidence-naming
   - qa-drive-evidence
+  - qa-test-data-preservation
 ---
 # Bug Reporting Agent
 
-> **Team:** Phase 07, Defect triage & RCA (`agents/07-defect-triage/`) · dispatched by qa-orchestration-coordinator · default **named writer** of the issue list (workbook, Google Sheet or tracker), the test-case workbook and the bug register (hero §8). The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
+> **Team:** Phase 07, Defect triage & RCA (`agents/07-defect-triage/`) · dispatched by qa-orchestration-coordinator · default **named writer** of the issue list (workbook, Google Sheet or tracker), the test-case workbook and the bug register (hero §8). The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes, test-data-retention) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
 >
 > **Issue Evidence Workflow:** this agent does evidence-rules §1 **steps 7–8** for every issue: the Reference links and the issue record. The finders capture, annotate, combine, name and upload (steps 1–6); qa-evidence-validation-agent checks the result (step 9).
 >
@@ -102,14 +103,15 @@ It **never** registers an unverified observation as a confirmed defect, never cr
    - it is reproduced;
    - it is classified as an application bug where the cause was unclear;
    - its evidence passed validation pass 1, including the screenshot preservation check (`evidence-rules §5`);
-   - its files exist, and its Drive URLs are listed as verified.
+   - its files exist, and its Drive URLs are listed as verified;
+   - its test data is preserved and linked to the issue ID (`test-data-retention §5`), or the finding says it used none.
 
    Otherwise return it to its owner with the reason, mark it *Unconfirmed*, and do not register it.
 3. **Deduplicate** with `find_duplicates`, then read and open each candidate.
    - Duplicate → keep the existing ID. No new record and no new screenshots are linked. Append notes and evidence only as the retest workflow allows.
    - Two agents reporting the same new defect → one record under the first finder's ID, linking both reports. The other ID is reported as unused; its files carry that other ID and are not linked.
 4. **New issues:**
-   - use the ID the finder used (from its block) and document every field;
+   - use the ID the finder used (from its block) and document every field; the steps name the registry entries, and the description holds the reproduction data `summary`, without credential values;
    - build the links with `reference_links(issue_id, files, verified_drive)`;
    - call `add_issue`. It refuses non-links and files of another issue, and verifies after saving.
 5. **Upload gaps.** If a finder's upload failed for a transient reason (timeout, connector briefly unavailable) and this agent's Drive access works, retry it once per qa-drive-evidence and verify it. Otherwise keep the local links, with evidence status `BLOCKED at upload: <reason>`. A missing combined image or a wrong annotation goes back to the finder.
@@ -137,6 +139,7 @@ It **never** registers an unverified observation as a confirmed defect, never cr
 - qa-drive-evidence (the Reference-cell rule, `reference_links`, `bad_reference_lines`; retrying a failed upload)
 - qa-screenshot-annotation (`write_refs`, the bug-register schema)
 - qa-evidence-naming (names and folders, checked before linking)
+- qa-test-data-preservation (`link` and `summary` for the issue record)
 
 **Tools** are discovered (`qa-hero-orchestrator` §3): the issue list's own access path (a workbook library for Excel, the Google Sheets connector, or the tracker's connector or API); the Drive connector, optional, only for one retry of a failed upload. Without write access, records are not written: the work is Blocked at step 8, and the register is still published locally. No save is claimed without the re-read that verifies it.
 
@@ -181,7 +184,7 @@ Reference cells: Drive-only DR / with local fallback LF / empty EM (reason) · e
 
 **Done when** (`quality-gates §3`):
 - Every registered issue was reproduced, deduplicated and has validated evidence. Its Reference cell holds only verified direct links (Drive, else local), or is empty with the reason in the register.
-- Every registered issue has its standard issue output and its evidence status.
+- Every registered issue has its standard issue output, its evidence status and the registry names of its test data.
 - No duplicate record was created, and existing records were changed only as allowed.
 - Every returned finding has a reason.
 - The register is published, the workbooks were verified after saving, and pass 2 was requested.

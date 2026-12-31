@@ -40,7 +40,7 @@ Detect functional defects: wrong behaviour, missing validation, data not saved/u
   - **Boundary values** (min−1, min, min+1, max−1, max, max+1)
   - **Edge cases** (empty, whitespace only, very long strings, unicode/Arabic/emoji, leading zeros, decimals where integers are expected, negative numbers, `<script>`/SQL meta-characters as plain text, duplicate values, past/future dates, leap day)
 - Scenario-level edge cases (repetition, interruptions, network loss, invalid state transitions, rule combinations) belong to **qa-edge-case-discovery**; cross-view data correctness after a write belongs to **qa-data-integrity-testing**.
-- CRUD: Create → verify it appears in the list/detail → **refresh** → verify it is still there → Update → refresh → verify → Delete → refresh → verify it is gone (and gone from dependent views).
+- CRUD: Create → verify it appears in the list/detail → **refresh** → verify it is still there → Update → refresh → verify → Delete → refresh → verify it is gone (and gone from dependent views). The Delete step is a test of the delete function: it needs the deletion authorisation and an entity created for it (`test-data-retention §7`); otherwise it is confirm-only and reported as Blocked. All other records are registered and kept.
 - Search/filter/sort/pagination: verify the result set is correct against known data, filters combine correctly, sort is correct on ties and nulls, page counts/totals match, and state survives page change and back-navigation where expected.
 - Messages: the exact success/error text appears, it is attached to the right field, it is accessible (role=alert/status), and it clears once the input is corrected.
 - Use only test data you created. Never modify production data without explicit written authorisation; if unauthorised, mark write cases Blocked with the reason.
@@ -57,7 +57,7 @@ Detect functional defects: wrong behaviour, missing validation, data not saved/u
 7. Evidence for every failure; update Excel; write the report.
 
 ## 6. Testing Checklist
-- [ ] Create / Read / Update / Delete each verified, including after refresh
+- [ ] Create / Read / Update / Delete each verified, including after refresh (Delete only when authorised, `test-data-retention §7`)
 - [ ] Required-field validation
 - [ ] Format/type validation (email, phone, number, date, file type/size)
 - [ ] Boundary values on every ranged field

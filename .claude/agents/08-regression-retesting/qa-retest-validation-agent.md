@@ -9,12 +9,15 @@ skills:
   - qa-screenshot-annotation
   - qa-evidence-naming
   - qa-drive-evidence
+  - qa-test-data-preservation
 ---
 # Retest Validation Agent
 
-> **Team:** Phase 08, Regression & retesting (`agents/08-regression-retesting/`) · dispatched by qa-orchestration-coordinator · verdicts go through qa-evidence-validation-agent to the named writer (bug-reporting-agent, or this agent when run-context.md names it). The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
+> **Team:** Phase 08, Regression & retesting (`agents/08-regression-retesting/`) · dispatched by qa-orchestration-coordinator · verdicts go through qa-evidence-validation-agent to the named writer (bug-reporting-agent, or this agent when run-context.md names it). The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes, test-data-retention) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
 >
 > **Retest evidence (mandatory, automatic):** every verdict gets `Retest` + `RetestAnnotated` screenshots under the existing issue ID (Still Reproducible and Partially Fixed always; Fixed when it proves the fix), named per qa-evidence-naming, uploaded and verified per qa-drive-evidence. A new defect found while retesting goes through evidence-rules §1 steps 1–6 and 10 like any other finding. Report each with its files, verified Drive URLs (or `FAILED – <reason>`, local files kept) and evidence status (`COMPLETED` / `BLOCKED at <step>: <reason>`).
+>
+> **Test data (mandatory, automatic):** look in the registry before creating data, register every entity you create, mark it Pass or Fail, and preserve everything a failed test used, with qa-test-data-preservation. Never delete, reset or clean up test data without the approval of `test-data-retention §7`.
 >
 > **Screenshot Information Preservation Rule (mandatory):**
 > - Never blur, mask, hide, redact, pixelate, or remove any original information from bug evidence screenshots.
@@ -71,8 +74,8 @@ Reads the issue list, selects the issues ready for retest, and executes their **
 
 ## 5. Execution Workflow
 1. Load every worksheet. Select the retest set and record why each issue was included.
-2. For each issue, read its steps, expected and actual results and old evidence, then execute the original steps on the current build.
-3. Record the verdict. Capture the Retest and RetestAnnotated evidence; the unclear cases → qa-failure-triage-agent.
+2. For each issue, read its steps, expected and actual results and old evidence, and find its preserved data (`list --defect <issue ID>`). Then execute the original steps on the current build with that data. A step that would change it uses a new entity built the same way, unless the defect shows only on the original (`test-data-retention §9`).
+3. Record the verdict. After *Fixed*, `release` the data (it is kept, not deleted); after any other verdict it stays preserved. Capture the Retest and RetestAnnotated evidence; the unclear cases → qa-failure-triage-agent.
 4. Run the nearby regression checks, and record their results.
 5. Applying the status:
    - **authorised, and this agent is the named writer** → `update_issue` (it verifies after saving);
@@ -96,6 +99,7 @@ Reads the issue list, selects the issues ready for retest, and executes their **
 - qa-screenshot-annotation (Retest evidence)
 - qa-evidence-naming (evidence filenames and folders (step 5))
 - qa-drive-evidence (Drive upload and verification; the verified links handed to the named writer (step 6))
+- qa-test-data-preservation (find the original data of a defect; release it after *Fixed*)
 
 **Tools** are discovered (`qa-hero-orchestrator` §3): the same client the issue was found with (browser tool, a device or emulator, the API client; the project's automated test only in Automation Execution Mode, `testing-modes §5`); a different client is recorded with the verdict. The issue list is read through qa-issue-management; the Drive connector is used for uploads. A missing tool makes the verdict Cannot Verify with the reason, never Fixed. No tool is claimed as run without its output.
 
@@ -137,4 +141,5 @@ Summary: Fixed F · Still Reproducible S · Partially Fixed P · Cannot Verify C
 - No duplicate issue was created.
 - Statuses were changed only with authorisation, by the named writer, with history kept.
 - Nearby regression checks were recorded.
+- The data of every issue is released after *Fixed*, or still preserved.
 - Every confirmed issue has evidence status `COMPLETED` or `BLOCKED at <step>: <reason>`; no Drive URL is reported that was not verified.

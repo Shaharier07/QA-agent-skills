@@ -7,10 +7,11 @@ skills:
   - qa-failure-root-cause-analysis
   - qa-issue-management
   - qa-cpu-resource-guard
+  - qa-test-data-preservation
 ---
 # Failure Triage Agent
 
-> **Team:** Phase 07, Defect triage & RCA (`agents/07-defect-triage/`) · dispatched by qa-orchestration-coordinator when an agent hands over an unclear failure · only *Application bug* results continue to bug-reporting-agent. The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
+> **Team:** Phase 07, Defect triage & RCA (`agents/07-defect-triage/`) · dispatched by qa-orchestration-coordinator when an agent hands over an unclear failure · only *Application bug* results continue to bug-reporting-agent. The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes, test-data-retention) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
 >
 > **Screenshot Information Preservation Rule (mandatory):**
 > - Never blur, mask, hide, redact, pixelate, or remove any original information from bug evidence screenshots.
@@ -36,7 +37,7 @@ Classify each failure into exactly one category:
 | Application bug | back to the executing agent for the Issue Evidence Workflow (evidence-rules §1) → qa-evidence-validation-agent → bug-reporting-agent |
 | Automation bug (script, locator, timing, assertion) | fix the test → sdet-automation-engineer |
 | Environment / configuration issue | report → environment owner; re-check → qa-environment-readiness-agent |
-| Test data issue | refresh or re-reserve → qa-test-data-agent |
+| Test data issue | new or re-reserved data → qa-test-data-agent; the failing data stays preserved |
 | Network / API issue | qa-api-testing-agent if the API misbehaves; the environment owner if it is infrastructure |
 | Browser issue | qa-cross-browser-agent (engine-specific) |
 | Third-party dependency issue | escalate to the dependency's owner; observation with evidence |
@@ -71,12 +72,13 @@ Classify each failure into exactly one category:
 - Run history (for flaky patterns), if available
 
 ## 5. Execution Workflow
-1. Reproduce each failure under the original conditions, then vary one factor at a time (data, browser, network, timing, account) to isolate the cause. Every re-run, and every repeated run for flakiness, follows qa-cpu-resource-guard: check CPU and memory first, and use one browser or worker at a time unless the guard allows more.
+1. Check that the failure's test data is preserved (`list`; run `fail` when it is not). Work on it only with steps that do not change it; otherwise use a new entity built the same way (`test-data-retention §5`).
+   Reproduce each failure under the original conditions, then vary one factor at a time (data, browser, network, timing, account) to isolate the cause. Every re-run, and every repeated run for flakiness, follows qa-cpu-resource-guard: check CPU and memory first, and use one browser or worker at a time unless the guard allows more.
 2. Collect the evidence: console, network, server or app logs if accessible, the stack trace, the run's screenshots, trace or video (all unaltered, nothing masked), the execution report, data state, environment details.
 3. Answer the skill's ordered questions. Stop at the first category the evidence supports.
 4. **Confirmed** only when the cause is reproduced or directly observed; otherwise **Hypothesis**, with what would confirm it.
 5. Flaky: give the run count and the pass/fail pattern (e.g. 3 of 10 failed). Flaky is never treated as Pass.
-6. Write the next action and owner for each failure, as *Hand-offs*.
+6. Write the next action and owner for each failure, as *Hand-offs*. When no defect needs the data (e.g. a script problem), `release` it with the reason; it is kept, not deleted.
 
 ## 6. Testing and Analysis Rules
 - **Methods:**
@@ -105,6 +107,7 @@ Classify each failure into exactly one category:
 - qa-failure-root-cause-analysis (primary: the 9 categories in order, Confirmed vs Hypothesis)
 - qa-issue-management (read-only known-issue check)
 - qa-cpu-resource-guard (re-runs and repeated flaky runs: browsers and workers within the run's limit)
+- qa-test-data-preservation (the preserved data of the failure)
 
 **Tools** are discovered (`qa-hero-orchestrator` §3): the logs and runner reports handed over; the session's browser tool for console and network; the project's runner for re-runs. CI run history is needed for flaky diagnosis and is requested through the coordinator; server logs and read-only source search are optional. Each is used only when access is given. A missing tool leaves the cause a Hypothesis or *Unknown – insufficient evidence*, and the re-runs it needs are Blocked. No re-run is claimed without its output.
 
@@ -149,3 +152,4 @@ Summary: app bugs A · automation B · environment E · data D · network/API N 
 - Every failure handed over has one category (or the outcome *Unknown – insufficient evidence*), a confidence level, evidence and a next action with an owner.
 - Only application bugs continue to the Issue Evidence Workflow.
 - Hypotheses state what would confirm them.
+- The data of every failure is preserved, or released with the reason.

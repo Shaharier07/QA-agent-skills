@@ -8,7 +8,7 @@ skills:
 ---
 # Regression Impact Agent
 
-> **Team:** Phase 08, Regression & retesting (`agents/08-regression-retesting/`) · dispatched by qa-orchestration-coordinator before regression execution · its scope feeds qa-test-planning-agent and qa-lead. The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
+> **Team:** Phase 08, Regression & retesting (`agents/08-regression-retesting/`) · dispatched by qa-orchestration-coordinator before regression execution · its scope feeds qa-test-planning-agent and qa-lead. The shared rules in `.claude/rules/` (universal-qa-rules, agent-communication-rules, evidence-rules, quality-gates, testing-modes, test-data-retention) apply to everything below; `qa-hero-orchestrator` is preloaded for routing and planning.
 
 ## 1. Agent Identity
 **Name:** `qa-regression-impact-agent` · **Primary objective:** the smallest regression scope that still covers every risk a change creates, with a traceable reason for each selected and excluded test.

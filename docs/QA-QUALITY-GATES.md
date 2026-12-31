@@ -23,9 +23,9 @@ flowchart LR
 | Phase | Entry | Exit |
 |---|---|---|
 | 01 Strategy | Request understood; missing essentials asked for once | Testing Strategy Report or short form; full cycle approved by qa-manager |
-| 02 Planning & design | The Strategy Report | Plan, test cases without duplicates, data reserved per agent |
-| 03 Readiness | Plan and data | *Ready*, or *Partially Ready* with named limits; authorisations recorded |
-| 04–05 Execution | Readiness exit | Every assigned item has a valid status; every confirmed finding entered the Issue Evidence Workflow |
+| 02 Planning & design | The Strategy Report | Plan, test cases without duplicates, data registered and reserved per agent |
+| 03 Readiness | Plan and data | *Ready*, or *Partially Ready* with named limits; authorisations recorded; the test-data registry usable |
+| 04–05 Execution | Readiness exit | Every assigned item has a valid status; every confirmed finding entered the Issue Evidence Workflow; the data of every failure preserved |
 | 06 Evidence & quality | Findings with evidence | Evidence pass 1 done; qa-checker's sample re-executed |
 | 07 Defect triage | Validated findings | Unclear causes triaged; every confirmed bug registered with its evidence status |
 | 08 Regression & retesting | A fix build or a change | Retest verdicts; regression scope executed |
@@ -40,7 +40,7 @@ A finding is a **Confirmed bug** only when all five conditions hold:
 2. **Expected result from a stated source:** a requirement, a rule, the specification, or consistent behaviour elsewhere.
 3. **Cause classified as the application.**
 4. **Duplicate check done.**
-5. **Evidence on disk,** with an evidence status. Every screenshot passes the quality check of `evidence-rules §5`: nothing blurred, masked, hidden, covered or cropped.
+5. **Evidence on disk,** with an evidence status. Every screenshot passes the quality check of `evidence-rules §5`: nothing blurred, masked, hidden, covered or cropped. The test data behind it is preserved and linked (`test-data-retention §5`).
 
 Otherwise the finding is one of these:
 - an *Observation*, naming what it still needs;
@@ -65,7 +65,8 @@ A task is **Complete** only when:
 - every item meets §4;
 - every confirmed bug meets §3 with an evidence status;
 - all 12 output parts are present;
-- every coverage figure has its denominator.
+- every coverage figure has its denominator;
+- every entity it created is registered, the data of every failure is preserved, and nothing was deleted without an approval (`test-data-retention`).
 
 Otherwise the task is **Partial** or **Blocked**, with the open items listed. "Testing is complete" is said to the user only under the same conditions.
 
@@ -88,6 +89,7 @@ flowchart TD
 | Its own claims, before reporting | Every agent and skill |
 | Output gate: a non-compliant output goes back to its agent, and the task stays Running | qa-orchestration-coordinator |
 | No automation code in a Testing Mode output; the run saved to the testing memory, or the report says why not (`testing-modes §2`, `testing-modes §6`) | qa-orchestration-coordinator |
+| Test data registered, preserved and not deleted; no credential written out (`test-data-retention`) | qa-orchestration-coordinator, qa-evidence-validation-agent |
 | Evidence files, links and records; the screenshot preservation check (`evidence-rules §5`) | qa-evidence-validation-agent (passes 1 and 2) |
 | Independent re-execution | qa-checker |
 | Unsupported findings sent back; conflicting findings decided | qa-lead (escalations: qa-manager) |

@@ -42,14 +42,14 @@ qa-functional-testing proves a feature works on its own page; this skill proves 
 4. **Checkpoints** in every other place, each recorded with value and timestamp: without reload for the sync window (default 5 s when real-time is expected) → in-app navigation → hard refresh → logout and login → after the documented interval for scheduled sync.
 5. **Compare** each UI value with the API response that the same role receives (after formatting); exports and reports with the source records; totals and counters with their line items, using qa-calculation-testing as the oracle.
 6. **Record sets.** Each record appears exactly once. Compare list counts with totals and pagination metadata; page through to find repeats or gaps between pages; apply filters and check the result is exactly the matching subset.
-7. **Relationships and status.** Deleting or deactivating a parent updates or blocks its children as the rules say. A status change (e.g. pending → approved → shipped) appears identically for every role, list, filter and report.
+7. **Relationships and status.** Deleting or deactivating a parent (only when authorised, `test-data-retention §7`) updates or blocks its children as the rules say. A status change (e.g. pending → approved → shipped) appears identically for every role, list, filter and report.
 8. **Concurrency** (where the business allows simultaneous edits): two sessions edit the same record → the documented rule (last write wins, conflict warning or lock) holds, and no session keeps showing the older value as current. Rapid double edits must not leave the UI on the older value.
 9. **Client state** (any SPA or mobile framework):
    - no full page reload where in-app updates are expected;
    - an optimistic update followed by a server error rolls back;
    - back/forward shows current data, not a cached snapshot;
    - the console has no framework state errors (e.g. React "Cannot update a component while rendering", Vue reactivity warnings, Angular change-detection errors).
-10. **Restore** changed data or remove self-created records. List anything you could not restore.
+10. **Keep** the self-created records, registered (`test-data-retention §3`). Restore changed shared settings, and leave a record that failed as it is (`test-data-retention §8`). List both.
 
 ## 5. Validation rules
 - A toast, a 200 response or a closed modal is not proof of saved data. Re-read the data from another place (refresh, another role, the API).
@@ -65,11 +65,11 @@ qa-calculation-testing (expected values), qa-api-integration-testing (endpoint i
 ```
 | TC ID | Entity / record | Change | Place checked (role · page/API/export) | Live (t) | After nav | After refresh | After re-login | API value | Expected | Status | Bug ID | Evidence |
 ```
-Plus the observed sync model per entity, the record-set checks (count, duplicates, gaps), and the list of restored data.
+Plus the observed sync model per entity, the record-set checks (count, duplicates, gaps), and the list of restored settings and preserved data.
 Issue types: `StaleState`, `SyncDelay`, `ApiUiMismatch`, `NotPersisted`, `MissingRecord`, `DuplicateRecord`, `RelationBroken`, `StatusNotPropagated`, `RaceCondition`, `NoRollback`.
 
 ## 8. Limitations and safety
-- Write only on authorised environments and only to self-created records; restore afterwards.
+- Write only on authorised environments and only to self-created records, which are registered and never removed afterwards.
 - Use a separate browser context or session per role.
 - Read the database only if the user provides read-only test access; never write to it directly.
 - A missing role account makes the case **Blocked**. Never simulate a role by editing tokens or local storage.
@@ -80,7 +80,7 @@ Entity: product price. Places: admin edit page, vendor product list, customer pr
 2. Admin sets 120.00, and the admin page shows 120.00.
 3. Vendor list: 100.00 after 5 s, 120.00 after refresh. This passes if the documented model is "on refresh".
 4. Customer page, API and export all show 120.00.
-5. Restore the price to 100.00.
+5. Mark the product as passed in the registry. It stays, at 120.00.
 
 A failing case: the vendor sees 100.00 after re-login while the API returns 120.00. That is an `ApiUiMismatch`. Its evidence is a combined screenshot (admin 120.00 | vendor 100.00) plus the network excerpt.
 
@@ -88,4 +88,4 @@ A failing case: the vendor sees 100.00 after re-login while the API returns 120.
 - Every in-scope entity has a checkpoint row for every place it appears, or a reason it was not checked.
 - Every mismatch states expected vs actual with timestamps, has evidence from both sides, and was re-checked once.
 - Record-set checks were done for every list in scope.
-- Changed data was restored, or the leftovers are listed.
+- Changed shared settings were restored, and every self-created record is registered and kept.
