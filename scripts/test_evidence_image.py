@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests of the evidence image tool (evidence-rules §5). Needs Pillow. Run from the repository root:
+"""Tests of the evidence image tool (sqa-evidence-integrity §5). Needs Pillow. Run from the repository root:
     python3 scripts/test_evidence_image.py
 It draws its own sample screens in a temporary folder; it never touches an application or SQA-Evidence/.
 """
@@ -12,7 +12,7 @@ import unittest
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
-TOOL = pathlib.Path(__file__).resolve().parent.parent / ".claude/skills/qa-screenshot-annotation/scripts/evidence_image.py"
+TOOL = pathlib.Path(__file__).resolve().parent.parent / ".claude/skills/sqa-screenshot/scripts/evidence_image.py"
 spec = importlib.util.spec_from_file_location("evidence_image", TOOL)
 ev = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ev)

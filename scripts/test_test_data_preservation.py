@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for the tools of qa-test-data-preservation (standard library only).
+"""Tests for the tools of sqa-test-data-registry (standard library only).
 
     python3 scripts/test_test_data_preservation.py
 """
@@ -16,7 +16,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-TOOLS = pathlib.Path(__file__).resolve().parent.parent / ".claude/skills/qa-test-data-preservation/scripts"
+TOOLS = pathlib.Path(__file__).resolve().parent.parent / ".claude/skills/sqa-test-data-registry/scripts"
 sys.path.insert(0, str(TOOLS))
 sys.dont_write_bytecode = True
 import scan_cleanup  # noqa: E402
@@ -255,8 +255,8 @@ class Lifecycle(Case):
 
     def test_preserved_data_is_not_handed_out_for_changes(self):
         self.ok("fail", self.u, "--reason", "x")
-        self.refused("reserve", self.u, "--for", "qa-engineer")
-        self.ok("reserve", self.u, "--for", "qa-retest-validation-agent", "--read-only")
+        self.refused("reserve", self.u, "--for", "sqa-tester")
+        self.ok("reserve", self.u, "--for", "sqa-retester", "--read-only")
         self.assertIn("no matching", self.ok("list", "--type", "TEST_USER", "--reusable"))
 
     def test_deletion_needs_every_step(self):
@@ -265,7 +265,7 @@ class Lifecycle(Case):
         self.refused("approve", self.o, "--approved-by", "Dana Lee", "--statement", "yes")
         self.ok("request-delete", self.o, "--reason", "asked", "--shared", "no")
         self.refused("check-delete", self.o)
-        for robot in ("qa-lead", "qa-test-data-agent", "Claude", "sdet-automation-engineer", "CI"):
+        for robot in ("sqa-lead", "sqa-test-data-manager", "SQA-Manager", "qa-lead", "Claude", "sqa-automation-engineer", "CI"):
             self.refused("approve", self.o, "--approved-by", robot, "--statement", "approved")
         self.ok("approve", self.o, "--approved-by", "Dana Lee", "--statement", "Yes, delete order 1")
         self.ok("check-delete", self.o)
@@ -275,9 +275,9 @@ class Lifecycle(Case):
 
     def test_open_defect_use_and_dependency_block_deletion(self):
         self.assertIn(self.o, self.refused("request-delete", self.u, "--reason", "x", "--shared", "no"))
-        self.ok("reserve", self.o, "--for", "qa-engineer")
+        self.ok("reserve", self.o, "--for", "sqa-tester")
         self.assertIn("in use", self.refused("request-delete", self.o, "--reason", "x", "--shared", "no"))
-        self.ok("free", self.o, "--for", "qa-engineer")
+        self.ok("free", self.o, "--for", "sqa-tester")
         self.ok("fail", self.o, "--reason", "wrong", "--defect", "BUG-7")
         self.assertIn("BUG-7", self.refused("request-delete", self.o, "--reason", "x", "--shared", "no"))
         self.ok("release", self.o, "--defect", "BUG-7", "--reason", "Fixed, retested")
